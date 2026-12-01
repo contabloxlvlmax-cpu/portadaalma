@@ -1,0 +1,9 @@
+VORHAL, O CAVALEIRO UIVANTE (chefe do Salão do Uivo) — créditos
+- Modelo (versão 2): feito à mão no Blender por ferramentas/aventura/chefe_modelo.py (armadura em placas,
+  elmo com chifres, capa, gola de pele, espadão; cor "pintada" nos vértices). Desenho e nome próprios.
+  Usa o esqueleto de 25 ossos dos heróis do Soulgate.
+- Animações (versão 2): feitas à mão (poses-chave + IK) por ferramentas/aventura/chefe_anim.py.
+- Arena (aventura/modelos/salao): Medieval Village / Fantasy Props / Stylized Nature MegaKits — Quaternius, CC0
+- Sons e música da luta: sintetizados por ferramentas/aventura/sons_chefe.py (próprios).
+- A luta foi inspirada no estilo do chefe Artorias (Dark Souls), estudado em guias e vídeos públicos;
+  nenhum arquivo, modelo, som ou imagem do jogo foi usado.
