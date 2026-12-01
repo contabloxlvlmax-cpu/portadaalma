@@ -1132,3 +1132,5 @@ CONVERSA 18:37 01/12: perguntou como criar o repositorio soulgate-aventura. Pass
 - Celular: ferramentas/atualizar_termux.sh daqui virou só do Online e, na 1ª vez, faz a TROCA: clona o soulgate-offline em
   ~/sgo (mesma URL/acesso do ~/sg trocando o nome), põe no ~/.bashrc  atualizar=Offline  e  atualizar-online=Online,
   apaga a aventura de dentro de Documents/soulgate-godot e já atualiza o Offline (Documents/soulgate-aventura).
+
+CONVERSA 18:48 01/12: usuário bravo: a resposta da etapa 57 saiu em INGLÊS de novo. Reenviada em português. REGRA: TODA resposta em português do Brasil, sempre, inclusive o resumo final.
