@@ -1,0 +1,1134 @@
+CONTEXTO DO PROJETO SOULGATE OFFLINE (Soulgate Aventura)
+==========================================================================
+Este repositório (soulgate-offline) é o SOULGATE AVENTURA: projeto Godot 4.7 só dele, separado do Soulgate Online
+(repositório soulgate-godot) desde 01/12/2026. O histórico abaixo veio do soulgate-godot: onde ele fala em aventura/,
+ferramentas/aventura/ e teste/, os caminhos agora são a partir da RAIZ deste repositório.
+ATUALIZAR ESTE ARQUIVO A CADA MENSAGEM. Celular: comando "atualizar" (ferramentas/atualizar_termux.sh, pasta ~/sgo,
+copia para Documents/soulgate-aventura). O Online é "atualizar-online".
+
+==========================================================================
+Atualizado a cada mensagem. Última atualização: 2026-11-28 (etapa 50: chefe Vorhal no Salão do Uivo, luta no estilo do Artorias).
+
+>>> SE VOCÊ É UM CLAUDE NOVO: leia este arquivo inteiro antes de mexer em qualquer coisa.
+>>> Responda sempre em português do Brasil, linguagem simples (o usuário não sabe Godot).
+
+1. O QUE É
+----------
+- "Soulgate Online": RPG estilo Warspear/SAO, que era um jogo em HTML e foi portado
+  para Godot 4.7 para rodar no celular Android do usuário (tela ~2400x1080).
+- Repositório: github.com/alexandregabriel7763l-sketch/soulgate-godot (branch main).
+- Fluxo de trabalho:
+  1. Claude edita o projeto, testa com Godot 4.7.1 no ambiente dele,
+  2. faz commit e push no GitHub,
+  3. o usuário roda `atualizar` no Termux (git fetch + reset --hard) e aperta ▶ no Godot do celular.
+- NUNCA repetir tokens/senhas que o usuário colar no chat, nem colocar em commits.
+- Commits: git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit ...
+
+2. ETAPAS FEITAS (resumo)
+-------------------------
+3-9   Intro, escolha de classe, habilidades, itens, chefes, áreas, HUD, botões.
+10    Guilda refeita (props no estilo de uma imagem do Pinterest, bug da parede preta corrigido).
+11-12 8 classes jogáveis (Guardião, Arquimago, Oráculo, Monarca das Sombras, Cruzado,
+      Cavaleiro Negro, Ceifador, Ocultista).
+13    Montaria Brisa (cavalo), sons do HTML, tutorial, modo criador, falas corrigidas.
+14    Monarca das Sombras: modelo novo (base do Arquimago, cabelo prateado, tiara, cetro das trevas).
+15    Vila de Arinar repaginada (praça redonda, bancos, barracas, casas enxaimel, muralha).
+pós-15:
+      - tirada a torre de cristal roxa, a faixa de dicas na tela e consertado o Monarca;
+      - fonte trocada por ESTÁTUA DE ANJO (capuz, asas de pedra, tigela de fogo);
+      - casa que encostava no círculo da praça removida (canteiro no lugar), Empório recuado;
+      - tiara e rosto do Monarca corrigidos.
+      Commit 037ea3d.
+16    (TESTE) Normal map + textura melhor: em scripts/main.gd, _ajustar_materiais() chama
+      _aplicar_relevo(), que gera em tempo real um normal map (Image.bump_map_to_normal_map)
+      a partir da própria textura (cache por textura). Objetos SEM textura do cenário
+      (madeira, reboco, portas) ganham um "granulado" triplanar (_aplicar_granulado, FastNoiseLite).
+      - RELEVO_FORCA = 6.0; coloque 0.0 para desligar.
+      - Heróis usam normal_scale 0.6, cenário usa 1.0.
+      - Filtro anisotrópico ligado.
+      Se o usuário não gostar: voltar para o commit 037ea3d.
+
+17    ANIMAÇÕES NOVAS dos heróis (todas as 8 classes).
+      - idle/run/attack/hit/death agora vêm de captura de movimento: Universal Animation
+        Library da Quaternius (CC0, grátis), retargetada para o nosso esqueleto de 25 ossos.
+      - ride e as habilidades do Guardião continuam procedurais.
+      - Código: ferramentas/anim/
+        - ualread.py lê o glb;
+        - retarget.py copia a rotação do mundo de cada osso, com correção da pose de descanso;
+        - ual_heroi.py escolhe os clipes e acerta a pegada da arma.
+      - Fonte: ferramentas/anim/UAL_Standard.glb.bin (é um .glb renomeado para o Godot não importar).
+        Licença: ferramentas/anim/UAL_LICENSE.txt.
+      - Clipes:
+        - todos: Idle_Loop (idle), Jog_Fwd_Loop retimed 0.74 s (run), Hit_Chest (hit), Death01 (death);
+        - espada/foice (g, c, n, r): Sword_Attack 0.78 s (attack);
+        - magos (m, s, k, o): Spell_Simple_Shoot 0.6 s (attack), com o cajado girando para apontar
+          o alvo no meio do golpe.
+      - Pegada da arma: rotação fixa na mão, calculada no idle.
+        - g, c, n: espada baixa à frente;
+        - outros: cajado/foice em pé.
+      - mk_heroi.py e mk_guardiao.py usam isso por padrão (env UAL=0 volta às antigas).
+        Os caminhos /home/claude/anim e /home/claude/dl/ual estão no código; ajuste se mudar.
+      - Comandos usados (TRIS mantém a contagem de triângulos antiga):
+          MODELO=.../k.json python3 ferramentas/mk_heroi.py k modelos/herois/k.glb .../tex_k.jpg
+          python3 ferramentas/mk_heroi.py m modelos/herois/m.glb modelos/herois/m_0.jpg
+          python3 ferramentas/mk_heroi.py s modelos/herois/s.glb modelos/herois/s_0.jpg
+          TRIS=16611 c / TRIS=17402 n / TRIS=10589 r / TRIS=10322 o
+            (python3 ferramentas/mk_heroi.py X modelos/herois/X.glb)
+          python3 ferramentas/mk_guardiao.py hero_g modelos/guardiao_0.jpg modelos/guardiao.glb
+      - Prévia das animações: teste/vitrine_anim.tscn (env HEROI=k, LADO=1, SHOTS=pasta).
+      - Versão anterior às animações novas: c651070.
+
+18    O usuário ACHOU HORRÍVEIS as animações da etapa 17 (UAL): o boneco ficava distorcido.
+      Elas foram substituídas por animações FEITAS À MÃO, do zero:
+      - código: ferramentas/anim/anim_mao.py (cópia de trabalho em /home/claude/anim);
+      - funcionamento: cada pose define o tronco/cabeça (rotações), a direção dos ossos das pernas,
+        a posição das mãos (IK de 2 ossos) e para onde a arma aponta;
+      - sem torcer braços e pernas (arco mínimo), por isso a malha não distorce;
+      - curvas Catmull-Rom; amostragem a 30 quadros/s;
+      - estilo por classe (ESTILO): arma, inclinação, base das pernas, peso:
+        - g espada (Guardião), c espada (Cruzado), n montante com 2 mãos (Cavaleiro Negro);
+        - r foice com golpe largo (Ceifador);
+        - m cajado em pé (Arquimago), s cajado leve com mão erguida (Oráculo);
+        - k cetro régio com mão nas costas (Monarca);
+        - o cajado torto, corcunda (Ocultista).
+      - Ataque:
+        - espadas: preparo acima do ombro, golpe diagonal com passo;
+        - foice: varredura horizontal;
+        - magos: erguem e apontam o cajado.
+      - Também: hit (recuo), death (cai de costas), ride (sentado com rédeas).
+      - mk_heroi.py/mk_guardiao.py chamam anim_mao.frames (env UAL=0 = animações antigas).
+        As habilidades do Guardião continuam do guardanim.
+      - Para gerar tudo: ferramentas/anim/build_all.sh
+      - ual_heroi.py/retarget.py ficaram no repo, mas NÃO são mais usados.
+
+19    FERRARIA NOVA (pedido 13:41 com 3 imagens de referência: fachada com escudo e martelos,
+      forja por dentro, loja de armas/armaduras).
+      - A "Gorda, a Ferreira" foi EXCLUÍDA (NPC, modelo npc_gorda.glb, interior in_ferraria).
+        A casa dela (70,70) virou uma casa comum, SEM porta.
+      - A Armaria virou a FERRARIA DO TOMÁS (id interno continua "in_armaria").
+        - NPC "Tomás, o Ferreiro", tipo "ferreiro", em (16.9, 7.2) atrás do balcão.
+        - Diálogo com 2 botões: Aprimorar (janela "ferreira") / Comprar (janela "armaria").
+        - Ele também entrega o kit da 1ª missão (missoes.json aponta para in_armaria).
+        - Caixa de conversa agora aceita "botao2"/"acao2" (main.gd: caixa_botao2, _botao_caixa2).
+      - Fachada (ferramentas/vila/ferraria_fora.py, chamada no vila.py):
+        - alpendre de madeira com telhado de 2 águas;
+        - escudo de ferro com martelos cruzados; medalhões nos pilares;
+        - tábuas na frente; degraus de pedra;
+        - barris com lanças/espadas, caixotes, placa e bigorna.
+      - Interior: ferramentas/ferraria/ferraria.py (Blender) gera
+        modelos/in_armaria.glb + dados (solid/luzes) + ui/mapas/in_armaria.png.
+        - forja de pedra com chaminé e brasas, fole, bigorna, tina, rebolo;
+        - balcão, roda de espadas, prateleira de escudos e elmos, 2 armaduras;
+        - suportes de armas, barris de lanças, mesa de ferramentas, tapete de pele;
+        - lanternas (uma azul-esverdeada).
+        Depois de gerar: python3 ferramentas/ferraria/tom_ferraria.py modelos/in_armaria.glb
+        (escurece). in_armaria.json tem sol 0.18 / ambiente 0.22.
+      - Teste novo: teste/teste_ferraria.
+
+20    FERRARIA REFEITA (o usuário achou a etapa 19 horrível: o "V" na frente e o interior bagunçado).
+      - Estilo novo: ferramentas/ferraria/estilo2.py
+        - tmat(): materiais com texturas desenhadas em ferramentas/ferraria/tex, geradas por texturas.py;
+        - bx(): caixas chanfradas;
+        - perfil(): silhuetas 2D extrudadas;
+        - espada/machado/martelo/escudos de verdade.
+      - Fachada: ferraria_fora2.py (ferraria_predio + ferraria_colisao2), chamada pelo vila.py.
+        É um prédio próprio igual à referência: base de pedra, reboco com enxaimel,
+        telhado de ardósia, pavilhão de entrada com frontão de tábuas, escudo grande
+        com martelos cruzados, porta em arco pontudo, 2 brasões, degraus, barris, caixotes e tina.
+        NÃO pôr vigas diagonais em "V" (o usuário odiou).
+        Obs.: em caixa()/bx(), rotz positivo gira no sentido horário visto de frente.
+        laje() usa coordenadas diretas (sem esse problema).
+      - Interior: ferraria3.py, com planta de loja:
+        - centro: balcão de frente para a porta (z 8.3), Tomás em (16, 7.25) e a forja atrás;
+        - oeste (arco aberto em x=10.5): ARMAS em fileiras;
+        - leste (arco em x=21.5): ARMADURAS (3 completas, 2 de couro), escudos na parede, elmos na divisória.
+        - Evitar objetos perto da câmera de perto (os elmos da parede sul estouravam a imagem).
+      - Prévia rápida da fachada sem o jogo: previa_fora.py (Blender, Cycles).
+      - Os caminhos usam /home/claude/ferraria (estilo2, tex). No repo estão em ferramentas/ferraria/.
+
+21    DUTRA, A BARDENTER (nome escrito assim a pedido do usuário) no lugar da Lia, a Cozinheira.
+      - Lia EXCLUÍDA (npc_lia.glb apagado). Dutra fica no MESMO lugar (in_guilda, x 19.0, z 6.3), tipo "fala".
+      - Modelo do usuário (Tripo, FBX sem esqueleto): ferramentas/dutra/fantasy_girl_3d_model.fbx + textura.
+      - ferramentas/dutra/dutra.py (Blender como módulo Python: pip install bpy; o download do Blender
+        é bloqueado na rede nova). Uso: python3 dutra.py -- saida.glb textura_2048.jpg
+        - usa o esqueleto e as animações idle/talk/walk da Lia (ferramentas/dutra/esqueleto_lia.glb);
+        - ajusta os ossos às juntas da Dutra, pesos automáticos, baixa os braços da pose A
+          para a pose de descanso da Lia e exporta modelos/moradores/npc_dutra.glb;
+        - a textura TEM que ser um JPEG salvo pelo Pillow (o JPEG do Blender não abre no Godot -> boneco branco).
+      - O Godot extrai a textura para modelos/moradores/npc_dutra_dutra_2048.jpg (vai no commit).
+      - Falas: Dutra fala do balcão/hidromel; a fala do Cardo que citava a Lia agora cita a Dutra.
+        O item "Ensopado da Lia" (itens.json) ficou com o nome antigo.
+      - Teste novo: teste/teste_dutra (prints de perto); teste_guilda confere posição/animações/Lia removida.
+      - Ferramentas desta conta: Godot em ~/godotbin; Blender via "pip install bpy" (bpy 5.3, Python 3.13).
+
+22    MODO ROSTO COM GIRO (main.gd):
+      - arrastar o dedo na metade direita da tela gira a câmera em volta do herói (de lado)
+        e sobe/desce (de cima a baixo); toque curto (< 1,2% da largura) continua andando/falando;
+      - a pinça (ou + / -) aproxima/afasta a câmera do Rosto (rosto_dist 1.6 a 7);
+      - o joystick anda relativo à câmera (para cima = para longe da câmera);
+      - variáveis rosto_giro / rosto_incl / rosto_dist; ao ligar o Rosto volta de frente.
+      - No PC: botão direito do mouse + arrastar.
+      - Teste novo: teste/teste_giro.
+
+23    GRAMA PISCANDO / LISTRAS (bug do celular, pior no modo Rosto) CORRIGIDO.
+      - Causa: o "chão infinito" verde-escuro (PlaneMesh "fundo" em _trocar_area, áreas externas)
+        estava em y = -0.03, EXATAMENTE na altura do topo da grama da vila (vila_grama, -0.03).
+        As duas superfícies brigavam (z-fighting) -> listras escuras e piscadas.
+      - Correção: fundo em y = -0.5 e sem sombra; cam.near = 0.1 (antes 0.05).
+        Nenhuma área tem chão abaixo de -0.13, então -0.5 é seguro.
+      - Provavelmente é o mesmo "jogo piscando" do vídeo de 09:27 do dia 18.
+      - AGORA DÁ PARA TESTAR O RENDERER MOBILE (Vulkan) aqui: apt-get install mesa-vulkan-drivers
+        (lavapipe) e rodar com --rendering-driver vulkan --rendering-method mobile.
+      - Teste novo: teste/teste_grama (env POS=x,z RELEVO=1 SEM_SOMBRA=1 NEAR=0.3 SHOTS=pasta).
+
+24    CÉU E PAISAGEM (áreas abertas: vila, floresta, bosque, ruinas, neve).
+      - Céu: panorama ui/ceu.jpg (ui/ceu_neve.jpg nos Picos Gelados, mais nublado), gerado por
+        ferramentas/ceu/ceu.py (python3 ceu.py saida.jpg semente nublado). Degradê + nuvens em perspectiva.
+        main.gd: PanoramaSkyMaterial (ceu_mat); áreas abertas usam BG_SKY, interiores BG_COLOR marrom.
+        Luz ambiente continua COR (não muda a iluminação); reflexo do céu desligado.
+      - Paisagem: scripts/paisagem.gd (PA.criar(mundo, area, w, h)), gerada por código ao entrar na área
+        (~100-250 ms): terreno low-poly 600x600 m (substitui o antigo PlaneMesh "fundo"), em y=-0.5 por
+        baixo do mapa, colinas depois da beira, montanhas com neve ao longe, árvores (MultiMesh:
+        troncos, copas redondas, pinheiros) e neblina de cor nas coisas longe. Cores por área em PALETAS
+        ("borda" = quanto o chão do próprio mapa passa da beira; a vila tem 20 m de grama além do mapa).
+      - cam.far = 600 (antes 300) para ver as montanhas.
+      - Teste novo: teste/teste_ceu (env AREAS=vila,neve INCL=-0.15 SHOTS=pasta).
+
+25    CORRIDA NOVA (animação "run" dos 8 heróis) a partir de um FBX do Mixamo mandado pelo usuário
+      ("Running_1.fbx", 22 quadros, com avanço de 3 m por ciclo).
+      - ferramentas/anim/mixamo/ler_fbx.py (bpy) -> run.npz (posições/rotações por quadro, eixos do glTF).
+      - ferramentas/anim/mixamo/corrida.py run.npz modelos/herois/X.glb ... troca SÓ a animação "run"
+        DIRETO no .glb (não precisa do pipeline antigo /home/claude/w9, que não existe mais):
+        tronco/cabeça/ombros copiam o giro do Mixamo; braços e pernas copiam só a DIREÇÃO do osso
+        (arco mínimo, sem torcer = sem distorção); mãos mantêm a pegada da arma do idle;
+        avanço tirado; duração ajustada à velocidade do jogo (3,5 m/s) -> ~0,8 s.
+      - Aplicado em modelos/guardiao.glb e modelos/herois/{c,k,m,n,o,r,s}.glb.
+        ATENÇÃO: se rodar o build antigo (build_all.sh / mk_heroi.py) a corrida volta à antiga;
+        depois dele, rode corrida.py de novo.
+      - O mesmo método serve para outras animações do Mixamo (idle, ataque...): adaptar corrida.py.
+      - Prévia: teste/vitrine_anim.tscn (env HEROI, LADO, ANIMS=run, SHOTS).
+      - O FBX original NÃO foi para o repositório (só run.npz).
+
+26    PARADO / ATAQUE / DANO / MORTE NOVOS (captura de movimento) nos 8 heróis — o usuário ADOROU.
+      - Fonte: Universal Animation Library (Quaternius, CC0), que já estava no repo
+        (ferramentas/anim/UAL_Standard.glb.bin). Lida por ferramentas/anim/mixamo/ler_ual.py (bpy)
+        -> .npz em ferramentas/anim/mixamo/ual/ (Idle_Loop, Sword_Attack, Hit_Chest, Death01).
+      - Transferida com o MESMO método da corrida (corrida.py, agora com --anim, --modo run|loop|uma,
+        --dur, --mao braco|mundo). Na etapa 17 a mesma biblioteca ficou horrível por causa do método
+        antigo (retarget.py torcia os ossos); com o novo ficou boa.
+      - idle: Idle_Loop com --mao mundo (a arma fica no ângulo do idle antigo: cajado em pé, espada baixa).
+      - attack: Sword_Attack (0,75 s) em g, c, n, r. Os MAGOS (m, s, k, o) mantêm o ataque feito à mão
+        (erguer e apontar o cajado): o Spell_Simple_Shoot da UAL escondia o cajado.
+      - hit: Hit_Chest. death: Death01. ride e habilidades do Guardião: não mudaram.
+      - Tudo de uma vez: sh ferramentas/anim/mixamo/aplicar_todos.sh. ATENÇÃO: rodar a partir dos .glb de ANTES da
+        etapa 25 (o modo --mao lê a pose da mão do idle atual). Para isso: git show b8c66af^:modelos/herois/X.glb
+        (ou qualquer commit anterior à etapa 25) e depois o script.
+      - Correção (24/11 09:10): a MÃO ESQUERDA (livre; a arma fica na direita em todos) copiava a pose da mão das
+        animações antigas e ficava torta (pulso dobrado). Agora segue o antebraço reto (corrida.py: o == 'LeftHand').
+      - Ideia pendente: ataque de magia do Mixamo para os magos (sugeridos: "Standing 1H Magic Attack 01",
+        "Magic Spell Casting", "Standing 2H Magic Attack 01"), FBX "Without Skin", 30 fps.
+      - Mixamo NÃO dá para baixar daqui (exige login Adobe e a rede bloqueia): o usuário manda os FBX.
+
+27    BALANCEAMENTO FASE 1 (o jogo vai virar MMORPG no futuro: pensar em grupo/PvP).
+      - Habilidades liberam nos níveis 1, 3, 6, 10, 15 (antes 1, 5, 15, 25, 35) em data/habilidades.json.
+      - Atributos novos em data/classes.json (hp/mp/atk/df e o "radar" da tela de classes):
+        g 130/40/13/12, n 120/45/15/10, c 115/60/14/10, r 100/50/18/7,
+        m 80/110/19/5, k 85/105/17/5, s 95/110/12/8, o 90/100/14/7.
+      - PROJETO_CLASSES.md: proposta completa no estilo Warspear (papéis de grupo, 8 habilidades por
+        classe com 2 passivas, pontos de habilidade nível 1-4, efeitos novos). Fases 2-5 AINDA NÃO feitas;
+        esperar o usuário aprovar/ajustar.
+
+28    GUARDIÃO (tanque) E CAVALEIRO NEGRO (dano puro) COM HABILIDADES NOVAS (pedido do usuário).
+      - Níveis de liberar VOLTARAM a 1, 5, 15, 25, 35 (usuário: "não se preocupe com nível, vão vir mais missões").
+      - Cavaleiro Negro: 115 vida / 45 mana / 16 ataque / 9 defesa (usuário pediu 115 e 16).
+        Os outros continuam como na etapa 27 (g 130/40/13/12 etc.).
+      - Guardião (data/habilidades.json "g"):
+        Golpe de Escudo (atordoar 1,5 s, 1,8×) · Corrente do Guardião (tipo "puxar": puxa todos em 6 m e provoca 5 s)
+        · Muralha de Aço (tipo "devolver": -20% de dano por 3 s e no fim devolve TODO o dano recebido em 3,5 m)
+        · Redemoinho (área 1,3× que provoca 4 s) · Juramento do Guardião (tipo "juramento": -40% de dano 8 s e provoca todos em 8 m).
+      - Cavaleiro Negro ("n"): Lâmina Sombria (2,4× + rouba 20% em vida, chave "roubo") · Fúria Sombria (tipo "buff_dano": +30% 8 s)
+        · Lâmina Sedenta (tipo "buff_critico": +25% de chance 8 s) · Ceifa de Sangue (área 1,8×, raio 3) · Fúria do Abismo (área 3,4×, raio 3,6).
+      - Motor (main.gd): reduz_t/reduz_v, devolve_t/devolve_acum, buff_dano_t/v, buff_crit_t/v, crit_extra (_dano),
+        m["provocado"] (monstro ignora o servo e não desiste de perseguir), _provocar(), _hab_puxar(), _devolver_dano(), _fx_linha().
+        Chaves novas no json: "stun", "provoca", "roubo", "dur", "reduz", "raio", "valor".
+      - Ícones das habilidades continuam os antigos (ui/hab_g*.png, hab_n*.png) — trocar depois.
+      - Testes: teste_hab (Guardião, atualizado) e teste_cavaleiro (novo).
+      - Próximo passo do usuário: começar o MULTIPLAYER.
+
+30    MUNDO INTEIRO NO JOGO (pedido 13:42 do dia 24/11): o mapa por biomas aprovado virou o mapa do jogo.
+      - Fonte única do mundo: ferramentas/mundo/mundo_def.py (grade 6x6 G, áreas Z, biomas COR, água entre áreas AGUA;
+        ID_JOGO: "arinar"->vila, "picos"->neve). exportar.py gera data/mundo.json (linhas/colunas, grade, áreas com
+        nome/bioma/linha/coluna/cidade e LADOS: estrada (passa a pé), ponte (rio com ponte), agua (rio sem passagem), mar).
+      - 29 áreas, TODAS 120x120 m (= tamanho da vila). As da costa ficam menores/tortas (o mar só entra no quadrado).
+        A VILA NÃO FOI MEXIDA. Áreas antigas (floresta, bosque, ruinas, neve) foram RECRIADAS do zero, mas mantêm os
+        monstros (posições x1,875 de 64->120 m, empurradas para tile livre; originais em ferramentas/mundo/antigas/).
+        As áreas novas estão SEM MONSTROS (o usuário vai pensar depois). Níveis do mapa-ideia foram ignorados.
+      - Gerador: ferramentas/mundo/gerar.py <id|todas> (~13 s por área, ~6 min tudo) -> modelos/<id>.glb,
+        data/<id>.json, ui/mapas/<id>.png (minimapa). Depois rode conferir.py (chegadas livres, saídas alcançáveis,
+        monstros não presos). ESTILO por área (floresta, outono, ruinas, picos, pantano, lanternas, bambuzal, petalas,
+        cid_sakura, oasis, naufragio, dunas, cid_porto, obsidiana, muralha, fornalha, fungo, fungo_denso, toca, passo,
+        neve_aberta, mar_gelo, cid_neve, charneca, morto, cemiterio, cid_sombria); cores do chão em CHAO.
+        Cada área: chão pintado (textura 2048, pinceladas, flores/pétalas/folhas, estradas dos portões até o centro,
+        sombras macias embaixo dos objetos), camada de água (png com transparência, brilho), camada de lava (sem luz),
+        pontes de madeira nos lados "ponte", barreira de árvores/pedras nas bordas (portões no meio de cada lado, z/x=60),
+        objetos espalhados por aglomerados, cidades (praça + casas em anéis viradas para a praça + enfeites; porto com cais
+        e navios). Colisão 1 m/tile; tudo que não alcança os portões vira bloqueado.
+      - Objetos: ferramentas/mundo/props.py (feitos por código com numpy, sem Blender; malha.py = primitivas:
+        bolha, tubo, cilindro, caixa, prisma, telhado, folhas). ~60 tipos: árvores, pinheiros (com neve), arbustos,
+        pedras, colunas/muros/arcos de ruína, salgueiro, mangue, junco, vitória-régia, lanternas, cerejeira, bambu,
+        lanterna de pedra, torii, cacto, palmeira, arenito, arco de pedra, ossada, navio naufragado, toldo, rocha
+        vulcânica, obsidiana, árvore queimada, muralha, vulcão, cogumelo gigante, samambaia, raiz, esporos, árvore morta,
+        lápide, ossos, mausoléu, cerca de ferro, cristal sombrio, casas (japonesa, pagode, neve, sombria, adobe),
+        torres, navio, barril, caixotes, poço. galeria.py = vitrine de todos (área de teste "galeria", NÃO commitar).
+      - LUZ/CORES (CORRIGIDO na etapa 32): o projeto usa o renderizador MOBILE (project.godot). Ele é BEM mais escuro que o
+        opengl3 (compatibilidade) que eu usava nos prints -> as áreas ficaram escuras/sem vida no celular. Agora: sol 1.15 /
+        ambiente 0.7 (igual às áreas antigas), FATOR = 1.0, e os prints de teste usam
+        --rendering-driver vulkan --rendering-method mobile (lavapipe). SEMPRE testar cores com o renderizador mobile.
+        Vértices: cores sRGB direto (não linearizar). Chave opcional "saturacao" no json da área (Kazehana 1.25).
+      - .glb leve: vértices iguais juntados + índices 16 bits, posição int16 e normal int8 (quantização SEM declarar
+        a extensão KHR_mesh_quantization — o Godot recusa se for "required", mas lê normal). Escala do nó IGUAL nos
+        3 eixos (senão as normais entortam). Total das 28 áreas ~50 MB. Objetos juntados em pedaços de 30x30 m.
+      - ATENÇÃO ao trocar um .glb: apague modelos/<id>_0.jpg, _1.png, _2.png e <id>.glb.import antes de importar,
+        senão o Godot reaproveita a textura VELHA extraída (aconteceu com a floresta).
+      - paisagem.gd: paletas por bioma ("b_vale", "b_neve", "b_vulcao", "b_deserto", "b_fungo", "b_sakura", "b_pantano",
+        "b_sombrio"); lados "mar" (e 8 m dos rios) viram mar lá fora (plano de água em y=0,035, terra de fora acima).
+        PA.criar(mundo, nome, w, h, dados_area). Céu de neve nas áreas de bioma neve.
+      - main.gd: nível dos monstros pela distância / (lado*0,7); áreas sem nível = "Área livre" (cidades "Zona segura");
+        seta da missão acha o caminho pelo mundo (_proxima_area: busca em largura em data/mundo.json).
+      - MAPA DO MUNDO (hud.gd, classe MapaMundo + abrir_mapa()): tocar no minimapa (ou Menu > Mapa) abre a janela MAPA:
+        imagem ui/mundo.png (gerada por ferramentas/mapa_mundo/mapa_biomas.py, sem nomes), nomes desenhados pelo jogo,
+        arrastar move, pinça / + / - aproxima, ◎ centraliza em você, tocar numa área mostra nome, monstros/zona segura,
+        bioma e caminhos; "Você está aqui" + ponto branco piscando. O minimapa normal continua mostrando só a área atual.
+      - TELEPORTE (modo criador): no mapa aparece o botão TELEPORTAR; toca num ponto do mapa (marca um X vermelho)
+        e aperta: vai para aquele ponto da área (tile livre mais perto). Também no Menu > "Teleporte" (só criador).
+        main.gd: teleportar(area, x, z); hud.gd: MapaMundo.teleportar(), variável ponto.
+      - Testes novos: teste/teste_mapa (janela do mapa, caminhos e teleporte), teste/teste_galeria (fotos de áreas:
+        env AREA=a,b PONTOS="x,z,zoom;x,z,giro,incl,dist" SHOTS=pasta).
+
+31    KAZEHANA REFEITA (pedido 17:04: imagem de referência de cidade oriental + 3 pacotes grátis; "use o Blender").
+      - Pacotes analisados (extraídos em /home/claude/assets, NÃO vão para o repositório):
+        · FantasyStylizedPack (WizP, itch.io "Lowpoly stylized fantasy enviroment pack"): LICENÇA = uso comercial OK,
+          só não pode revender o pacote. Asian/Trees/Rocks/Cementery/Medieval. ÓTIMO estilo -> USADO.
+        · Tree_Pack = parte do mesmo pacote do WizP.
+        · Free_JapanVillage: origem/licença desconhecida, mais simples -> NÃO usado (perguntar ao usuário de onde veio).
+      - ferramentas/mundo/blender/biblioteca.py (bpy 5.3): modelos próprios feitos no Blender (casa_2andares e variações,
+        loja_asia, salao_asia, pagode_asia, muro_asia, portao_asia, varal_lanternas, bonsai, penhasco(_alto), barraca_asia,
+        cerejeira_grande/media) + itens do WizP (prefixo w_, textura-paleta convertida em cor por vértice).
+        Saída: ferramentas/mundo/biblioteca/<nome>.npz (triângulos em coordenadas do jogo + colisão + cor do minimapa).
+        Telhado oriental: função telhado() (4 águas côncavo, pontas levantadas, listras de telha, "corte" = telhado-saia).
+        props.bib(nome, esc) carrega um .npz como Prop. galeria.py com BIB=1 mostra a biblioteca.
+      - gerar.py: estradas_fixas() (ESTRADAS_FIXAS) e kazehana(A): muralha com 4 portões, Salão Principal ao norte da
+        praça, pagode e santuários no nordeste, jardim com lago de carpas e ponte no noroeste, casas de 2 andares (telhado
+        azul/verde, corrimão vermelho) viradas para as ruas, varais de lanternas, barracas na praça, cerejeira grande no meio,
+        penhascos fora da muralha. livre() agora também recusa tile já bloqueado.
+      - Kazehana tem ~225 mil triângulos (a vila tem ~114 mil): ficar de olho no desempenho no celular.
+      (ETAPA 31-33 FORAM SUBSTITUÍDAS PELA ETAPA 34 — o kazehana(A) do gerar.py não é mais usado.)
+
+34    KAZEHANA DO ZERO, ESTILO INAZUMA + CARA DA VILA DE ARINAR (pedido: "nem parece o mesmo jogo da vila").
+      - Agora é feita 100% no Blender por ferramentas/mundo/blender/kazehana.py (python3 kazehana.py, precisa do bpy).
+        gerar.py "todas" PULA kazehana (igual a vila). Saída: modelos/kazehana.glb + data/kazehana.json + ui/mapas/kazehana.png.
+      - Mesmo jeito da vila: modelos com TEXTURAS pintadas (não cor por vértice) e luz da vila (sol 0.5 / ambiente 0.25).
+        Texturas em ferramentas/mundo/texturas (tem .gdignore): as da vila + novas feitas por mim (shoji, laje,
+        madeira_escura, tecido_roxo, ardosia_escura). Telhados = telha_cinza da vila (azul-acinzentado), algumas ardósia
+        escura e verdes (lojas). Chão = imagem 2048 pintada (grama da vila, ruas de laje, pétalas) -> modelos/kazehana__kazehana_chao.jpg.
+      - Modelos: casa (1 e 2 andares, madeira escura + shoji, telhado irimoya com empena, chifres dourados, toldo com
+        cortina roxa e lanternas brancas), loja (telhado verde, balcão), castelo de 4 níveis numa plataforma de pedra com
+        escadaria (nordeste), santuário com 3 torii vermelhos, pedra sagrada com corda, lanternas de pedra (noroeste),
+        portões com torres e muralha com cerca, ponte de madeira com corrimão vermelho no rio ao norte, praça com cerejeira
+        grande, postes de lanterna, barracas roxas, canteiros, bancos; varais de lanternas brancas nas ruas; cerejeiras,
+        bordos vermelhos, pinheiros, ~90 arbustos/pedras espalhados.
+      - Tudo junto em 4 pedaços (quadrantes). ~124 mil triângulos, glb ~9,9 MB (vila: 114 mil / 8,4 MB).
+      - Saídas: W(z 62) bambuzal, E(z 62) pétalas, S(x 60) Picos Gelados, N(x 60, ponte) Passo dos Uivos. conferir.py OK.
+      - Depois de mudar: apagar modelos/kazehana_* e kazehana.glb.import antes de importar (texturas extraídas velhas).
+
+35    CASA NOVA DE KAZEHANA (o usuário achou a etapa 34 "tosca": casas sem variação, texturas feias, abaixo da vila).
+      Pediu UMA casa refeita do zero com qualidade muito maior, só foto por enquanto (cidade ainda NÃO mudou).
+      - ferramentas/mundo/blender/casa_inazuma.py (bpy): casa_loja(cx, cy, W, D, telha) + enfeites_frente().
+        Rodando direto gera a VITRINE (área de teste 40x40: modelos/vitrine.glb + data/vitrine.json, no .gitignore).
+        Fotos: /tmp/shot.sh vitrine "20,24,0,0.35,16;20,21" pasta
+      - Texturas novas desenhadas: ferramentas/mundo/blender/texturas_casa.py -> ferramentas/mundo/texturas2
+        (kawara_azul/verde, madeira_viga, madeira_clara2, tabuas_h, pedra_base2, pedra_degrau, reboco_branco,
+        interior, shoji2, noren com brasão próprio, placa dourada sem letras, sudare, laje2).
+      - Segredo da qualidade: telhado com TELHAS DE VERDADE (classe Telhado: superfície ondulada capa/canal, pontas
+        redondas no beiral, testeira de madeira, cumeeira com faixa branca e onigawara, espigões com ponta virada,
+        empena irimoya com treliça e gegyo dourado, beirais curvos que levantam nas pontas) + peças chanfradas com
+        UV no veio + cores claras e limpas como a vila (reboco branco, madeira marrom média).
+      - Casa: base de pedra com degraus, térreo com treliças koshi, porta de correr com noren roxo, placa, balcão com
+        mercadorias e sudare, telhado-saia (hisashi) em volta, andar de cima branco com janelas shoji (2 com persiana),
+        floreira, janelas redondas nas laterais; lanternas chochin, nobori roxo, bonsais, banco com guarda-sol vermelho,
+        barris, bacia de pedra.
+      - PESO: ~68 mil triângulos só essa casa (a vila inteira tem 114 mil). Para a cidade vai precisar de versões
+        mais leves (menos amostras na ondulação do telhado, menos ripas) e no máximo ~10 casas desse nível.
+
+36    TODAS AS CASAS DE KAZEHANA NO ESTILO DA CASA APROVADA (pedido: "recrie todas as casas individualmente e só
+      depois adicione no jogo"; "faça o restante com menos triângulos, e casas ocas por dentro").
+      - ferramentas/mundo/blender/casas_kazehana.py: 6 modelos (MODELOS): loja (a aprovada), cha (casa de chá com
+        varanda, tatame à mostra, guarda-sóis), simples (1 andar, 4 águas), sobrado (varanda com balaústres, empena
+        virada para a rua: telhado montado deitado e girado com girar()), armazem (kura branco, parede namako, porta
+        com cravos, brasão), restaurante (balcão com banquinhos, noren vermelho, varal de lanternas vermelhas, andar de
+        cima recuado nascendo do telhado de baixo). Cor do telhado por parâmetro: telha (azul), telha_verde,
+        telha_cinza, telha_vinho. Rodando direto gera a vitrine com as 6.
+      - casa_inazuma.py ganhou qualidade("alta"/"leve"): leve = 4 amostras por coluna de telha, fileiras a cada
+        0,8 m, sem chanfro, pontas das telhas como hexágono chato, esferas sub=1. CASAS OCAS: sem miolo; paredes são
+        quadrados finos (painel = 2 triângulos); vãos abertos têm fundo escuro.
+      - Triângulos (leve): loja ~25 mil, sobrado ~22 mil, restaurante ~17 mil, chá ~15 mil, simples ~9 mil, armazém ~8 mil.
+      - kazehana.py: LOTES = 20 casas (tipo + telhado por lote). Cada casa é um objeto separado no glb (e casas iguais
+        dividem a mesma malha) para o celular só desenhar as que estão na tela; o resto vai em 9 pedaços (3x3).
+        Árvores que caem em cima de casa são puladas. glb ~14,5 MB.
+      - Torii (portais vermelhos): os 3 que ficavam em fila no caminho do santuário pareciam aleatórios; agora é
+        um em cada entrada: santuário (26, 37.5), caminho do castelo (91, 55) e avenida do norte (60, 40).
+      - Falta (próximo passo sugerido): castelo, muralha, portões e torii ainda são do estilo antigo (etapa 34).
+
+ONLINE-A  BASE DA REDE (plano completo em PLANO_ONLINE.txt; o usuário SÓ TEM O CELULAR).
+      - scripts/rede.gd = autoload "Rede". Servidor: godot --headless --path . res://servidor.tscn -- --server
+        (WebSocketMultiplayerPeer, porta e endereço em data/servidor.json; servidor.tscn é uma cena vazia).
+      - Escolha: sincronização por @rpc (snapshot 10x/s, só quem está na mesma área), não MultiplayerSynchronizer.
+      - RPCs: entrar_no_mundo(dados) e enviar_posicao(area,pos,rot,anim,montado) cliente->servidor;
+        estado_jogadores(lista) e corrigir_posicao(pos) servidor->cliente.
+        Servidor recusa movimento rápido demais (VEL_MAX = 3,5*2,4*1,35 m/s) e devolve o jogador.
+        Troca de área ainda é aceita sem conferir (vem na etapa C).
+      - menu.gd: ENTRAR -> "Conectando ao servidor..." -> erro "Sem conexão com o servidor" + "Tentar de novo".
+        Se a conexão cai no jogo, volta ao menu com o erro (main._rede_caiu).
+      - main.gd: _rede_quadro (manda posição e interpola os outros), rede_estado, _criar_outro (modelo da classe
+        + nome azul), rede_corrigir. Os outros ficam dentro de "mundo". Cavalo dos outros ainda não aparece.
+      - main.tscn ainda funciona sem rede (os testes antigos usam isso); quem obriga o online é o menu.
+      - Saves ainda no celular (vai para o servidor na etapa B).
+      - Servidor no celular: ferramentas/servidor/instalar_termux.sh (proot Ubuntu + Godot 4.7.1 linux.arm64),
+        alias "servidor" (usa ~/sg, a cópia do git do Termux). Guia: servidor_celular.txt.
+      - Testes: teste/teste_rede (1 servidor + 2 clientes, env JOGADOR=1/2) e teste/teste_conexao (env SERVIDOR=1).
+
+ONLINE-B  CONTAS E PERSONAGENS NO SERVIDOR.
+      - Ordem nova combinada: B (contas) -> F (Oracle) -> login Google -> C -> D -> E -> G.
+      - Servidor (rede.gd): contas em user://servidor/contas/<usuario>.json {usuario, sal, hash, criada,
+        ultimo_login, personagens{slot: texto do ConfigFile}}. Hash = SHA-256 com sal aleatório, 5000 voltas.
+        Gravação segura (arquivo .tmp + rename). Backup ao ligar e a cada 10 min (últimos 24) em user://servidor/backups/.
+        Usuário: 3-16 [a-z0-9_]; senha 6-64. 5 senhas erradas = bloqueia aquela conexão.
+        Mesma conta em outro aparelho derruba a sessão antiga. entrar_no_mundo exige login e pega nome/classe
+        do save guardado no servidor.
+      - RPCs: criar_conta, fazer_login -> resposta_login(ok, msg, saves); salvar_personagem(slot, txt);
+        apagar_personagem(slot). Save ainda é o ConfigFile inteiro mandado pelo cliente (o servidor só confere
+        formato/nome/classe; os valores passam a ser decididos pelo servidor na etapa C).
+      - Cliente: Rede.usuario, Rede.saves (só memória). Rede.tem_save/ler_save/gravar_save/apagar_save:
+        logado = servidor; sem rede (testes automáticos) = arquivos user://personagens como antes.
+        menu.gd: _tela_login (usuário + senha, Entrar / Criar conta; lembra só o usuário em user://config.cfg),
+        _levar_saves_antigos (saves que estavam no celular vão para a conta no 1º login e são apagados do celular).
+        main.gd: _carregar_jogo/_salvar_jogo usam Rede; quando a conexão cai não grava nada no celular.
+      - SENHA VIAJA SEM CRIPTOGRAFIA (ws://). Na hospedagem (etapa F) usar wss:// (TLS) ou túnel com HTTPS.
+      - Testes: teste/teste_conta (FASE=1, reiniciar servidor, FASE=2), teste_rede (agora com login),
+        teste_conexao. Dois clientes com gráfico por software ficam a ~1 fps aqui: usar timeout grande.
+
+3. O QUE AINDA NÃO FOI FEITO / IDEIAS
+-------------------------------------
+- Animações dos MONSTROS e moradores ainda são as antigas (próximo passo natural; dá para usar
+  a UAL com corrida.py, mas os moradores/monstros têm outros esqueletos/morph — ver antes).
+- Habilidades únicas de Cruzado, Cavaleiro Negro, Ceifador e Ocultista
+  (usam efeitos genéricos, igual ao HTML).
+- Continuar a história depois do chefe Grumbak.
+- Possível castelo fora da muralha norte (oferecido, não pedido).
+- Ajustes opcionais na estátua: maior, asas mais abertas, fogo mais forte.
+
+4. COMO O PROJETO FUNCIONA (técnico)
+------------------------------------
+- scripts/main.gd: jogo principal.
+  - Funções importantes: _trocar_area(nome, chegada), _ajustar_materiais(), som("nome"),
+    texto_tutorial() (retorna "", a faixa está desligada).
+  - Áreas: data/<area>.json (w, h, solid = grade de colisão em base64, portas, saidas,
+    sol, ambiente, luzes).
+  - Modelo do mapa: modelos/<area>.glb. Minimapa: ui/mapas/<area>.png.
+- scripts/menu.gd: VERSAO mostrada no menu.
+- data/moradores.json: NPCs da vila (vendedores Dalva, Anselmo, Ilma, Bóris; Mago Orlan).
+- Heróis: modelos/herois/<letra>.glb com animações idle/run/attack/hit/death/ride.
+  Arma é o nó "espada".
+- Coordenadas: 1 tile = 1 metro. Jogo (x,y,z) = Blender (x,-z,y). Frente do modelo = +Z.
+- Testes: pasta teste/ (teste_vila, teste, teste_guilda, teste_mundo, teste_itens, teste_hab,
+  teste_hud, teste_menu, teste_classes, teste_montaria).
+  Rodar:
+    xvfb-run -a -s "-screen 0 1280x720x24" GODOT --rendering-driver opengl3 \
+      --resolution 1280x720 res://teste/X.tscn
+  (env SHOTS=pasta salva prints)
+- ferramentas/: scripts Python/Blender que geram os modelos.
+  - mk_heroi.py: heróis.
+  - guilda/: guilda.py (primitivas e props).
+  - vila/:
+    - vila.py, estatua.py (gera a vila; ~12 min no Blender);
+    - aplicar.py (copia para o repo);
+    - tom_glb.py (escurece cores; rodar depois de regenerar vila.glb).
+  - monarca/: monarca.py (gera o Monarca a partir do Arquimago + cabelo do Guardião).
+  Arquivos-fonte do Monarca: ferramentas/monarca/fonte/
+  - m.json + tex_m.jpg: Arquimago base;
+  - g.json + tex_g.jpg: Guardião (cabelo);
+  - k.json + tex_k.jpg: resultado;
+  - hat.npy, ilhas.npy: classificação do chapéu;
+  - ver.py: renderizador.
+  monarca.py espera esses arquivos em /home/claude/monarca: copie para lá ou ajuste os caminhos.
+  Para gerar o glb:
+    MODELO=.../k.json python3 ferramentas/mk_heroi.py k modelos/herois/k.glb .../tex_k.jpg
+  Edições simples também podem ser feitas direto em modelos/herois/k.glb (Blender importa glb).
+
+5. FERRAMENTAS QUE O CLAUDE USAVA NO AMBIENTE DELE
+--------------------------------------------------
+- Godot 4.7.1 Linux:
+  - baixar Godot_v4.7.1-stable_linux.x86_64 do site oficial / GitHub releases;
+  - importar com --headless --import.
+- Blender 5.2 (modo -b -P script.py) para gerar modelos.
+- Python 3 com Pillow, numpy, scipy.
+- Ambiente novo = precisa baixar tudo de novo.
+
+6. HISTÓRICO DE MENSAGENS RECENTES
+----------------------------------
+- 2026-11-18 08:18: usuário perguntou se dá para voltar versão → sim, via git (commits).
+- 2026-11-18 08:27: limite semanal em 90%. Pediu:
+  - este CONTEXTO.txt, atualizado a cada mensagem;
+  - um teste de normal map / textura melhor (etapa 16);
+  - como reconectar o GitHub numa conta nova.
+- 08:27 (cont.): etapa 16 testada (todos os testes OK) e enviada. Versão anterior boa = 037ea3d.
+- 09:03: usuário perguntou se a IA nova conseguiria mexer no Monarca só com os arquivos do Godot.
+  Resposta: sim, editando o k.glb. Para garantir, os arquivos-fonte foram adicionados em
+  ferramentas/monarca/fonte/.
+- 09:27: usuário mandou vídeo: jogo PISCANDO no celular (cenário escurecia em quadros alternados)
+  depois da etapa 16. Não dá para testar o renderer "mobile" (Vulkan) aqui, só opengl3.
+  Correção:
+  - relevo agora vem DESLIGADO por padrão (volta ao visual da 037ea3d);
+  - botão novo no Menu "Relevo: sim/não" (hud.gd, main.alternar_relevo, salvo em config "relevo"),
+    que recarrega a área;
+  - relevo só no cenário (heróis/NPCs nunca);
+  - teste novo: teste/teste_relevo.
+  Também criado PARA_NOVA_IA.txt (instruções para uma conta nova: GitHub, Godot, Blender).
+  Se piscar mesmo com relevo desligado, o problema é outro (sombras?) — investigar.
+- 11:48: "mudar as animações do jogo (estão todas horríveis)". 11:52: usuário liberou internet.
+  Feito: etapa 17 (animações de captura de movimento da UAL para os 8 heróis).
+- 12:56: usuário: animações da UAL horríveis/distorcidas -> "faça do zero, por classe". Feito: etapa 18.
+- 13:41: pedido da Ferraria nova (acima, etapa 19). Feito.
+- 15:57: usuário furioso com a etapa 19. 16:18: pediu sem o V, loja com balcão na frente e 2 cômodos (armas/armaduras). Feito: etapa 20.
+- 2026-11-23: CONTA NOVA. GitHub conectado pela "Integração nativa" em claude.ai/plugins.
+  Análise: permissão de vibrar está desligada no export_presets.cfg do usuário (o jogo vibra) e
+  sugestão de usar o renderer Compatibilidade no Android (pode resolver o piscar). Ainda não feito.
+- 19:02: pediu trocar a Lia pelo modelo novo "fantasy girl", nome "Dutra, a bardenter". Feito: etapa 21.
+- 20:07-20:31: `atualizar` no Termux quebrou ("dubious ownership"; safe.directory não resolveu).
+  Solução: o git agora fica em ~/sg (pasta interna do Termux, com a .git copiada da pasta antiga)
+  e o alias atualizar (no ~/.bashrc) faz fetch + reset --hard em ~/sg e copia com tar para
+  ~/storage/shared/Documents/soulgate-godot (sem .git, .godot, *.import, *.uid, export_presets.cfg),
+  apagando npc_lia.glb. Mostra PRONTO no final. rsync NÃO funciona nessa pasta do Android.
+  OBS: arquivos apagados no repo NÃO somem da pasta Documents sozinhos (tar só copia);
+  se apagar arquivos no futuro, incluir um rm no alias ou avisar o usuário.
+- 20:36: Dutra apareceu certinha no celular. Pediu girar a câmera no modo Rosto. Feito: etapa 22.
+- 21:18: vídeo da grama piscando/listrada no modo Rosto. Reproduzido no Vulkan (lavapipe). Feito: etapa 23.
+- 22:35: grama OK no celular. Pediu algo no céu/horizonte (só azul liso e vazio atrás das muralhas).
+  Escolheu "céu + paisagem". Feito: etapa 24.
+- 23:30: céu/paisagem aprovados ("ficou perfeito"). Mandou Running_1.fbx (Mixamo) para a corrida. Feito: etapa 25.
+- 23:45: perguntou se dá para usar o Mixamo direto -> não (login Adobe + rede bloqueada).
+- 23:46: "as animações do jogo são horríveis e toscas". Testei a UAL com o método novo e mostrei GIF antes/novo.
+- 23:51: aprovou ("adorei"), pediu em todos. Feito: etapa 26.
+- 00:01 (24/11): pediu opinião sobre classes/habilidades/atributos. Respondido no chat (sem mudar o jogo):
+  7 das 8 classes têm o mesmo molde (alvo/atordoar/escudo-ou-cura/área); habilidades de Nv 15-35 nunca liberam
+  (conteúdo vai até Nv ~11); áreas dos magos são em volta do próprio mago; Cav. Negro > Guardião e Monarca > Arquimago
+  nos números; Oráculo cura só a si. Propostas: níveis 1/3/6/10/15, identidade por classe, novos efeitos
+  (veneno, lentidão, investida, execução, área no alvo, passivas).
+- 00:04: pediu passo 1 + pensar em MMORPG + Warspear como exemplo + novas habilidades/balanceamento.
+  Feito: etapa 27 (fase 1) + PROJETO_CLASSES.md (proposta das fases seguintes).
+- 00:21: níveis voltam ao normal; Cav. Negro 115 vida/16 ataque, full dano (buff de dano/crítico, áreas);
+  Guardião tanque (reduz e devolve dano, puxa inimigos...). Feito: etapa 28. Depois ele vai começar o multiplayer.
+- 00:49: mandou o PLANO DO JOGO ONLINE (salvo em PLANO_ONLINE.txt). Perguntado se tem PC/notebook
+  para o servidor de teste antes de começar a etapa A.
+- Usuário respondeu: só tem o celular. Feito: ONLINE etapa A (servidor roda no Termux do próprio celular).
+- 01:11: perguntou quando entra login com Gmail e hospedagem (Oracle). Resposta: B = conta usuário+senha;
+  Google precisa de APK exportado + plugin Android + projeto OAuth grátis -> depois da hospedagem;
+  sugerido adiantar a etapa F (Oracle) para logo depois da B. Aguardando decisão.
+- 07:03: perguntou se dá para voltar versões com o online -> sim (git); servidor precisa reiniciar na mesma versão;
+  dados dos jogadores ficam fora do git (com backup). Pediu para seguir: feito ONLINE etapa B.
+- 08:06-08:54: tentou Oracle -> no Brasil só conta Corporate com CNPJ (usuário não tem). Google Cloud oferecido, usuário
+  preferiu ficar com o SERVIDOR NO TERMUX do celular por enquanto (playit.gg para outros conectarem: a fazer).
+- 08:57: usuário PAUSOU o plano online: vai polir o jogo e talvez lançar no itch.io para juntar dinheiro e pagar um servidor.
+  Feito: chave "online" em data/servidor.json (false = jogo sozinho com saves no celular, como antes; true = etapas A/B:
+  conecta + login). Todo o código de rede continua (rede.gd, servidor.tscn, testes). Rede.modo_online.
+  Os testes teste_conexao/teste_conta ligam Rede.modo_online = true sozinhos. Para voltar: "online": true.
+- 09:07-09:10: vídeo e print da Oráculo com o braço/mão esquerda torta (parada e correndo). Corrigido (ver etapa 26).
+- 11:37: mandou mapa do Warspear (ilha em grade de locações, cidade no meio, chefes espalhados, porto com navios)
+  e pediu ajuda para planejar o mapa e as próximas cidades. Proposta (desenho no chat): ilha 1 em grade 3x7 -
+  embaixo o lado Luminaris que já existe (Arinar + Floresta/Bosque Dourado/Ruínas/Picos Gelados) + Caverna de Gelo
+  (masmorra Nv10); meio neutro: Fronteira Cinzenta (Nv12-15, PvP, chefe do mundo), Porto de Salgema (navios p/ ilha 2),
+  Torre Esquecida (masmorra Nv14); em cima o lado Profanados espelhado: Cidadela de Morvanth, Charneca dos Ossos 1-4,
+  Bosque Morto 4-7, Cemitério Antigo 6-9, Picos de Cinza 8-11, Caverna de Cinzas (masmorra Nv10).
+  Sugerido um gerador de áreas. Perguntas abertas: cidade própria p/ Profanados? PvP agora ou só online? nomes?
+- 11:40: pediu o mapa num formato editável. Feito: Whiteboard "Mapa da Ilha 1 — Soulgate"
+  (https://claude.ai/artifact/UfL6qGNC5rEcJLF8TriG3M) com as 15 áreas, ligações, legenda e perguntas em aberto.
+- 11:50: mandou vídeo do mapa de outro jogo (continente dividido em BIOMAS: campos, deserto, gelo, cinzas, cristal,
+  pântano, cânion, cidades T1/T2/T3) e pediu uma ideia de mapa assim. Feito "Ideia 2 — continente por biomas":
+  imagem pixel-art gerada por ferramentas/mapa_mundo/mapa_biomas.py (numpy/PIL/scipy; zonas, cores e posições na lista Z;
+  saída sem nomes + com nomes + mapa_biomas.json). 19 zonas: sul Luminaris (Arinar T1, Floresta 1-4, Bosque Dourado 4-7,
+  Ruínas 6-9, Picos Gelados 8-11), oeste Pântano Sombrio 10-13, centro Cânion Rubro 12-15 + Bastião de Cobre (cidade T2
+  neutra), leste Dunas de Âmbar 13-16 + Porto de Salgema, meio-norte Fronteira Cinzenta 15-18 PvP, noroeste Bosque de
+  Cristal 16-19, norte Geleira Eterna 19-23 + Fortaleza Invernal (cidade T3), Coração de Brasa (vulcão, raide 23-26),
+  nordeste Profanados (Cidadela de Morvanth, Charneca 1-4, Bosque Morto 4-7, Cemitério 6-9).
+  Posto no mesmo Whiteboard, à direita da Ideia 1 (x>=1320): imagem + nomes editáveis (blocos brancos) + tabela de zonas.
+  Só planejamento: nada mudou no jogo.
+- 12:54-13:03: usuário achou a estrutura feia; quer áreas em QUADRADOS (grade) e água separando regiões, como a referência.
+  1ª tentativa (cada quadrado um bioma) foi rejeitada ("cada bloco um bioma diferente" = errado).
+  Certo: cada BIOMA ocupa VÁRIOS quadrados. mapa_biomas.py refeito: grade 6x6 (lista G), 29 áreas (dicionário Z),
+  8 biomas: vale verde (Arinar + 4 áreas), terras sombrias (Morvanth + 3), pântano (Lodaçal, Pântano Sombrio, Brejo Fundo),
+  cânion (Cânion Rubro, Bastião de Cobre T2, Garganta Seca), deserto (Dunas, Oásis Perdido, Mar de Areia, Porto de Salgema),
+  cinzas/vulcão (Planície Queimada, Fronteira Cinzenta PvP, Coração de Brasa raide), cristal (Margem Cintilante,
+  Bosque de Cristal, Gruta Prismática masmorra), neve (Passo do Norte, Geleira Eterna, Lago Congelado, Fortaleza Invernal T3).
+  Água (lista AGUA): estreito em volta do cristal, rio separando os Profanados, rio cortando o cânion. Linha dourada cheia
+  entre biomas, tracejada dentro do bioma; estradas; coroas nas cidades; caveiras em chefes. Quadro atualizado (Ideia 2).
+- 13:11: gostou da estrutura. Pediu: (1) NÃO copiar nomes/mapa do outro jogo - criar nomes próprios (pode se inspirar
+  em biomas de anime); (2) todo quadrado tem o tamanho da área de uma cidade; os da borda podem ser MENORES/tortos.
+  Feito: costa agora só come para dentro do quadrado (nunca passa dele). Biomas trocados: cânion -> vale das cerejeiras
+  (cidade T2 Kazehana, Bambuzal Encantado, Colinas de Pétalas); cristal -> selva de cogumelos (Margem dos Esporos,
+  Selva Micélia, Toca da Rainha-Fungo masmorra). Nomes novos: pântano (Lodaçal, Alagado das Lanternas, Brejo dos Afogados),
+  deserto (Oásis da Miragem, Cemitério de Navios, Areias de Zahar, Porto Maré-Alta), vulcão (Campo de Obsidiana 8-11
+  Profanados, Muralha Partida PvP, Fornalha de Ignar raide), neve (Nevária cidade T3, Passo dos Uivos, Planalto Branco,
+  Mar Congelado), Profanados (Cidadela de Morvanth, Charneca Pálida, Bosque Morto, Cemitério Antigo).
+  Áreas que já existem no jogo mantêm o nome. Quadro atualizado (imagem, nomes e tabela).
+- 13:42: pediu para IMPLEMENTAR o mapa no jogo (áreas quadradas, biomas separados por água, mapa todo ao tocar no
+  minimapa, estilo "Príncipe Dragão", recriar tudo menos a vila; áreas novas vazias, monstros depois). Feito: etapa 30.
+- 16:16: pediu teleporte no modo desenvolvedor para qualquer lugar do mapa. Feito (botão TELEPORTAR no mapa, só no modo criador).
+- 17:04: mandou referência de cidade oriental + 3 pacotes de assets e pediu para refazer Kazehana (Blender liberado). Feito: etapa 31.
+- 17:32: achou as cores de Kazehana mortas/sombrias. Causa: calibrei a luz no renderizador errado (opengl3); o celular usa
+  o "mobile", bem mais escuro. Corrigido para TODAS as áreas (sol 1.15 / ambiente 0.7, cores sem escurecer) + Kazehana
+  mais viva (grama verde forte, rosa claro, telhados azuis mais vivos, penhascos roxo-azulados, saturação 1.25). Etapa 32.
+- 19:40: pediu: tirar o "voando" dos andares de cima (casas, pagode, salão: agora têm base sólida de madeira saindo de
+  dentro do telhado-saia), muro dos portões sem buraco (muro vai até 9 m do portão; o portão tem 18 m), e tirar o lago
+  com ponte da cidade (virou jardim com casa de chá, bonsais, cerejeiras e lanternas). Etapa 33.
+- 21:50: achou que Kazehana fugiu da cara do jogo (não parece a mesma cidade de Arinar). Pediu para recriar do zero com
+  referência de Inazuma (Genshin), mandou 7 imagens, Blender liberado. Feito: etapa 34 (cidade nova toda no Blender, com
+  as texturas da vila; designs próprios, sem copiar símbolos do Genshin).
+- 05:07 (25/11): achou a Kazehana da etapa 34 horrível/tosca e ficou decepcionado. Pediu para refazer UMA casa do zero
+  com qualidade muito maior e mandar foto. Feito: etapa 35 (casa_inazuma.py + vitrine). Cidade ainda não mudou.
+- 05:23 (25/11): adorou a casa nova. Pediu todas as casas assim (uma por uma, depois no jogo), com menos triângulos
+  e ocas por dentro. Feito: etapa 36 (6 modelos, vitrine, 20 casas na cidade).
+- 05:48 (25/11): mandou print dos 3 torii em fila ("portões aleatórios") e pediu para pôr em outros lugares.
+  Feito: um no santuário, um no caminho do castelo, um na avenida do norte.
+- 05:56 (25/11): pediu herói um pouco mais rápido, cavalo mais rápido e botão de "boost" no cavalo (segurar = muito
+  rápido). Feito: SPEED 3,5 -> 4,2; CAVALO_VEL 2,4 -> 2,9; CAVALO_TURBO 2,1 (botão TURBO redondo acima do ATQ, só
+  aparece montado). O botão é lido em main._input() (não é clique normal) para funcionar com outro dedo no
+  joystick ao mesmo tempo; movimento agora anda em pedaços de até 0,35 m (não atravessa parede no turbo); poeira
+  atrás e animação do cavalo mais rápida no turbo. teste_montaria testa o turbo em Kazehana.
+  Com a velocidade maior, o "seguir objetivo" passava do ponto e ficava indo e voltando: agora o passo não passa
+  dos pontos do meio do caminho (dist_alvo; o último ponto pode passar, as portas precisam disso) e a porta de
+  saída dos interiores dispara 0,1 m antes (z > porta.z - 1,1).
+- 13:06 (26/11): pediu ideias (mecânicas, modelos) e uma grande pesquisa de GitHubs (skills, apps, tudo). Feito: documento
+  "Soulgate Online — ideias e ferramentas" (https://claude.ai/artifact/Rp8heNofE6SqNwpKFub58t) com 5 prioridades
+  (monstros nas áreas novas, terminar Kazehana, coleta/criação, dia-noite/clima, APK automático), tabela de mecânicas,
+  ideias de modelos, MCPs (godot-mcp, blender-mcp), addons (LimboAI, Beehave, Dialogue Manager, Questify, GLoot,
+  Phantom Camera, ProtonScatter, Terrain3D, netfox, Nakama), assets CC0 (KayKit, Quaternius), IA 3D (Hunyuan3D,
+  TRELLIS, UniRig — precisam de GPU, aqui não tem), sons (jsfxr, jfxr), projetos exemplo e godot-ci. Nada no jogo mudou.
+  Perguntei (comentário no doc): começar pelos monstros das áreas novas ou terminar Kazehana antes.
+- 13:21 (26/11): pediu para baixar tudo das tabelas (addons e IAs) e não entendeu a parte do APK. Feito: pasta
+  terceiros/ (com .gdignore, o Godot ignora; ~38 MB) com os addons prontos (limboai e terrain_3d só com binário
+  Android arm64; proton_scatter sem demos), código de Hunyuan3D-2 / TRELLIS / UniRig (sem imagens e sem pesos — precisam
+  de GPU), jsfxr/jfxr, licenças e LEIA-ME.txt. Nada foi ligado no jogo. Expliquei o APK em palavras simples.
+  Clones completos ficaram só na máquina de trabalho em /home/claude/terceiros (não vão para o GitHub).
+- 13:25 (26/11): APK fica para depois. Pediu explicação de o que faz e como usar cada coisa da pasta terceiros/.
+  Expliquei (resposta no chat); nada mudou no jogo.
+- 13:33 (26/11): perguntou se dá para usar o Nakama agora para deixar o jogo online. Resposta: o Nakama é só o programa
+  do servidor; o que falta é um computador ligado 24h (hospedagem), o mesmo problema de antes (Oracle pedia CNPJ).
+  Nakama é mais pesado (precisa de banco de dados) que o nosso servidor (rede.gd). Opções: servidor no Termux + playit.gg
+  para testar com amigos, ou nuvem paga/gratuita depois. Nada mudou no jogo.
+- 13:34 (26/11): pediu tela inicial e seleção de personagens menos feias. Escolheu (pergunta com opções): cenário 3D vivo
+  no título e herói em 3D num cenário na seleção. Feito: ETAPA 38 — scripts/cena_menu.gd (Kazehana em 3D no fim de tarde:
+  sol baixo dourado, brilho nas lanternas, névoa leve, pétalas caindo; modo_titulo = câmera girando devagar em volta da
+  praça; modo_selecao(classe) = modelo 3D da classe na avenida do sul (60,0,77) embaixo do varal de lanternas, anel
+  dourado no chão, arrastar gira o herói). menu.gd: _cena(true/false) liga o 3D só no título e na lista (as outras telas
+  continuam com imagem de fundo); título novo (logo menor "respirando", ENTRAR embaixo, degradês); lista nova (coluna de
+  4 personagens à esquerda com ícone da classe e emblema, placa com nome/classe/nível/facção/descrição à direita, JOGAR
+  dourado, Excluir pequeno, ‹ voltar). Botão novo _dourado(). teste_menu tira fotos depois de 2-3 s (câmera chegando).
+
+== ETAPA 39 — tela de facção 3D ==
+- A tela "Escolha sua facção" agora usa o cenário 3D de Kazehana (cena_menu.gd: modo_faccao).
+- Os 4 heróis da facção ficam lado a lado na praça, com o nome flutuando (Label3D sem teste de profundidade).
+- Luminaris = luz dourada de pôr do sol; Profanados = luz roxa (mais clara que a 1ª versão).
+- Esquerda: 2 cartões grandes (emblema, nome, bônus). Direita: placa com bônus ou história (botão alterna). AVANÇAR dourado.
+- VERSAO = "Godot · etapa 39 (tela de facção 3D)". As telas de classe e nome ainda estão no estilo antigo.
+
+== Q&A — limite do GitHub Actions (APK pelo GitHub) ==
+- O repositório é PRIVADO. Conta grátis: 2.000 minutos POR MÊS (não por semana) de Actions em repositório privado; zera todo mês.
+- Sem cartão cadastrado: quando acaba, os builds só param até o mês virar. Nada é cobrado.
+- Repositório público = minutos ilimitados de graça.
+- Build de APK Godot deve levar uns 5–15 min, ou seja, umas 130 builds ou mais por mês.
+- Armazenamento grátis de artefatos: 500 MB, então guardar o APK só por poucos dias ou pôr em Releases.
+- Próximo passo, se o usuário quiser: criar .github/workflows para gerar o APK.
+
+== ETAPA 40 — APK pelo GitHub (GitHub Actions) ==
+- .github/workflows/apk.yml ("Gerar APK"): roda só quando o usuário aperta "Run workflow" (workflow_dispatch),
+  para economizar os 2.000 min/mês. Passos: baixa Godot 4.7.1 + templates Android (em cache), importa e exporta
+  com --export-release "Android", e publica em Releases com a tag "apk-mais-recente" (substitui a anterior).
+- export_presets.cfg: preset "Android", arm64, com.soulgate.online, internet, inclui data/*.json,
+  exclui teste/ ferramentas/ terceiros/. version/code = número da execução, para instalar por cima.
+- Assinatura: segredo único SOULGATE_CHAVE = "senha:keystore-em-base64" (alias "soulgate").
+  O Claude gerou a chave e mandou como ARQUIVO para o usuário colar em Settings > Secrets. A chave NÃO fica no git.
+  Proxy desta sessão bloqueia a API de Actions/secrets: o Claude não consegue criar o segredo nem disparar o build.
+- Testado aqui com SDK + templates: import ~1m40, export ~15 s, APK ~187 MB, assinado e verificado (apksigner).
+- Guia para o usuário: APK_COMO_USAR.txt.
+
+== 26/11 14:27 — ESTUDO: reestruturar no estilo Oceanhorn 2 / Valdora (NADA implementado) ==
+- O usuário mandou 2 vídeos do TikTok: Oceanhorn 2 (ação-aventura estilo Zelda) e Valdora (@farontestudio,
+  indie BR: ciclo dia-noite com relógio meia-lua, vila enxaimel, diálogo com moldura, pista de parkour).
+- Entregue: o doc "Soulgate — estudo de reestruturação" (https://claude.ai/artifact/MZbcqNhSPU4E8DeMyTvwsY),
+  com estética, mecânicas, o que reaproveitar, backup e fases.
+- Plano: versão nova em pasta aventura/ (lê modelos/ e data/, sem alterar). Backup = tag v1-mmo + ramo soulgate-v1.
+  Fases: 0 backup+pasta | 1 protótipo de movimento (CharacterBody3D, câmera atrás, pular/rolar/escalar, pista
+  de caixas) | 2 combate de ação | 3 área bonita com altura | 4 dia-noite/vila viva/diálogo | 5 migrar o resto.
+- Esperando as decisões do usuário: classes ou herói único; celular deitado ou em pé; câmera fixa ou livre;
+  primeira área; nome da versão.
+- 14:36 respostas no doc: MANTER classes/facções; celular DEITADO; câmera atrás do herói e TAMBÉM girando com o dedo;
+  nome "Soulgate Aventura". Não entendeu a pergunta da primeira área (fase 3): expliquei de novo.
+
+== ETAPA 41 — SOULGATE AVENTURA: fase 0 (backup) + fase 1 (protótipo de movimento) ==
+- Respostas: manter classes; deitado; câmera atrás + gira com o dedo; 1ª área bonita (fase 3) = KAZEHANA;
+  nome "Soulgate Aventura".
+- BACKUP: ramo soulgate-v1 no GitHub = jogo antigo intacto. (A tag v1-mmo foi recusada pelo proxy no push.)
+- Pasta nova aventura/ (NÃO usa main.gd/hud.gd; só lê modelos/ e data/classes.json):
+  heroi.gd (CharacterBody3D: andar 5,2 m/s relativo à câmera, pular ~1,15 m, rolar 0,5 s com cambalhota,
+  parkour automático por altura: degrau ≤0,45 / sobe ≤1,25 (fino = pula por cima) / escala ≤2,7 após 0,15 s
+  empurrando / recusa: alto demais, poste fino, laje sem espaço; agacha em passagem baixa; trave = equilibrando,
+  vel 2), camera.gd (SpringArm3D 3,7 m, arrastar gira, volta atrás do herói após 1,6 s), controles.gd (joystick
+  esquerdo, arrastar à direita = câmera, botões PULAR/ROLAR/‹/Herói/◎, multitoque; WASD+espaço+shift no PC),
+  prototipo.gd/.tscn (pista xadrez com placas: degrau, muretas, bloco, muros 1,8/2,2/2,6/3,1, poste, laje,
+  passagem baixa, escada + vão, trave, rampa; botão Herói troca entre as 8 classes).
+- Menu (único arquivo antigo mexido): botão "Soulgate Aventura · protótipo" no canto da tela inicial.
+- Teste: teste/teste_aventura (todos os obstáculos, vão, rolar, pulo, câmera girada, troca de herói) — TESTE OK.
+- Falta: animações de rolar/escalar/pendurar/agachar (hoje são truques: cambalhota do corpo, inclinação, achatar).
+- Luz: no lavapipe, sol COM sombra quase não ilumina material StandardMaterial3D (fica chapado). Deixei sol 2,6 +
+  ambiente 0,5; revisar na fase 3 olhando o celular.
+- 15:53 BUG no celular: no protótipo não dava para andar e não tinha joystick nem botões da direita.
+  Causa: controles.gd usava "size" do Control, que ainda era zero → joystick nunca ligava e botões fora da tela.
+  Corrigido: usa get_viewport_rect().size (e remonta se a tela mudar); joystick fica sempre desenhado no canto.
+  O teste agora simula toque de verdade (joystick e PULAR). LIÇÃO: testar a parte de toque, não só o herói.
+
+== ETAPA 42 — SOULGATE AVENTURA: VILA DE ARINAR NO ESTILO NOVO (26/11, 16h-18h) ==
+- Pedido: "tá feio, polir ao máximo, recriar a vila Arinar no estilo do Oceanhorn 2 / Valdora, pesquisar e baixar tudo".
+- Vídeo do celular mostrou o protótipo ESTOURADO de luz (sol 2,6). Lição: no celular as sombras funcionam e
+  o sol 1,2 + ambiente 0,62 é o certo (o lavapipe escurece; não calibrar só pelo lavapipe).
+- Kits CC0 da Quaternius baixados do OpenGameArt (fora do git, em /home/claude/dl; ferramentas/aventura/baixar_kits.sh):
+  Medieval Village MegaKit, Stylized Nature MegaKit, Fantasy Props MegaKit, Universal Animation Library 1 e 2.
+- ferramentas/aventura/ (bpy 5.3): kit.py (peças, juntar, REDUCAO de triângulos, dedup de materiais, vidro opaco),
+  vila_arinar.py (LOTES = terrenos da vila antiga; casa(), torre(), muralha com 12 torres e 4 portões, fonte,
+  barracas, carroças; saída aventura/modelos/arinar/arinar.gltf + tex/ e aventura/dados/arinar.json com colisões,
+  portas, luzes dos lampiões, chaminés, casas e torres), mascara_arinar.py (aventura/texturas/arinar_mascara.png:
+  R calçada, G terra, B casa), natureza.py (árvores/arbustos/flores/pedras leves), otimizar_gltf.py (texturas leves),
+  retarget.py (23 animações da UAL -> esqueleto Mixamo dos 8 heróis: aventura/modelos/anim/<id>.glb, biblioteca "av"),
+  sons_movimento.py (aventura/sons: passos terra/pedra, pulo, pouso, rolar).
+- aventura/arinar.gd/.tscn: chão com máscara (shader terreno), morros suaves fora da muralha (HeightMapShape3D),
+  casas com cores variadas de telhado/reboco, sombras por formas simples (casas não projetam sombra própria:
+  950k -> ~350k triângulos), mesh_lod_threshold 4 (volta a 1 ao sair), árvores/flores por MultiMesh em pedaços de 32 m
+  com visibility_range, grama própria (tufos de 6 folhas, shader grama com vento, ~15 mil tufos, some a 26-38 m),
+  água da fonte (shader agua) + jato de gotas, céu pintado (shader ceu: nuvens paradas, sol, lua, estrelas),
+  moradores do jogo antigo nos mesmos lugares, ciclo de dia e noite (dia_noite.gd, 12 min por dia, começa 15h30;
+  lampiões acendem com luz + brilho, janelas acendem, fumaça nas chaminés), relógio em meia-lua (relogio.gd;
+  tocar acelera o tempo 30x).
+- BUG IMPORTANTE achado: NoiseTexture2D (gera em outra thread) + carregar .gltf logo depois TRAVAVA o jogo para sempre.
+  Agora o ruído é gerado na hora (FastNoiseLite.get_seamless_image). Não usar NoiseTexture2D no Aventura.
+- heroi.gd: usa as animações novas (parado, andar, trote, pulo início/ar/pouso, rolar, agachado, escalar,
+  salto por cima); sons de passo (pedra ou terra pela máscara), poeira ao pousar e rolar.
+- Menu: botão "Soulgate Aventura · Arinar" abre a vila (a pista de testes continua em aventura/prototipo.tscn).
+- Testes: teste/teste_arinar (fotos; env HORA=21 para noite, SEM=grama,natureza,... para medir), teste_aventura (pista),
+  ver_modelo (vitrine de .glb), ver_anim (fotos de animações).
+- Próximos: combate de ação (fase 2) com as animações av_golpe_a/b/c e av_defender; entrar nas casas; testar FPS no celular.
+
+- 19:28 usuário adorou a vila nova. Perguntou o que trazer da versão antiga primeiro. Sugeri: 1) combate+monstros fora da muralha, 2) falar com moradores (caixa de diálogo nova)+missões, 3) personagem salvo/nível/itens/loja, 4) cavalo, 5) outras áreas, 6) online.
+
+== ETAPA 43 — INTERFACE NOVA DO AVENTURA (26/11 19:37) ==
+- Pedido: recriar todos os botões da tela no estilo novo (menos habilidades, que o usuário fará depois),
+  inspirado em Zelda BotW / Oceanhorn 2.
+- Baixado: game-icons.net (git clone em /home/claude/dl/gi/icons, CC BY 3.0 — créditos em aventura/interface/CREDITOS.txt),
+  fontes Cinzel (títulos) e Alegreya Sans ExtraBold (textos), OFL, em aventura/interface/fontes/.
+- ferramentas/aventura/interface.py desenha em PNG (4x e reduz): botao_grande/botao/botao_pequeno (disco escuro
+  translúcido, aro marfim-dourado, losangos), brilho, anel, joy_base/joy_pino, painel (9 fatias), faixa, e os
+  ícones brancos (atacar=broadsword, pular=wingfoot, rolar=dodge, câmera=eye-target, menu, herói, sol, lua,
+  falar, defender, mapa, mochila, voltar, continuar, pista).
+- aventura/hud.gd (novo, usado por arinar e prototipo): controles + relógio + letreiro do lugar (estilo BotW,
+  Cinzel com faixas) + avisos curtos (Alegreya; esconde Golpe/Pulou/Rolou) + menu de PAUSA (Continuar, ir para
+  a outra cena, Menu inicial; pausa a árvore, hud com PROCESS_MODE_ALWAYS). Destinos extras: hud.destinos.
+- aventura/controles.gd refeito com as texturas: ATACAR grande (dir.-baixo), PULAR acima à direita, ROLAR à
+  esquerda do ATACAR; menu (‹ antigo) no canto sup. esquerdo; câmera e herói no canto sup. direito.
+  Lugar reservado p/ habilidades: VAGAS_HABILIDADE (em volta do ATACAR). Teclado: J ataca, Esc menu.
+- heroi.gd: atacar() com combo de 3 golpes (av_golpe_a/b/c, 1,35x), passinho à frente, som sons/golpe.wav;
+  rolar cancela o golpe. (Ainda sem dano: vem com os monstros.)
+- relogio.gd restilizado (Cinzel, ícones sol/lua, brilho).
+- teste_aventura agora também testa ATACAR e o menu de pausa (TESTE OK).
+
+==== ETAPA 44 — RESTO DA INTERFACE NO ESTILO NOVO (26/11, pedido 19:50) ====
+Pedido: "adicione o restante da interface, barra de vida, o menu com as funções e abas, recrie todas nesse mesmo estilo".
+Feito:
+- aventura/estado.gd: lê o MESMO save do jogo antigo (nome, classe, nível, XP, ouro, poções [vida,mana], mochila, equipamento,
+  missão, cartas). Salvar (aba Opções) grava só nivel/xp/ouro/pocoes/mochila/equip.
+- aventura/hud.gd reescrito: painel do herói (retrato redondo, nível, barras vida/mana/XP desenhadas, ouro, 2 poções — tocar usa),
+  quadro da missão (toque abre a aba), minimapa redondo que gira com a câmera (moradores = pontinhos; toque abre o mapa),
+  quadro do alvo (mostrar_alvo/esconder_alvo, pronto para quando tiver monstros), avisos e letreiro mais para baixo.
+- MENU com abas (pausa o jogo): Mochila (24 vagas, ficha do item, Equipar/Vender), Equipamento (retrato grande, 4 vagas,
+  atributos), Missões, Mapa (mapa pintado da vila com nomes), Bestiário (cartas, bloqueadas com cadeado), Opções (continuar,
+  salvar, som, distância da câmera, pista, menu inicial).
+- Botões de cima agora todos à direita: menu (ponta), câmera, trocar herói. A vila usa a classe do save.
+- ferramentas/aventura/interface.py: novas peças (barra, retrato, selo, vaga, aro do mapa, seta, abas) e ícones;
+  ferramentas/aventura/mapa_arinar.py pinta aventura/texturas/arinar_mapa.jpg.
+- teste_arinar: env MENU=1 fotografa o HUD e cada aba.
+Próximo possível: monstros/combate com o quadro do alvo, falar com moradores (missões), botões de habilidade (o usuário fará).
+
+==== 27/11 22:36 — usuário perguntou "o que podemos atualizar agora?" ====
+Sugestão dada (ordem): 1) falar com moradores + missões (Guilda/Ferraria), 2) lojas (Ferraria/Empório), 3) monstros + combate
+(usa quadro do alvo e barras), 4) cavalo, 5) campo fora da vila, 6) música/sons. Aguardando escolha do usuário.
+
+==== 27/11 22:40 — atualizar deu erro no Termux; jogo abriu sem casas, chão cinza, HUD sem imagens ====
+Prints: Godot 4.7.2 no celular dizendo "Preload file res://aventura/estado.gd / hud.gd does not exist".
+Conferido: clone limpo do GitHub importa e roda perfeito aqui -> o repo está certo; a CÓPIA no celular ficou pela metade
+(o tar do alias parou no meio). Feito: ferramentas/atualizar_termux.sh (fetch+reset em ~/sg, mostra espaço livre, copia só
+arquivos do git com tar --no-same-owner -m, apaga npc_lia.glb e o filesystem_cache do Godot, CONFERE arquivo por arquivo e
+diz PRONTO ou quantos faltaram + erros em ~/erros_atualizar.txt). Usuário deve trocar o alias:
+  alias atualizar='bash ~/sg/ferramentas/atualizar_termux.sh'  (adicionado no fim do ~/.bashrc; o último alias vale)
+
+==== 27/11 23:00 — dois bugs (vídeo + prints do celular) ====
+1) "parte da janela voando pra fora da casa": eram as VENEZIANAS ABERTAS do kit (WindowShutters_*_Open), que vão
+   de x -1,2 a 1,1 (passam 20 cm da peça de parede de 2 m) e saem 0,56 m para fora, soltas no ar nas quinas e becos.
+   vila_arinar.py: venezianas abertas tiradas (o sorteio continua para o resto da vila ficar igual; fechadas mantidas).
+   Vila regerada (arinar.gltf/.bin); arinar.json idêntico.
+2) Menu abria e fechava sozinho (só ficava segurando): o X do menu fica no mesmo lugar do botão de menu e o toque
+   emulado como mouse (mesmo toque) apertava o X. Agora o X fica desligado 0,35 s ao abrir (hud.botao_fechar).
+   Também controles.soltar_tudo() ao pausar (joystick não fica preso). teste_arinar MENU=1 testa toque no menu e no X.
+
+==== ETAPA 45 — GUILDA DOS AVENTUREIROS POR DENTRO (estilo novo) — 28/11, pedido 23:24 do dia 27 ====
+Pedido: "adicionar a parte de dentro da guilda, pegue a guilda do jogo antigo e refaça no estilo novo".
+- ferramentas/aventura/guilda.py (Blender/bpy, kits Quaternius Medieval Village + Fantasy Props): mesma planta da guilda
+  antiga (sala x 3..29, z 3..21, teto 6,1): mezanino + escada (noroeste), quadro de missões com papéis (Mirtes), bar
+  com prateleiras/barril/banquetas (Dutra), barris + mesa da tesoureira (Bárbara), lareira de pedra com brasão
+  (Rei e Rainha), palco redondo com anel de runas (Orlan), 4 mesas compridas com bancos, 3 lustres, pilares e vigas,
+  armas + boneco de treino, estandartes, tapetes. Saída: aventura/modelos/guilda/guilda.gltf (+tex/, ~84 mil triângulos)
+  e aventura/dados/guilda.json (colisões [.., giro_y, giro_x, parede], cilindros, luzes, janelas, chamas, moradores,
+  desenho do mapa). Cada parede é um nó (parede_n/s/l/o); peças sem cor de vértice ganham branco (_cor_branca),
+  senão ficavam PRETAS ao juntar com peças que têm cor.
+- ferramentas/aventura/guilda_texturas.py: tapete e papéis do quadro (ícones game-icons) em ferramentas/aventura/guilda_tex/.
+- ferramentas/aventura/mapa_guilda.py -> aventura/texturas/guilda_mapa.jpg (mundo -4..36).
+- kit.py: peca() não quebra mais com peças que têm pai (ReferenceError); REDUCAO pode ganhar itens pelo script.
+- aventura/guilda.gd + guilda.tscn: luzes (8 OmniLight, piscando), "sol" fraco com sombra (paredes/teto não fazem sombra),
+  fogo da lareira em partículas, brilho nas velas/tochas, raios de sol nas janelas do sul/oeste (some perto da câmera),
+  poeira no ar, moradores antigos (mesmas falas ainda não), herói/câmera/hud. A parede entre a câmera e o herói SOME
+  (paredes na camada 4: o herói bate, a câmera não; móveis/teto na camada 1 seguram a câmera).
+  Porta: andar até o meio da parede sul -> volta para Arinar na frente da guilda.
+- arinar.gd: porta da guilda (casa_01, linha da parede z 47,5) com placa de madeira "Guilda dos Aventureiros";
+  andar contra a porta entra; voltando, o herói aparece de costas para a porta. Guarda Roderic mudou para (43,9; 49,3)
+  (no lugar antigo tapava a porta) — tabela LUGAR_NOVO.
+- hud.gd: mapa configurável (mapa_origem/tam/raio/regiao/titulo/texto), lugar_id, ir_para(cena) com tela escurecendo
+  ("Carregando...") e a cena nova abrindo clareando; Engine meta "aventura_chegada" diz de onde o herói veio.
+- Testes: teste/teste_guilda_av (fotos, escada até o mezanino, saída pela porta; env SHOTS, PONTOS, SO_FOTOS, MENU);
+  teste_arinar env PORTA=1 testa a volta da guilda e a entrada pela porta.
+- OBS: aqui no lavapipe o carregamento do guilda.gltf travou algumas vezes logo depois do import e depois parou
+  (rodar uma vez em --headless resolveu). Se travar no celular, investigar.
+Próximo possível: falar com os moradores da guilda (Mirtes dá a missão), Empório/Ferraria por dentro, monstros.
+
+==== 28/11 08:11 — BOTÃO DE DIA E NOITE ====
+Pedido: "adicione um botão de dia e noite, quero ver como funciona a noite".
+- hud.gd: botão redondo ao lado do relógio (só onde tem ciclo: vila e pista). Ícone = para onde leva (lua de dia, sol de
+  noite). Toque: aviso "Anoitecendo..."/"Amanhecendo..." e o tempo corre em 3 s até 21h30 (noite) ou 9h (manhã).
+- dia_noite.gd: e_noite(), alternar(), pular_para(hora, duração) — sempre andando para a frente (céu/luzes mudam no caminho).
+- teste_arinar env NOITE=1 toca o botão e fotografa a noite (/tmp/ar.sh pasta pontos MENU NOITE).
+
+==== ETAPA 47 — ESCUDO, APARAR (PARRY), CONTRA-ATAQUE E FOCO (como no Dark Souls) — 28/11, pedido 10:17 ====
+Pedido: escudo + parry com base em 2 vídeos do Dark Souls Remastered, e o "focar" no inimigo mais perto.
+Animações novas (retarget.py, UAL 1 e 2 da Quaternius, CC0) para os 8 heróis (aventura/modelos/anim/<id>.glb, 31 anims):
+  av_escudo (Idle_Shield_Loop), av_aparar (Shield_OneShot), av_guarda_quebrada (Idle_Shield_Break),
+  av_derrubado (Hit_Knockback), av_levantar (LayToIdle), av_estocada (Sword_Dash_RM), av_morrer (Death01), av_dor2.
+Arquivos:
+- aventura/camada_corpo.gd (SkeletonModifier3D): torção do tronco (focado: pernas andam de lado, peito no inimigo;
+  não temos animação de andar de lado) + pose do braço do escudo por cima de qualquer animação (andar defendendo).
+- aventura/modelos/escudo/ (ferramentas/aventura/escudo.py: Shield_Wooden do Fantasy Props) no antebraço esquerdo
+  (BoneAttachment3D LeftForeArm) de TODOS os heróis.
+- heroi.gd: fôlego (vigor 100: golpe 14, rolar 18, aparar 8, defender gasta o dano), defender (segurar; anda devagar),
+  aparar (janela 0,05–0,27 s depois de apertar; dá faíscas, "tchiing", câmera lenta), contra-ataque (atacar com o
+  inimigo tonto na frente, até 3,3 m; dano 3,5x; logo depois da aparada já pode), guarda quebrada (fôlego acaba
+  defendendo), rolar tem invencibilidade (0,03–0,4 s), dano do golpe = força do save (combo 1/1,1/1,35x),
+  defesa reduz o dano, morte ("VOCÊ MORREU") e volta no ponto inicial; focar()/trocar_foco(); grupo "heroi";
+  colisão com inimigos (camada 2); o parkour ignora inimigos.
+- aventura/inimigo.gd: Cavaleiro Sombrio (modelo/anims da classe "n", tingido): parado -> perseguir -> rodear ->
+  preparar (golpe devagar, brilho na mão) -> golpe -> recuperar; aparado = "tonto" 1,6 s; contra-ataque = cai e
+  levanta; morre (XP 40 + 12 ouro via grupo "recompensa" = hud.ganhar) e volta 14 s depois. Números de dano.
+- camera.gd: focado olha para o inimigo (herói um pouco à esquerda, de cima), marca branca no alvo, tremor.
+- controles.gd: botões ESCUDO (segurar) e APARAR à esquerda do ROLAR; o botão do olho no alto agora FOCA
+  (sem inimigo perto volta a câmera); focado, arrastar o dedo para o lado troca de alvo. Teclado: K escudo, L aparar, Tab foco.
+- hud.gd: barra verde de fôlego, barra do inimigo focado/atingido, inimigos em vermelho no minimapa, "VOCÊ MORREU".
+- Onde tem inimigo: 3 no campo fora do PORTÃO SUL de Arinar (53,134 / 67,137 / 60,147) e 2 na "Arena de treino"
+  da pista (atrás do começo). Sons novos: ferramentas/aventura/sons_luta.py.
+- Teste: teste/teste_luta (pista ou CENA=res://aventura/arinar.tscn; POSES=g,m,n fotos de perto).
+- OBS: guilda.gltf travava no lavapipe quando as .import das texturas foram apagadas (UIDs velhos). Reimportar resolve.
+
+==== ETAPA 48 — CONTROLE BLUETOOTH (conectar + mapeamento automático e normal) — 28/11, pedido 11:42 ====
+- aventura/controle_fisico.gd (criado pelo hud, filho dele, PROCESS_MODE_ALWAYS): ouve InputEventJoypadButton/Motion
+  (eixos guardados dos eventos, não usa Input.get_joy_axis -> dá para testar com parse_input_event).
+  AUTOMÁTICO (base de controles do próprio Godot/SDL; esquema Dark Souls): RB atacar, LB escudo (segurar), LT aparar,
+  B rolar, A pular, R3 focar, L3 câmera para trás, X poção de vida, Y poção de mana, ←/→ troca alvo, Start menu,
+  Select mapa. Analógico esquerdo anda, direito câmera (focado: empurrar para o lado troca de alvo).
+  NORMAL: "Mapear tudo" (pergunta botão por botão) ou tocar numa ação para trocar só ela; o mesmo botão não fica em
+  duas ações; gatilhos L2/R2 valem como botão. Salvo em user://controle.cfg (modo, mapa, inverter_y, sensibilidade).
+  Nomes dos botões no estilo do controle (Xbox A/B/X/Y/LB; PlayStation ✕○□△ L1/R1; detecta pelo nome).
+  Botões da tela somem quando joga no controle (tocar na tela traz de volta).
+  Menu com controle: Start abre/fecha, LB/RB troca de aba, B fecha, setas + A escolhem (botões ganham foco dourado).
+  "Abrir o Bluetooth do celular": Intent android.settings.BLUETOOTH_SETTINGS via AndroidRuntime + JavaClassWrapper
+  (Godot 4.4+); se não der, avisa o caminho. Parear é sempre pelo Android.
+- hud.gd: aba nova "Controle" (entre Bestiário e Opções), trocar_aba(), _focar_no_menu(), estilo de foco.
+- interface.py: ícones controle (delapouite/gamepad) e bluetooth (lorc/aerial-signal).
+- teste/teste_controle (RB/LB/LT/analógicos/Start/RB aba/mapear Y para pular/B fecha/automático).
+
+==== ETAPA 49 — VERSÃO WINDOWS (para o amigo testar) + ABA "PC" (teclado e mouse) — 28/11, pedido 12:10 ====
+- aventura/teclado_mouse.gd (criado pelo hud como "teclado", igual ao controle_fisico): ações com tecla OU botão do mouse.
+  AUTOMÁTICO: WASD anda (setas também), clique esquerdo ataca, clique direito escudo (segurar), Q aparar, Shift rolar,
+  Espaço pular, Tab focar, rodinha troca alvo, C câmera para trás, 1/2 poções, M mapa, Esc menu.
+  NORMAL: "Mapear tudo" ou tocar na ação; Esc cancela. Salvo em user://teclado.cfg (modo, mapa, mouse_camera,
+  inverter_y, sensibilidade, botoes_tela).
+  Mouse: clicar no jogo PRENDE o mouse (cursor some, mouse gira a câmera; focado: puxar para o lado troca de alvo).
+  Menu/mapa/sair da janela soltam; fechar o menu prende de novo. Toques emulados pelo mouse são ignorados enquanto
+  ele está preso (controles.ignorar_mouse). No PC os botões de toque começam escondidos (opção na aba).
+  O código de teclado que existia em controles.gd foi tirado de lá (agora tudo no teclado_mouse.gd).
+- hud.gd: aba "PC" depois de "Controle"; _coluna_mapeamento() é usada pelas duas abas.
+- interface.py: ícones pc e teclado.
+- WINDOWS: export_presets.cfg tem o preset "Windows" (um .exe só com tudo dentro, x86_64, sem teste/ e ferramentas/).
+  O Windows precisa de texturas S3TC/BPTC, que deixam o projeto mais pesado no celular, então o project.godot do
+  repositório NÃO liga isso: ferramentas/exportar_windows.sh liga numa CÓPIA (ou no GitHub), importa, exporta e
+  faz build/SoulgateOnline_Windows.zip (exe + LEIA-ME.txt). build/ está no .gitignore.
+  GitHub: Actions > "Gerar Windows" > Run workflow -> publica o zip na release "windows-mais-recente" (~270 MB).
+  Repositório é privado: o usuário baixa o zip e manda para o amigo (Drive, WeTransfer...).
+- teste/teste_pc (W anda, clique prende mouse e ataca, mouse gira câmera, escudo, Q apara, Esc menu, mapear J pular).
+
+(28/11 21:41) Usuário perguntou se dá para o Claude acessar o celular pelo Termux. Resposta: o Claude da conversa roda
+num computador na nuvem que não consegue conectar no celular (só GitHub e pacotes). O GitHub continua sendo a ponte
+(push -> "atualizar" no Termux). Alternativa sugerida: instalar o Claude Code dentro do próprio Termux.
+
+(28/11 21:42) Usuário perguntou se dá para fazer engenharia reversa de um jogo com isso. Respondido: depende do jogo e do objetivo; perguntei qual.
+
+(28/11 21:44) Quer entender os chefes do Dark Souls Remastered. Combinado: estudar comportamento por vídeos/wikis (sem tirar arquivos do jogo) e criar chefes ORIGINAIS no Soulgate inspirados nisso.
+
+==== ETAPA 50 — CHEFE "VORHAL, O CAVALEIRO UIVANTE" + ARENA "SALÃO DO UIVO" — 28/11, pedido 21:59 ====
+Pedido: refazer o chefe Artorias (Dark Souls) no jogo. Feito: a LUTA (golpes, ritmo, poder) inspirada nele, mas
+com APARÊNCIA E NOME PRÓPRIOS (o personagem em si é da FromSoftware; não copiar visual nem nome).
+Pesquisa: wiki Fextralife (lista de golpes), guia Fextralife (YouTube ud077Z_iTi0), guia Chris Chrass (Kr6qcjP4Fds).
+- aventura/chefe.gd: IA do chefe (grupo "inimigos", e_chefe=true, raio_corpo, dist_estocada). Golpes no dicionário G:
+  corte_diag/corte_horiz/corte_baixo/estocada_leve (leves, APARÁVEIS, combos de 1-3 com pausas aleatórias),
+  golpe_cima (derruba), corte_largo, corte_arrastado (de longe), giro (720°, quando o herói fica colado),
+  estocada_desliza (de longe, aparável), salto (às vezes depois do UIVO), mortal (1-3 seguidos, cada um mira de novo),
+  recuo (mortal para trás com corte), brasas (bola de fogo com a mão livre quando o herói está atrás/esquerda).
+  Poder com 60% (e 30%): ajoelha 3,2 s levando 35% do dano; 4 golpes interrompem (fica tonto = contra-ataque);
+  se completar: explosão (raio 5,5, derruba) + FÚRIA 40 s (dano x1,35, 12% mais rápido, aura de brasas).
+  Cambaleia se apanhar ~11% da vida em pouco tempo fora dos golpes. Fase 2 (<50%) pensa mais rápido.
+  AnimationPlayer em modo PHYSICS (janelas de acerto não são puladas com o jogo lento).
+  Rastro na lâmina (ImmediateMesh), anéis de impacto, faíscas, tremor (heroi.impacto), números de dano.
+- heroi.gd: receber_golpe(dano, de, tipo) com tipo "derruba" (estado novo "derrubado": cai, levanta, sem apanhar
+  até 1,35 s), "inaparavel", "pesado" (escudo gasta 1,9x). Alcance contra inimigos grandes usa e.raio_corpo;
+  contra-ataque usa e.dist_estocada.
+- hud.gd: mostrar_chefe(nome, fração)/esconder_chefe() (barra grande embaixo), letreiro_grande(texto);
+  a barra de alvo de cima ignora o chefe.
+- Modelo: ferramentas/aventura/chefe_modelo.py -> aventura/modelos/chefe/vorhal.glb (corpo do herói n sem cabeça e
+  sem espada + elmo com chifres e fenda de brasa, ombreiras, peitoral, cinto, espadão com runas; aço escuro + carmesim).
+  Escala 1,3 no jogo. Sem AnimationPlayer no glb (o chefe.gd cria um).
+- Animações: retarget.py ganhou a fonte KayKit (Kay Lousberg, CC0; Rig_Medium, mapa MAPA3) e a lista LISTA_CHEFE
+  (SOULGATE_LISTA=chefe). KayKit baixado de github.com/GeorgeQLe/assets-kaykit-3d-characters (espelho; licença CC0
+  no próprio repo) para /home/claude/dl/kaykit. Saída: aventura/modelos/anim/chefe.glb (30 animações ch_*).
+  Comando: SOULGATE_LISTA=chefe python3 -I ferramentas/aventura/retarget.py modelos/herois/n.glb aventura/modelos/anim/chefe.glb
+- Arena: ferramentas/aventura/salao.py (kits Quaternius) -> aventura/modelos/salao/salao.gltf + aventura/dados/salao.json.
+  aventura/salao.gd/.tscn: entardecer, tochas, névoa no portão (fecha quando a luta começa, some quando vence),
+  música (aventura/sons/musica_chefe.ogg) e vento. Voltar: andar pelo caminho para o sul ou menu.
+  Destino "Salão do Uivo (chefe)" adicionado no menu de Arinar e da pista.
+- Sons: ferramentas/aventura/sons_chefe.py (uivo, vuuush, pancada, explosão, poder, brasa, passo, morte, vento, música).
+- Testes: teste/teste_chefe (cada golpe acerta, aparar->tonto->contra-ataque, derrubar herói, poder interrompido e
+  completo, IA livre, morte e névoa). teste/demo_chefe = vídeo com --write-movie (robô lutando).
+- Créditos: aventura/modelos/chefe/CREDITOS.txt.
+
+==== ETAPA 51 — VORHAL VERSÃO 2 (pedido 01:21-01:28 de 29/11: "não gostei muito, mais difícil, mais foda, melhore as
+animações"; "refaça o modelo, inspire no guerreiro (Guardião), na elfa (Oráculo) e na elfa Dutra"; "sem vídeo"; "à mão
+pelo Blender") ====
+- NÃO copiar o visual do Artorias (pedido de deixar "mais perto da referência" recusado por direito autoral; feito original).
+- Tentativa de IA 3D (Hunyuan3D/FLUX no Hugging Face) bloqueada por cota; usuário escolheu "faz à mão".
+- MODELO: ferramentas/aventura/chefe_modelo.py reescrito: armadura inteira em peças (torno/sólidos de revolução) presas
+  aos ossos do esqueleto n (25 ossos), elmo com chifres e fendas de brasa, ombreiras em 3 camadas, peitoral com sol de
+  brasa, faldas, manoplas, grevas, botas, capa rasgada, gola de pele, espadão com guarda curva e runas.
+  Cor pintada nos vértices: luz de cima + oclusão (BVHTree) + bordas. ~10 mil triângulos. Sem herói por baixo.
+- ANIMAÇÕES: ferramentas/aventura/chefe_anim.py (NOVO): poses-chave (quadril, tronco, cabeça, pega/lâmina/fio da espada,
+  duas mãos ou mão esquerda livre, pés) + IK de 2 ossos + Catmull-Rom, gravado direto no esqueleto (sem KayKit).
+  26 animações ch_* e av_* (mesmos nomes de antes). Saída aventura/modelos/anim/chefe.glb (tem um triângulo "âncora"
+  para o Godot criar o Skeleton3D). env SO=... gera só algumas, SAIDA=... muda o arquivo.
+  Ver poses: teste/ver_anims (env MODELO, ANIMS, LISTA, FRACS, CAM=lado, DIST).
+- LUTA: vida 1500, dano 44; fintas (segura o golpe no alto 0,18-0,5 s, campo "atraso"); pune rolada (emenda golpe);
+  combos 2-4 na fase 2; poder com 70% (e 20% na fase 2); FASE 2 com 40%: uiva, explosão em volta, espadão em CHAMAS,
+  aura, +14% velocidade, +20% dano, golpe de cima e salto soltam ONDA DE FOGO no chão (7 estouros em linha).
+  Pausa no impacto (camera_lenta) nos golpes pesados. Rastro da lâmina mais fino.
+- salao.gd: entrada de chefe com câmera de cinema (3 s) + nome grande; herói parado nesse tempo.
+- teste_chefe: + fase 2 e onda de fogo; env SO=golpes (só esses), CONTINUA=1 segue o resto. Tudo OK.
+
+==== ETAPA 52 — ARINAR "NO MORRO" (pedido 14:51 de 30/11: "atualizar a vila de Arinar, não quero reta e sem graça,
+inspire na vila do vídeo (morros, altos e baixos), mudança absurda, liberdade total"; 14:59 "pode aumentar o tamanho do
+mapa"; 15:03 "pode mudar as posições das casas, não precisa ser igual") ====
+- Vídeo de referência: vila em cima de morro, casas em platôs, barrancos de pedra, cercas nas beiradas, rio no vale com
+  pontes, cais, lampiões, árvores floridas rosa/lilás. A vila NOVA é original (traçado nosso).
+- MUNDO: 400 x 400 m (de -150 a 250 em x e z; antes 200 m). Morro com a vila: Guilda no alto (largo de pedra, y 22),
+  escadaria de pedra até a PRAÇA da fonte (y 14,5, círculo r 14 com mureta), rua principal de pedra descendo em curva até
+  a PONTE VELHA (arco de pedra) sobre o RIO; do outro lado o CAMPO DE TREINO (3 Cavaleiros Sombrios). Estrada do leste
+  passa pelo MOINHO (pás giram) e atravessa o rio na ponte do leste. RIBEIRA (beira-rio) com casas e CAIS. Trilha do
+  MIRANTE (topo do morro, y ~37) e da floresta ao norte. Montanhas com neve fecham o mundo. Penhascos de rocha.
+  Sem muralha agora (o vídeo não tem). 20 construções (guilda+torre, empório, ferraria, padaria, casas, moinho).
+- FERRAMENTAS (tudo em ferramentas/aventura/; rodar só:  python3 -I ferramentas/aventura/vila_arinar.py  — faz tudo):
+  arinar_plano.py (NOVO, numpy/scipy): relevo (pontos de controle + RBF + ruído + montanhas + penhascos + vale do rio),
+    RUAS (polilinhas suaves com altura; tipos pedra/terra/escadaria; trechos de ponte), CIRCULOS (praça, largo, mirante),
+    CASAS (id, tipo, x, z, W, D, giro ou None = porta virada para a rua), platôs das casas, ESCADAS retas na frente das
+    portas quando o platô fica acima/abaixo do chão, MUROS DE ARRIMO automáticos (beiras de platô/círculo/escada com
+    degrau > 0,45 m; chão da frente rebaixado para o degrau sumir atrás do muro). MORADORES (posições novas por nome),
+    BARRACAS da feira, INIMIGOS, INICIO, MARCAS do mapa.
+    Saídas: aventura/dados/arinar_altura.bin (float32 a cada 0,5 m, 801x801), arinar_colisao.bin (1 m, 401x401),
+    arinar_terreno.bin (malha do chão pronta em formato Variant do Godot: bytes_to_var -> Array de [PackedVector3Array
+    pos, normais, PackedInt32Array índices]; pedaços de 4 m com resolução adaptativa, blocos de 48 m),
+    arinar_plano.json. Rodando direto: python3 -I .../arinar_plano.py previa.png (planta vista de cima).
+  vila_arinar.py (REESCRITO; o antigo saiu): casas do kit em cima dos platôs (y0), guilda+torre+estandartes, moinho
+    (torre + pás feitas aqui, nó "moinho_pas" separado), muros de arrimo com textura do kit em escala certa (MI_UnevenBrick
+    0,5 u/m x 0,473 v/m) + capa MI_RockTrim, mureta na praça/largo, cercas de madeira em barrancos > 1,3 m, escadas do kit
+    (Stairs_Exterior_Straight sobe para -z local), escadaria, pontes de pedra com arcos/pilares/parapeito, cais, postes de
+    luz, fonte, barracas, bancos. arinar.json ganhou: portas com y/nx/nz/acesso, casas com y0, rampas (colisão na quina
+    dos degraus), pontes, moinho, cais. Também chama mascara_arinar.py e mapa_arinar.py (reescritos, 2048 px, mundo novo).
+- JOGO (aventura/arinar.gd): lê tudo do plano; altura() bilinear da grade; chão carregado pronto (sem laço);
+  colisão HeightMapShape 1 m; rio = fita ao longo da polilinha com shaders/rio.gdshader (correnteza, espuma);
+  shaders/terreno.gdshader: rocha em camadas nos barrancos, areia molhada na beira do rio, neve acima de ~60 m;
+  folhagem.gdshader ganhou "tinta" (árvores floridas Cerejeira/Lilás); plantas com grade rápida de caixas; porta da
+  guilda em qualquer direção (porta_normal); moinho gira; HUD com mapa_origem/mapa_tam e marcas do plano.
+  Névoa 0,0014. export_presets: include_filter + "aventura/dados/*.bin" (senão o celular não leva os .bin!).
+- Testes: teste_arinar env CAMS="x,y,z,ox,oy,oz;..." (câmera livre, FOV=), ANDAR=1 (anda pelas ruas com física e vai até a
+  porta de cada casa saindo do ponto "acesso"). /tmp/cam.sh pasta "cams" e /tmp/ar.sh.
+
+DECISAO (conversa): mundo por AREAS/regioes abertas ligadas por portais, nao mundo aberto unico tipo Genshin (celular + dev solo). Arinar = modelo de regiao.
+
+==== ETAPA 53 — GUIA DA MISSÃO + CASAS COLORIDAS + CHÃO NOVO (pedido 17:43 de 30/11: "ao clicar na missão o boneco
+  não vai mais até ela; o design das casas enjoa, todas com as mesmas cores/materiais — use o vídeo de referência;
+  deixe a grama e as texturas mais bonitas")
+- GUIA DA MISSÃO (aventura/guia.gd, NOVO): tocar no quadro da missão (hud.ao_tocar_missao) -> o herói anda sozinho até
+  o objetivo por A* (AStarGrid2D) numa grade de "onde dá para andar"; trilha de luzinhas no chão (shaders/trilha.gdshader,
+  some conforme passa) e coluna de luz no destino (shaders/farol.gdshader). Joystick cancela; tocar de novo para.
+  Travou -> replaneja (até 3x). Na porta: empurra 0,6 s para a cena perceber e entrar.
+  estado.objetivo(): "guilda" (falar/entregar) | "ferraria" (kit) | "salao" (boss) | "campo" (caçar) | "" (fim).
+  heroi.gd: dir_auto (usado quando o joystick está solto). Cenas sem guia: o quadro abre o menu como antes.
+  Arinar: grade 1 m vinda de aventura/dados/arinar_nav.bin (0 bloqueado, 1 rua, 5 grama, 10 morro) + troncos e moradores.
+  Guilda: grade 0,5 m montada na hora pelas colisões; objetivo "guilda" -> vai até a Anciã Mirtes, outro -> sai pela porta.
+  Atravessar porta/portal guiado: Engine meta "guia_continuar" -> a cena nova continua o guia.
+  ferramentas/aventura/nav_arinar.py (NOVO; chamado no fim do vila_arinar.py): inclinação > 0,8 m/m bloqueia, rio bloqueia,
+  ruas/praças/escadinhas das portas passam, PONTES usam a altura do tabuleiro, caixas de colisão na altura do corpo
+  bloqueiam (folga 0,45). Prévia em /tmp/arinar_nav.png. Também grava arinar_piso.bin (altura de pisar).
+  Testes: teste_arinar env GUIA="ferraria,campo,salao,guilda" (+ teste/observa_guia.gd olha a cena seguinte);
+  teste_guilda_av env GUIA=1 (sai da guilda guiado). Resultado: ferraria 7 s, campo 23 s, salão 43 s (entrou),
+  guilda 11 s (entrou e foi até a Mirtes); saindo da guilda continua na vila.
+- CASAS COM PALETA: vila_arinar.py dá um estilo para cada casa (nó "parte_012__ardosia"; ESTILOS alternando, fixos:
+  guilda, emporio=vinho, ferraria=carvao, padaria=ocre, moinho) e separa portas/venezianas/molduras/sacadas em
+  material "MI_WoodTrim__det". No jogo: arinar.gd ESTILOS (telhado, reboco, madeira, pedra, detalhe em sRGB; telhado
+  null = telha de barro original) e PAPEIS (material do kit -> papel, brilho médio da textura, força, contraste);
+  shaders/casa.gdshader recolore pela luminância (mantém o desenho da textura). Paletas inspiradas no vídeo:
+  telhados azul-cobalto, ardósia, vinho, musgo, marrom; rebocos creme, branco, ocre, salmão, azul-claro.
+- CHÃO: ferramentas/aventura/texturas_chao.py (NOVO) gera aventura/texturas/chao_grama.png (folhinhas pintadas),
+  chao_lajota.png + chao_lajota_n.png (lajotas irregulares tipo Voronoi, emendáveis). terreno.gdshader: grama com a
+  textura em 2 escalas giradas, calçadas/praças de lajota (escala 0,34; tinta 0,86/0,82/0,8), grama nas juntas da borda.
+  Tufos novos (9 folhas curvas, até 0,72 m, passo 0,6) e FLORES (shaders/flor.gdshader, cor por instância: vermelha,
+  azul, branca, amarela, rosa) em canteiros pelo ruído; somem a 34 m.
+
+CONVERSA 21:00 30/11: pediu ajuda com a HISTORIA (isekai ou nativo?). Sugeri: Thalion nativo de Arinar, com a reviravolta de que ele
+  veio pelo Soulgate quando bebe (isekai vira misterio no fim); 3 atos ligados as regioes (Arinar -> Luminaris -> Profanados/Morvanth).
+  Aguardando a escolha dele. Nada mudou no jogo.
+
+CONVERSA 22:07 30/11: HISTORIA escolhida = meio-termo (bebe deixado na PORTA DA GUILDA, veio pelo Soulgate; revelado no fim).
+  Ideias dele: abertura narrada (mitologia + lenda do Portao das Almas, camera de cima ate a vila) e 1a cena = chega atrasado
+  na guilda, 1a missao = pegar comida na despensa. Proposto: roteiro da narracao, Dia do Juramento, despensa com ratos
+  (tutorial de luta) + porta selada que brilha pra ele, cadeia de missoes do prologo. Aguardando aprovacao. Jogo nao mudou.
+
+CONVERSA 22:10 30/11: MITOLOGIA proposta (aguardando ok): mundo Aeldor entre varios mundos; Entremundos (almas perdidas viram ECOS);
+  3 Antigos (Aurelle a Tecela/vida, Velkar o Guardiao do Sono/esquecimento, Ithra a Viajante/caminho) viraram o Soulgate;
+  coracoes deles = SELOS (filtro). Morvanth = sumo-sacerdote Luminaris que tentou trazer a filha Lyra com memorias ->
+  Guerra do Veu, Profanados. Portao escondido SOB ARINAR (porta da despensa); Guilda = antiga Ordem dos Guardioes; Mirtes
+  ultima guardia. Heroi = alma INTEIRA de outro mundo puxada pelo portao enfraquecido (memorias dormindo) -> chave de
+  Morvanth. Ecos explicam monstros; renascer apos morte = o portao devolve.
+
+CONVERSA 22:24 30/11: esclarecido: o Soulgate e o portao de TODOS os mundos (fica no Entremundos, a porta de Aeldor e sob Arinar);
+  heroi morreu no mundo dele, a alma passou pelo portao normalmente mas o Selo de Velkar (esquecimento) falhou. Opcoes do mundo
+  de origem: nosso mundo (recomendado, sonhos com cidade moderna), mundo destruido pelos Ecos, ou mistério. Aguardando escolha.
+
+==== ETAPA 54 — BUGS (pedido 22:42 de 30/11, prints do celular) ====
+- Árvore/grama/terra em cima das PONTES: arinar.gd _na_ponte() (retângulo das pontes + folga) -> masc() devolve "calçada"
+  e nada é plantado ali; arinar_plano.py _sob_pontes(): chão embaixo do tabuleiro abaixado para y_ponte - 0,45.
+  Pedras grandes de barranco assentam pelo ponto mais baixo em volta e não nascem com a borda na água (flutuavam).
+- PORTAS mal colocadas: a folha Door_1_Round (1,07 m) é mais estreita que o vão da parede (1,3 m; medido com raycast no
+  Blender). Agora esticada (1,2 x, 1,06 altura), x local -0,6 e 0,07 m para dentro. + placa escura atrás (Bloco.fundo).
+- JANELAS mostrando o oco da casa (frestas entre moldura e parede, treliças sem vidro): placa escura MI_Escuro atrás
+  de cada abertura (FUNDO_JANELA por tipo: largura, altura de baixo, de cima), 0,16 m para dentro.
+- CONTADOR DE FPS no alto (à esquerda do relógio), atualiza 2x por segundo, verde >= 45, amarelo >= 28, vermelho abaixo.
+- BOTÃO DE FOCAR: saiu do topo (ícone pequeno de alvo que ninguém achava) e foi para junto dos botões de luta
+  (olho com mira, acima do APARAR: t.x-420, t.y-372, raio 46); brilha quando está focado. Botão do herói foi para t.x-136.
+- teste_arinar: env TOQUE=1 mostra os botões de toque no teste (com GUIA=...).
+
+CONVERSA 13:13 01/12: pediu resumo para continuar em OUTRA conversa (esta ficou enorme). Resumo entregue no chat.
+
+CONVERSA 13:15 01/12: conversa nova iniciada com o resumo. CONTEXTO.txt lido (ate a etapa 54). Jogo nao mudou. Pendente: mundo de origem do heroi, FPS no celular, abertura narrada/dialogos/despensa.
+CONVERSA 13:27 01/12: baixou skills da lista do X -> .claude/skills/ (161 skills, ver .claude/skills/LEIA-ME.txt).
+  scenario-labs/blender-plugin NAO instalado: e add-on do Blender que precisa de conta paga Scenario (API key, creditos).
+CONVERSA 13:32 01/12: mandou post com 8 repos (huashu-motion, anidoodle, line-art-animation, HyperFrames, Impeccable, Taste Skill, Three.js, FFmpeg) - ja cobertos.
+CONVERSA 13:44 01/12: skills de ENGENHARIA REVERSA de video adicionadas em .claude/skills (ver LEIA-ME.txt). Baixar video da internet depende de yt-dlp e da rede liberar o site.
+CONVERSA 13:59 01/12: engenharia reversa de 2 Shorts de animacao Roblox (bandido x idosa fisiculturista; garoto depressivo x garota com cancer). Analise entregue no chat (faster-whisper + librosa instalados para transcrever/medir).
+CONVERSA 14:17 01/12: fez SHORT ESTILO ROBLOX (faxineiro bilionario), 36 s, ferramentas/shorts_roblox/ (ver LEIA-ME). Primeira tentativa (lore Soulgate) foi abandonada: ele queria Roblox igual as referencias.
+
+==== ETAPA 55 — ABERTURA NARRADA (pedido 13:26 de 01/12: "começa aí então, o começo narrado") ====
+- aventura/abertura.gd + abertura.tscn (NOVOS). Passa na 1ª vez que aperta "Soulgate Aventura" no menu (menu.gd olha
+  user://config.cfg [aventura] abertura_vista); botão "Pular ›" no canto; no fim "toque para começar" -> arinar.tscn.
+  Rever: Menu > Opções > "Rever a abertura" (destinos do hud em arinar.gd). Mundo de origem do herói NÃO é dito (mistério).
+- ~2 min, legendas em Cinzel (sem voz), barras de cinema. Tempo pelo relógio de verdade (junto com a música).
+  PARTE 1 (0-80 s, Entremundos, tudo feito por código): céu de nebulosa (shaders/espaco.gdshader), portão = anel de pedra
+  com runas e rachaduras (shaders/anel.gdshader), frisos de ouro, coroa de pontas, espelho em redemoinho
+  (shaders/portao.gdshader), ilha de pedra flutuando; almas = MultiMesh com movimento no shader (shaders/almas.gdshader:
+  modo 0 entram em espiral, 1 saem, 2 poeira). 3 Antigos chegam como bolas de luz com rastro e viram os Selos (gemas
+  dourada/violeta/verde-água + nomes 3D). Morvanth = modelo do Arquimago (m) escurecido, de costas, ergue o cajado
+  ("attack" parado no alto); Lyra = modelo da Oráculo (s) com shaders/fantasma.gdshader. Racha: selos vermelhos, anel
+  racha, clarão, céu vermelho, almas vermelhas vazando; Selos voltam à cor e voam para longe com rastro; portão afunda.
+  PARTE 2 (80-107 s): arinar.gd com "cinema = true" (sem herói, HUD, moradores, inimigos, guia), 22h36, câmera desce do
+  céu até a porta da Guilda (letreiro ARINAR); cesto de vime com o bebê (luzinha azul da alma), lampião; a porta acende.
+  FIM: SOULGATE + "Prólogo · O Dia do Juramento".
+  Câmera: listas CAM_A (posição/alvo absolutos) e CAM_B (frente/lado/altura em volta da porta), Catmull-Rom.
+  Falas: lista FALAS [início, fim, texto] no topo do script.
+- Sons: ferramentas/aventura/sons_abertura.py -> aventura/sons/musica_abertura.ogg (trilha no tempo das cenas) +
+  abertura_selo/racha/estouro/voa/titulo.wav.
+- Teste/prints: env ABERTURA_PASSO=0.0333 (tempo fixo por quadro) ABERTURA_SALTO=seg ABERTURA_FOTOS="5,20" ABERTURA_SHOTS=pasta
+  (/tmp/ab.sh "tempos" salto). ATENÇÃO: neste computador o Vulkan (lavapipe) TRAVA ao carregar arinar.gltf (deadlock nas
+  threads de carregamento; gdb mostrou WorkerThreads presos num mutex). A parte 1 foi testada com Vulkan mobile; a parte 2
+  (vila) com --rendering-driver opengl3 (fica mais clara que no celular).
+
+CONVERSA 15:05 01/12: "clico no botão pra ir pro jogo e nem entra". Aqui o botão "Soulgate Aventura" abre a abertura normal
+  (testado apertando o botão de verdade). Suspeita: no celular o som novo (musica_abertura.ogg) ainda não importado ->
+  load() nulo -> erro no _ready -> tela preta parada. Feito: abertura segue sem som se o arquivo não existir;
+  NOVO autoload "ErrosNaTela" (aventura/erros_na_tela.gd, Logger do Godot 4.5+): qualquer erro aparece numa caixa
+  vermelha no alto da tela (toque fecha) para o usuário mandar print. Ignora avisos e o erro de "tangents".
+  Aguardando o usuário dizer o que aparece (qual botão: "Soulgate Aventura" ou ENTRAR?).
+CONVERSA 14:39 01/12: short Roblox refeito (v2 bonito: Forward+, pecas arredondadas, KayKit). Entregue.
+
+==== ETAPA 56 — AVENTURA VIROU PROJETO SEPARADO (pedido 17:20 de 01/12: "separe esse projeto novo offline do soulgate
+     online, faça serem projetos totalmente diferentes, está começando a pesar o jogo") ====
+- Print do usuário 17:17: jogo rodando liso (25 FPS no Arinar com a Luna nível 37), "tá perfeito".
+- Não dá para criar repositório novo daqui (sem permissão no GitHub). Então: MESMO repositório, DOIS projetos Godot:
+    raiz/                -> SOULGATE ONLINE (project.godot "Soulgate Online", menu.tscn). Sem nada da aventura.
+    soulgate-aventura/   -> SOULGATE AVENTURA (project.godot "Soulgate Aventura", aventura/inicio.tscn).
+  O Godot ignora pasta com project.godot dentro de outro projeto, então um não pesa no outro.
+- Movido (git mv, mantém histórico): aventura/ -> soulgate-aventura/aventura/, ferramentas/aventura/ ->
+  soulgate-aventura/ferramentas/aventura/, testes da aventura (teste_arinar, teste_guilda_av, teste_chefe, teste_luta,
+  teste_aventura, teste_controle, teste_pc, demo_chefe, observa_guia) -> soulgate-aventura/teste/.
+- COPIADO (cada projeto tem o seu): modelos/herois, guardiao.glb, modelos/moradores (21 npc_*.glb + jpg da Dutra),
+  data/classes|missoes|moradores|bestiario|itens.json, scripts/itens.gd, ui/hud/rosto*.png, ui/itens, sons/golpe.wav.
+  Conferido com varredura de todo res:// (gd/tscn/json/tres/gdshader): nada faltando. Arinar, Guilda e Salão carregam.
+- Online: menu.gd sem o botão "Soulgate Aventura · Arinar"; project.godot sem o autoload ErrosNaTela.
+- Aventura: save próprio aventura/save.gd (mesmo formato p<slot>.cfg). Na 1ª vez COPIA os heróis e o config.cfg do
+  "Soulgate Online" (app_userdata vizinho). Slot = config [aventura] slot, senão o herói de nível mais alto.
+  estado.gd usa SAVE em vez de Rede. Tela inicial nova aventura/inicio.gd (céu do Entremundos, SOULGATE, "Luna · nível 37",
+  Jogar / Ver a abertura); 1ª vez sem ter visto a abertura vai direto para ela. Menu do HUD: "Tela inicial".
+- CELULAR: ferramentas/atualizar_termux.sh (raiz) agora copia soulgate-aventura/ -> Documents/soulgate-aventura e o resto
+  -> Documents/soulgate-godot (só se mudou algo no Online; "atualizar tudo" força). Apaga do celular arquivos que saíram
+  do jogo (comm com git ls-files; nunca .godot/.import/.uid/export_presets). Apaga Documents/soulgate-godot/aventura,
+  /soulgate-aventura e /.claude. Se o próprio script mudar, ele roda a versão nova sozinho (exec). Usa core.quotepath=off
+  (nomes chineses das skills quebravam). Testado num "Termux falso" em /tmp/termux.
+  1ª VEZ: o usuário roda "atualizar" DUAS vezes (a 1ª ainda é o script velho) e IMPORTA o projeto novo no Godot
+  (Gerenciador de projetos > Importar > Documents/soulgate-aventura/project.godot).
+
+CONVERSA 18:28 01/12: "Pq tá em inglês?" -> as 2 últimas respostas do Claude saíram em inglês por erro. Reenviado o resumo da etapa 56 em português. SEMPRE responder em português do Brasil.
+CONVERSA 18:37 01/12: perguntou como criar o repositorio soulgate-aventura. Passado o passo a passo (github.com/new, privado, vazio, sem README). Quando criar: add_repo, mover soulgate-aventura/ para a raiz do repo novo e ajustar o atualizar.
+
+==== ETAPA 57 — A AVENTURA FOI PARA O REPOSITÓRIO PRÓPRIO "soulgate-offline" (pedido 18:39 de 01/12: "criei, faça a separação") ====
+- Usuário criou o repo privado alexandregabriel7763l-sketch/soulgate-offline (vazio). A pasta soulgate-aventura/ saiu
+  deste repositório e virou a RAIZ do soulgate-offline (mesmos caminhos res://, mesmo project.godot "Soulgate Aventura").
+- DAQUI EM DIANTE: tudo da Aventura (Arinar, abertura, guia, chefe...) e o CONTEXTO dela ficam no soulgate-offline.
+  ESTE repositório (soulgate-godot) é só o SOULGATE ONLINE (jogo antigo + servidor). As skills .claude/ continuam aqui.
+- Celular: ferramentas/atualizar_termux.sh daqui virou só do Online e, na 1ª vez, faz a TROCA: clona o soulgate-offline em
+  ~/sgo (mesma URL/acesso do ~/sg trocando o nome), põe no ~/.bashrc  atualizar=Offline  e  atualizar-online=Online,
+  apaga a aventura de dentro de Documents/soulgate-godot e já atualiza o Offline (Documents/soulgate-aventura).

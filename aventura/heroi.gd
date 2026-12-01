@@ -1,0 +1,1136 @@
+extends CharacterBody3D
+# Soulgate Aventura — o herói controlado na mão: andar, pular, rolar, parkour automático e LUTA
+# (golpes em combo, escudo, aparar e contra-ataque, focar no inimigo — como no Dark Souls).
+# O parkour é automático, como no Valdora: anda contra o obstáculo e o herói decide pela altura.
+#   até 0,45 m  -> sobe o degrau andando
+#   até 1,25 m  -> sobe na hora (fino = pula por cima)
+#   até 2,7 m   -> escala (precisa empurrar um instante)
+#   mais alto, fino demais (poste) ou sem espaço em cima (laje) -> recusa e avisa
+
+signal aviso(texto: String)
+signal morreu
+signal impacto(forca: float)      # a câmera treme
+
+const VEL := 5.2
+const VEL_AGACHADO := 2.2
+const VEL_TRAVE := 2.0
+const ACEL_CHAO := 30.0
+const ACEL_AR := 10.0
+const GRAVIDADE := 20.0
+const PULO := 6.6            # pulo de ~1,1 m
+const ROLAR_VEL := 9.0
+const ROLAR_TEMPO := 0.5
+const ALTURA := 1.7
+const ALTURA_BAIXA := 1.0
+const RAIO := 0.3
+const PIVO := 0.85           # altura do meio do corpo (eixo da cambalhota)
+const DEGRAU := 0.45
+const SUBIR := 1.25
+const ESCALAR := 2.7
+
+var entrada := Vector2.ZERO      # joystick: x = direita, y = frente (comprimento 0..1)
+var dir_teste = null             # usado pelos testes: direção direto no mundo
+var dir_auto = null              # guia da missão: anda sozinho (o joystick tem prioridade)
+var cam_yaw := 0.0
+var estado := "livre"            # livre, rolando, parkour
+var agachado := false
+var equilibrando := false
+var ultima_acao := ""            # para os testes e o aviso
+var t_estado := 0.0
+var empurrando := 0.0
+var pedir_pulo := false
+var ponto_inicio := Vector3.ZERO
+var rumo := 0.0
+var dir_rolar := Vector3.FORWARD
+
+var visual: Node3D
+var corpo: Node3D
+var modelo: Node3D
+var anim: AnimationPlayer
+var anim_atual := ""
+var forma: CollisionShape3D
+var chao_pedra: Callable           # o mundo diz se o chão é de pedra (som do passo)
+var _sons := {}
+var _vozes: Array = []
+var _t_passo := 0.0
+var poeira: CPUParticles3D
+# ataque (por enquanto só o golpe e a animação; o dano vem com os monstros)
+const GOLPES := ["av_golpe_a", "av_golpe_b", "av_golpe_c"]
+var combo := -1
+var dur_golpe := 0.6
+var pedir_golpe := false
+var t_ultimo_golpe := 9.0
+var capsula: CapsuleShape3D
+var golpe_acertou := false
+
+# ---------------------------------------------------------------- luta: escudo, aparar, foco
+const VIGOR_MAX := 100.0
+const CUSTO_GOLPE := 14.0
+const CUSTO_ROLAR := 18.0
+const CUSTO_APARAR := 8.0
+const JANELA_APARAR := [0.05, 0.27]      # segundos depois de apertar em que a aparada pega
+const DUR_APARAR := 0.55
+const ALCANCE_GOLPE := 2.4
+const VEL_FOCADO := 3.2                  # andando focado no inimigo
+const VEL_ESCUDO := 2.2                  # andando com o escudo levantado
+var ficha: RefCounted                    # estado do jogo (vida e força); sem ficha usa vida própria
+var vida_propria := 300.0
+var vigor := VIGOR_MAX
+var t_sem_gastar := 9.0
+var defendendo := false                  # dedo no botão do escudo
+var segurando_escudo := false            # escudo levantado de verdade (pode estar defendendo)
+var foco: Node3D = null                  # inimigo focado
+var escudo: Node3D
+var camada: SkeletonModifier3D
+var andar_tras := false
+var alvo_estocada: Node3D
+var estocada_feita := false
+var empurrao := Vector3.ZERO
+var faiscas: CPUParticles3D
+var t_lento := 0.0
+var aparou_agora := false
+
+
+func _ready() -> void:
+	add_to_group("heroi")
+	capsula = CapsuleShape3D.new()
+	capsula.radius = RAIO
+	capsula.height = ALTURA
+	forma = CollisionShape3D.new()
+	forma.shape = capsula
+	forma.position.y = ALTURA * 0.5
+	add_child(forma)
+	floor_snap_length = 0.3
+	floor_max_angle = deg_to_rad(46.0)
+	collision_mask = 1 | 2          # camada 2 = inimigos (o herói esbarra neles)
+	visual = Node3D.new()
+	add_child(visual)
+	corpo = Node3D.new()
+	corpo.position.y = PIVO
+	visual.add_child(corpo)
+	ponto_inicio = global_position
+	if ResourceLoader.exists("res://sons/golpe.wav"):
+		_sons["golpe"] = load("res://sons/golpe.wav")
+	for nome in ["passo_terra_0", "passo_terra_1", "passo_terra_2", "passo_terra_3", "passo_pedra_0",
+			"passo_pedra_1", "passo_pedra_2", "passo_pedra_3", "pulo", "pouso", "rolar",
+			"aparar", "bloqueio", "acerto", "estocada", "guarda", "foco"]:
+		var cam := "res://aventura/sons/%s.wav" % nome
+		if ResourceLoader.exists(cam):
+			_sons[nome] = load(cam)
+	for i in 5:
+		var a := AudioStreamPlayer.new()
+		a.volume_db = -10.0
+		add_child(a)
+		_vozes.append(a)
+	poeira = CPUParticles3D.new()
+	poeira.emitting = false
+	poeira.one_shot = true
+	poeira.amount = 14
+	poeira.lifetime = 0.7
+	poeira.explosiveness = 0.9
+	poeira.direction = Vector3(0, 1, 0)
+	poeira.spread = 80.0
+	poeira.initial_velocity_min = 0.6
+	poeira.initial_velocity_max = 1.6
+	poeira.gravity = Vector3(0, -0.6, 0)
+	poeira.damping_min = 2.0
+	poeira.damping_max = 3.0
+	poeira.scale_amount_min = 0.5
+	poeira.scale_amount_max = 1.0
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.32, 0.32)
+	var pm := StandardMaterial3D.new()
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.vertex_color_use_as_albedo = true
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 32:
+			var d := Vector2(x - 15.5, y - 15.5).length() / 16.0
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0)))
+	pm.albedo_texture = ImageTexture.create_from_image(img)
+	qm.material = pm
+	poeira.mesh = qm
+	var g := Gradient.new()
+	g.set_color(0, Color(0.85, 0.78, 0.65, 0.55))
+	g.set_color(1, Color(0.85, 0.8, 0.7, 0.0))
+	poeira.color_ramp = g
+	poeira.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	poeira.position = Vector3(0, 0.08, 0)
+	add_child(poeira)
+	faiscas = _criar_faiscas()
+	add_child(faiscas)
+
+const LOOPS := ["av_parado", "av_trote", "av_correr", "av_andar", "av_pulo_ar", "av_agachado", "av_agachado_andar",
+		"av_salto_ar", "av_defender", "av_deslizar", "av_empurrar", "av_escudo"]
+var tem_av := false          # tem as animações novas (Universal Animation Library, passadas para o herói)
+var t_ar := 0.0
+var t_pouso := 0.0
+var vel_queda := 0.0
+
+
+func trocar_modelo(caminho: String, anims := "") -> void:
+	if modelo != null:
+		modelo.queue_free()
+	modelo = load(caminho).instantiate()
+	corpo.add_child(modelo)
+	modelo.position.y = -PIVO
+	for n in modelo.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s)
+			if mat is StandardMaterial3D:
+				var m := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				if m.albedo_texture == null:
+					m.vertex_color_use_as_albedo = true
+					m.vertex_color_is_srgb = true
+				m.metallic = 0.0
+				mi.set_surface_override_material(s, m)
+	anim = null
+	var aps := modelo.find_children("*", "AnimationPlayer", true, false)
+	if aps.size() > 0:
+		anim = aps[0] as AnimationPlayer
+		for nome in ["idle", "run"]:
+			if anim.has_animation(nome):
+				anim.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
+	tem_av = false
+	if anim != null and anims != "" and ResourceLoader.exists(anims):
+		var src: Node = load(anims).instantiate()
+		var aps2 := src.find_children("*", "AnimationPlayer", true, false)
+		if aps2.size() > 0:
+			var ap2 := aps2[0] as AnimationPlayer
+			var lib := AnimationLibrary.new()
+			for n in ap2.get_animation_list():
+				var a: Animation = ap2.get_animation(n).duplicate()
+				a.loop_mode = Animation.LOOP_LINEAR if LOOPS.has(str(n)) else Animation.LOOP_NONE
+				lib.add_animation(n, a)
+			if anim.has_animation_library("av"):
+				anim.remove_animation_library("av")
+			anim.add_animation_library("av", lib)
+			tem_av = true
+		src.free()
+	anim_atual = ""
+	_montar_escudo()
+	if tem_av:
+		_tocar_av("av_parado")
+	else:
+		_tocar("idle")
+
+
+# escudo redondo no antebraço esquerdo + camada do tronco (torção e pose de defesa)
+func _montar_escudo() -> void:
+	escudo = null
+	camada = null
+	var sks := modelo.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk := sks[0] as Skeleton3D
+	if sk.find_bone("LeftForeArm") < 0:
+		return
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = "LeftForeArm"
+	sk.add_child(ba)
+	escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
+	ba.add_child(escudo)
+	# no descanso (pose em A) o antebraço desce de lado: o escudo fica do lado de fora, virado para fora
+	escudo.transform = Transform3D(Basis.from_euler(Vector3(0.0, PI * 0.5, 0.0)), Vector3(0.07, -0.13, 0.0))
+	escudo.scale = Vector3.ONE * 0.92
+	camada = preload("res://aventura/camada_corpo.gd").new()
+	sk.add_child(camada)
+	if tem_av and anim.has_animation("av/av_escudo"):
+		camada.preparar(anim.get_animation("av/av_escudo"), 0.6)
+
+
+# ---------------------------------------------------------------- comandos
+func pular() -> void:
+	pedir_pulo = true
+
+
+func rolar() -> void:
+	# rolar também cancela um golpe (para desviar no meio da luta) e a recuperação da aparada
+	if (estado != "livre" and not (estado == "atacando" and t_estado > 0.12) and not (estado == "aparando" and t_estado > JANELA_APARAR[1])) or not is_on_floor():
+		return
+	if vigor <= 0.0:
+		_avisar("Sem fôlego")
+		return
+	_gastar(CUSTO_ROLAR)
+	estado = "rolando"
+	t_estado = 0.0
+	var d := _direcao()
+	dir_rolar = d.normalized() if d.length() > 0.2 else Vector3(sin(rumo), 0.0, cos(rumo))
+	rumo = atan2(dir_rolar.x, dir_rolar.z)
+	visual.rotation.y = rumo
+	_capsula(ALTURA_BAIXA)
+	_acao("Rolou")
+	tocar_som("rolar", -6.0)
+	_soltar_poeira(10)
+	if tem_av:
+		_tocar_av("av_rolar", _dur("av_rolar") / (ROLAR_TEMPO + 0.15), 0.08)
+		return
+	var tw := create_tween()
+	corpo.scale = Vector3.ONE * 0.8
+	tw.tween_property(corpo, "rotation:x", TAU, ROLAR_TEMPO)
+	tw.tween_callback(func():
+		corpo.rotation.x = 0.0
+		corpo.scale = Vector3.ONE)
+
+
+func atacar() -> void:
+	if estado == "atacando":
+		if t_estado > dur_golpe * 0.35:
+			pedir_golpe = true
+		return
+	# logo depois de uma aparada certa já dá para contra-atacar (corta a volta do escudo)
+	if estado == "aparando" and aparou_agora:
+		var t0 := _inimigo_para_estocada()
+		if t0 != null:
+			_estocada(t0)
+		return
+	if estado != "livre" or not is_on_floor() or agachado:
+		return
+	# inimigo tonto (aparado) bem na frente: contra-ataque
+	var tonto := _inimigo_para_estocada()
+	if tonto != null:
+		_estocada(tonto)
+		return
+	if vigor <= 0.0:
+		_avisar("Sem fôlego")
+		return
+	_golpe()
+
+
+func _golpe() -> void:
+	pedir_golpe = false
+	estado = "atacando"
+	t_estado = 0.0
+	combo = (combo + 1) % GOLPES.size() if t_ultimo_golpe < 0.9 else 0
+	t_ultimo_golpe = 0.0
+	golpe_acertou = false
+	_gastar(CUSTO_GOLPE)
+	var d := _direcao()
+	if _focado():
+		rumo = _yaw_para(foco.global_position)
+		visual.rotation.y = rumo
+	elif d.length() > 0.2:
+		rumo = atan2(d.x, d.z)
+		visual.rotation.y = rumo
+	if tem_av:
+		var nome: String = GOLPES[combo]
+		dur_golpe = _dur(nome) / 1.35
+		_tocar_av(nome, 1.35, 0.06)
+		anim.seek(0.0, true)
+	else:
+		dur_golpe = 0.55
+		_tocar("attack", 1.3)
+	tocar_som("golpe", -7.0)
+	_acao("Golpe %d" % (combo + 1))
+
+
+func _direcao() -> Vector3:
+	if dir_teste != null:
+		return dir_teste
+	if dir_auto != null and entrada.length() < 0.2:
+		return dir_auto
+	var e := entrada.limit_length(1.0)
+	var frente := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+	var direita := Vector3(cos(cam_yaw), 0.0, -sin(cam_yaw))
+	return direita * e.x + frente * e.y
+
+
+# ---------------------------------------------------------------- física
+func _physics_process(delta: float) -> void:
+	t_estado += delta
+	_atualizar_vigor(delta)
+	_atualizar_camada(delta)
+	if estado == "parkour":
+		return
+	if estado in ["aparando", "atingido", "guarda_quebrada", "estocada", "derrubado", "morto"]:
+		_fisica_luta(delta)
+		return
+	if foco != null and not _focado():
+		_perdeu_foco()
+	t_ultimo_golpe += delta
+	if estado == "atacando":
+		# no golpe o herói quase para (dá um passinho para frente no começo)
+		var f := Vector3(sin(rumo), 0.0, cos(rumo))
+		var passo := 2.2 if t_estado < 0.15 else 0.0
+		velocity.x = move_toward(velocity.x, f.x * passo, 40.0 * delta)
+		velocity.z = move_toward(velocity.z, f.z * passo, 40.0 * delta)
+		velocity.y -= GRAVIDADE * delta
+		move_and_slide()
+		if not golpe_acertou and t_estado >= dur_golpe * 0.36:
+			golpe_acertou = true
+			_acertar_golpe()
+		if t_estado >= dur_golpe * 0.8:
+			if pedir_golpe:
+				_golpe()
+			elif t_estado >= dur_golpe:
+				estado = "livre"
+		return
+	if estado == "rolando":
+		var k := 1.0 - 0.45 * (t_estado / ROLAR_TEMPO)
+		velocity.x = dir_rolar.x * ROLAR_VEL * k
+		velocity.z = dir_rolar.z * ROLAR_VEL * k
+		velocity.y -= GRAVIDADE * delta
+		move_and_slide()
+		if t_estado >= ROLAR_TEMPO:
+			estado = "livre"
+			# rolou para baixo de algo baixo: continua agachado
+			_agachar(not _raio(global_position + Vector3.UP * 0.5, global_position + Vector3.UP * (ALTURA + 0.05)).is_empty())
+		return
+
+	var d := _direcao()
+	_checar_agachar(d)
+	equilibrando = is_on_floor() and _chao_estreito()
+	segurando_escudo = defendendo and escudo != null and is_on_floor()
+	var vmax := VEL_AGACHADO if agachado else (VEL_TRAVE if equilibrando else VEL)
+	if segurando_escudo:
+		vmax = minf(vmax, VEL_ESCUDO)
+	elif _focado():
+		vmax = minf(vmax, VEL_FOCADO)
+	var acel := ACEL_CHAO if is_on_floor() else ACEL_AR
+	velocity.x = move_toward(velocity.x, d.x * vmax, acel * delta)
+	velocity.z = move_toward(velocity.z, d.z * vmax, acel * delta)
+	if is_on_floor():
+		if pedir_pulo and not agachado:
+			velocity.y = PULO
+			_acao("Pulou")
+			tocar_som("pulo", -6.0)
+	else:
+		velocity.y -= GRAVIDADE * delta
+	pedir_pulo = false
+
+	if d.length() > 0.3 and not _focado():      # lutando (com foco) não tenta escalar
+		if _tentar_parkour(d.normalized(), delta):
+			return
+	else:
+		empurrando = 0.0
+
+	if empurrao.length() > 0.05:
+		velocity += empurrao
+	move_and_slide()
+	if empurrao.length() > 0.05:
+		velocity -= empurrao
+		empurrao = empurrao.move_toward(Vector3.ZERO, 14.0 * delta)
+	andar_tras = false
+	if _focado():
+		_virar_focado(d, delta)
+	elif d.length() > 0.1:
+		rumo = lerp_angle(rumo, atan2(d.x, d.z), clampf(delta * 12.0, 0.0, 1.0))
+	visual.rotation.y = rumo
+
+	var plano := Vector2(velocity.x, velocity.z).length()
+	if is_on_floor():
+		if t_ar > 0.35 and vel_queda < -5.0:
+			t_pouso = 0.28
+			tocar_som("pouso", -4.0)
+			_soltar_poeira(14)
+		elif t_ar > 0.25:
+			tocar_som(_som_passo(), -8.0)
+		t_ar = 0.0
+		if plano > 1.0:
+			_t_passo -= delta
+			if _t_passo <= 0.0:
+				_t_passo = clampf(1.25 / plano, 0.24, 0.55)
+				tocar_som(_som_passo(), -14.0 if agachado else -10.0)
+	else:
+		t_ar += delta
+		vel_queda = velocity.y
+	t_pouso = maxf(t_pouso - delta, 0.0)
+	if tem_av:
+		_animar_av(plano)
+	elif not is_on_floor():
+		_tocar("run", 0.5)
+	elif plano > 0.4:
+		_tocar("run", clampf(plano / VEL, 0.45, 1.25))
+	else:
+		_tocar("idle")
+	if global_position.y < -25.0:
+		global_position = ponto_inicio
+		velocity = Vector3.ZERO
+
+
+func _animar_av(plano: float) -> void:
+	if not is_on_floor() and t_ar > 0.08:
+		if velocity.y > 1.5 and t_ar < 0.3:
+			_tocar_av("av_pulo_ini", 2.2, 0.1)
+		else:
+			_tocar_av("av_pulo_ar", 1.0, 0.2)
+	elif t_pouso > 0.0 and plano < 2.0:
+		_tocar_av("av_pulo_fim", 2.6, 0.08)
+	elif agachado:
+		if plano > 0.3:
+			_tocar_av("av_agachado_andar", clampf(plano / 1.6, 0.6, 1.6))
+		else:
+			_tocar_av("av_agachado", 1.0)
+	elif plano > 0.4:
+		if _focado() or segurando_escudo:
+			# focado: sempre andando (para trás, a animação toca ao contrário)
+			var v := clampf(plano / 1.5, 0.6, 1.9)
+			_tocar_av("av_andar", -v if andar_tras else v)
+		elif equilibrando or plano < 2.6:
+			_tocar_av("av_andar", clampf(plano / 1.5, 0.6, 1.5))
+		else:
+			_tocar_av("av_trote", clampf(plano / 4.3, 0.8, 1.35))
+	else:
+		_tocar_av("av_parado", 1.0, 0.25)
+
+
+func _dur(nome: String) -> float:
+	if anim and anim.has_animation("av/" + nome):
+		return anim.get_animation("av/" + nome).length
+	return 1.0
+
+
+func _tocar_av(nome: String, vel := 1.0, mistura := 0.15) -> void:
+	if anim == null:
+		return
+	anim.speed_scale = vel
+	var n := "av/" + nome
+	if anim_atual == n or not anim.has_animation(n):
+		return
+	anim_atual = n
+	anim.play(n, mistura)
+
+
+# ---------------------------------------------------------------- parkour
+func _tentar_parkour(frente: Vector3, delta: float) -> bool:
+	var base := global_position
+	var r := _raio(base + Vector3.UP * 0.15, base + Vector3.UP * 0.15 + frente * 0.7)
+	if r.is_empty():
+		empurrando = 0.0
+		return false
+	var n: Vector3 = r.normal
+	n.y = 0.0
+	if n.length() < 0.6:     # rampa: deixa a física cuidar
+		return false
+	n = n.normalized()
+	if frente.dot(-n) < 0.55:
+		empurrando = 0.0
+		return false
+	var ponto: Vector3 = r.position
+	var perto := Vector2(ponto.x - base.x, ponto.z - base.z).length()
+	# topo do obstáculo: raio de cima para baixo, um pouco para dentro dele
+	var dentro := ponto - n * 0.25
+	var cima := _raio(Vector3(dentro.x, base.y + ESCALAR + 0.2, dentro.z), Vector3(dentro.x, base.y + 0.02, dentro.z))
+	var h := 99.0
+	if not cima.is_empty():
+		h = cima.position.y - base.y
+	if h < 0.08:
+		return false
+	var topo := base.y + h
+	# degrau: sobe andando
+	if h <= DEGRAU:
+		if perto < RAIO + 0.2 and is_on_floor():
+			global_position.y = topo + 0.02
+		return false
+	if not is_on_floor() and h > SUBIR + 0.6:
+		return false
+	empurrando += delta
+	if h > ESCALAR:
+		if empurrando > 0.35:
+			_avisar("Alto demais para escalar" if h > 50.0 else "Alto demais para escalar (%s m)" % _m(h))
+		return false
+	# é fino? (poste, mureta) — olha mais para dentro
+	var longe := ponto - n * 0.7
+	var cima2 := _raio(Vector3(longe.x, topo + 0.3, longe.z), Vector3(longe.x, base.y + 0.02, longe.z))
+	var fino := cima2.is_empty() or absf(cima2.position.y - topo) > 0.2
+	var sem_espaco := not _raio(Vector3(dentro.x, topo + 0.05, dentro.z), Vector3(dentro.x, topo + 1.55, dentro.z)).is_empty()
+	if h <= SUBIR:
+		if fino:
+			# pula por cima: precisa de chão do outro lado
+			var la := ponto - n * 1.05
+			var chao := _raio(Vector3(la.x, topo + 0.3, la.z), Vector3(la.x, base.y - 3.0, la.z))
+			if not chao.is_empty() and chao.position.y < topo - 0.3:
+				_pular_por_cima(ponto, n, topo, chao.position, h)
+				return true
+		if sem_espaco:
+			_avisar("Não tem espaço em cima")
+			return false
+		_subir(ponto, n, topo, h, "Subiu", 0.22 + h * 0.14)
+		return true
+	if empurrando < 0.15:
+		return false
+	if fino:
+		_avisar("Estreito demais para subir (%s m)" % _m(h))
+		return false
+	if sem_espaco:
+		_avisar("Sem espaço em cima: só dá para se pendurar (%s m)" % _m(h))
+		return false
+	_subir(ponto, n, topo, h, "Escalou", 0.25 + h * 0.24)
+	return true
+
+
+func _subir(ponto: Vector3, n: Vector3, topo: float, h: float, nome: String, tempo: float) -> void:
+	_comecar_parkour(n)
+	if tem_av:
+		_tocar_av("av_escalar", _dur("av_escalar") / (tempo + 0.16), 0.08)
+	_acao("%s %s m" % [nome, _m(h)])
+	var rente := ponto + n * (RAIO + 0.05)
+	var em_cima := ponto - n * 0.45
+	var tw := create_tween()
+	tw.tween_property(self, "global_position", Vector3(rente.x, topo + 0.05, rente.z), tempo).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not tem_av:
+		tw.parallel().tween_property(corpo, "rotation:x", 0.35, tempo * 0.5)
+	tw.tween_property(self, "global_position", Vector3(em_cima.x, topo + 0.02, em_cima.z), 0.16)
+	if not tem_av:
+		tw.parallel().tween_property(corpo, "rotation:x", 0.0, 0.16)
+	tw.tween_callback(_fim_parkour)
+
+
+func _pular_por_cima(ponto: Vector3, n: Vector3, topo: float, chao: Vector3, h: float) -> void:
+	_comecar_parkour(n)
+	_acao("Pulou por cima %s m" % _m(h))
+	if tem_av:
+		_tocar_av("av_salto_ini", 2.4, 0.06)
+	var sobre := ponto - n * 0.15
+	var tw := create_tween()
+	tw.tween_property(self, "global_position", Vector3(sobre.x, topo + 0.25, sobre.z), 0.18 + h * 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not tem_av:
+		tw.parallel().tween_property(corpo, "rotation:z", 0.5, 0.18)
+	tw.tween_property(self, "global_position", Vector3(chao.x, chao.y + 0.02, chao.z), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if not tem_av:
+		tw.parallel().tween_property(corpo, "rotation:z", 0.0, 0.24)
+	tw.tween_callback(_fim_parkour)
+
+
+func _comecar_parkour(n: Vector3) -> void:
+	estado = "parkour"
+	empurrando = 0.0
+	velocity = Vector3.ZERO
+	rumo = atan2(-n.x, -n.z)
+	visual.rotation.y = rumo
+	if not tem_av:
+		_tocar("run", 1.6)
+
+
+func _fim_parkour() -> void:
+	estado = "livre"
+	corpo.rotation = Vector3.ZERO
+
+
+# ---------------------------------------------------------------- agachar e trave
+func _checar_agachar(d: Vector3) -> void:
+	var b := global_position
+	var f := d.normalized() if d.length() > 0.3 else Vector3(sin(rumo), 0.0, cos(rumo))
+	var cabeca := _raio(b + Vector3.UP * 1.45, b + Vector3.UP * 1.45 + f * 0.8)
+	var cintura := _raio(b + Vector3.UP * 0.7, b + Vector3.UP * 0.7 + f * 0.8)
+	var passagem_baixa := not cabeca.is_empty() and cintura.is_empty()
+	if agachado:
+		# só levanta quando não tem nada em cima nem uma passagem baixa logo à frente
+		var teto := _raio(b + Vector3.UP * 0.5, b + Vector3.UP * (ALTURA + 0.05))
+		if teto.is_empty() and not (passagem_baixa and d.length() > 0.3):
+			_agachar(false)
+		return
+	if d.length() < 0.3 or not is_on_floor():
+		return
+	if passagem_baixa:
+		_agachar(true)
+
+
+func _agachar(sim: bool) -> void:
+	if sim == agachado:
+		return
+	agachado = sim
+	_capsula(ALTURA_BAIXA if sim else ALTURA)
+	var k := 0.66 if sim else 1.0
+	if tem_av:
+		k = 1.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(corpo, "scale", Vector3(1.0, k, 1.0), 0.15)
+	tw.tween_property(corpo, "position:y", PIVO * k, 0.15)
+	if sim:
+		_acao("Abaixou")
+
+
+func _capsula(alt: float) -> void:
+	capsula.height = alt
+	forma.position.y = alt * 0.5
+
+
+func _chao_estreito() -> bool:
+	var lado := Vector3(cos(rumo), 0.0, -sin(rumo))
+	var b := global_position + Vector3.UP * 0.2
+	var meio := _raio(b, b + Vector3.DOWN * 0.5)
+	if meio.is_empty():       # na beirada de algo, não numa trave
+		return false
+	var e := _raio(b + lado * 0.32, b + lado * 0.32 + Vector3.DOWN * 0.6)
+	var d := _raio(b - lado * 0.32, b - lado * 0.32 + Vector3.DOWN * 0.6)
+	var sim := e.is_empty() and d.is_empty()
+	if sim and not equilibrando:
+		_acao("Equilibrando")
+	return sim
+
+
+# ---------------------------------------------------------------- sons e poeira
+func tocar_som(nome: String, vol := -10.0) -> void:
+	if not _sons.has(nome):
+		return
+	for a in _vozes:
+		if not a.playing:
+			a.stream = _sons[nome]
+			a.volume_db = vol
+			a.pitch_scale = randf_range(0.92, 1.08)
+			a.play()
+			return
+
+
+func _som_passo() -> String:
+	var pedra := chao_pedra.is_valid() and bool(chao_pedra.call(global_position))
+	return ("passo_pedra_%d" if pedra else "passo_terra_%d") % (randi() % 4)
+
+
+func _soltar_poeira(n: int) -> void:
+	poeira.amount = n
+	poeira.restart()
+	poeira.emitting = true
+
+
+# ---------------------------------------------------------------- ajudantes
+func _raio(de: Vector3, ate: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(de, ate)
+	q.exclude = [get_rid()]
+	q.collision_mask = 0xFFFFFFFF & ~2       # sem os inimigos
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+func _tocar(nome: String, vel := 1.0) -> void:
+	if anim == null:
+		return
+	anim.speed_scale = vel
+	if anim_atual == nome or not anim.has_animation(nome):
+		return
+	anim_atual = nome
+	anim.play(nome, 0.15)
+
+
+func _acao(t: String) -> void:
+	ultima_acao = t
+	aviso.emit(t)
+
+
+var _ultimo_aviso := ""
+var _t_aviso := 0
+
+
+func _avisar(t: String) -> void:
+	ultima_acao = t
+	var agora := Time.get_ticks_msec()
+	var chave := t.get_slice(" (", 0)
+	if chave == _ultimo_aviso and agora - _t_aviso < 1500:
+		return
+	_ultimo_aviso = chave
+	_t_aviso = agora
+	aviso.emit(t)
+
+
+func _m(h: float) -> String:
+	return ("%.1f" % h).replace(".", ",")
+
+
+# ================================================================ LUTA
+# ---------------------------------------------------------------- comandos
+func defender(sim: bool) -> void:
+	defendendo = sim
+
+
+func aparar() -> void:
+	if not is_on_floor() or escudo == null:
+		return
+	if estado != "livre" and not (estado == "atacando" and t_estado > dur_golpe * 0.6):
+		return
+	_gastar(CUSTO_APARAR)
+	estado = "aparando"
+	aparou_agora = false
+	t_estado = 0.0
+	if _focado():
+		rumo = _yaw_para(foco.global_position)
+		visual.rotation.y = rumo
+	if tem_av:
+		_tocar_av("av_aparar", _dur("av_aparar") / DUR_APARAR, 0.04)
+		anim.seek(0.0, true)
+	_acao("Aparar")
+
+
+# focar: mira o inimigo mais perto na frente da câmera; de novo, solta
+func focar() -> bool:
+	if foco != null:
+		_soltar_foco()
+		return false
+	var melhor: Node3D = null
+	var nota := 1e9
+	var frente := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+	for e in get_tree().get_nodes_in_group("inimigos"):
+		if not e.vivo():
+			continue
+		var v: Vector3 = e.global_position - global_position
+		v.y = 0.0
+		var dist := v.length()
+		if dist > 16.0:
+			continue
+		var ang := acos(clampf(frente.dot(v.normalized()), -1.0, 1.0)) if dist > 0.01 else 0.0
+		var n := dist + ang * 7.0
+		if n < nota:
+			nota = n
+			melhor = e
+	if melhor == null:
+		return false
+	foco = melhor
+	tocar_som("foco", -12.0)
+	return true
+
+
+# trocar de alvo focado (arrastar o dedo para o lado): lado = 1 direita, -1 esquerda
+func trocar_foco(lado: int) -> void:
+	if not _focado():
+		return
+	var base := _yaw_para(foco.global_position)
+	var melhor: Node3D = null
+	var menor := 99.0
+	for e in get_tree().get_nodes_in_group("inimigos"):
+		if e == foco or not e.vivo() or e.global_position.distance_to(global_position) > 16.0:
+			continue
+		# ângulo para a direita (vista de cima, olhando para o alvo atual)
+		var dif := -wrapf(_yaw_para(e.global_position) - base, -PI, PI)
+		if dif * lado > 0.05 and absf(dif) < menor:
+			menor = absf(dif)
+			melhor = e
+	if melhor != null:
+		foco = melhor
+		tocar_som("foco", -12.0)
+
+
+func _focado() -> bool:
+	return foco != null and is_instance_valid(foco) and foco.vivo() and foco.global_position.distance_to(global_position) < 20.0
+
+
+func _perdeu_foco() -> void:
+	# o alvo morreu ou ficou longe: passa para outro perto, se tiver
+	var velho := foco
+	foco = null
+	if velho != null and is_instance_valid(velho) and not velho.vivo():
+		focar()
+
+
+func _soltar_foco() -> void:
+	foco = null
+
+
+func _yaw_para(p: Vector3) -> float:
+	return atan2(p.x - global_position.x, p.z - global_position.z)
+
+
+# focado: as pernas vão para onde o joystick manda, o peito continua virado para o inimigo
+func _virar_focado(d: Vector3, delta: float) -> void:
+	var alvo := _yaw_para(foco.global_position)
+	var corpo_alvo := alvo
+	if d.length() > 0.1:
+		var rel := wrapf(atan2(d.x, d.z) - alvo, -PI, PI)
+		if absf(rel) <= deg_to_rad(112.0):
+			corpo_alvo = alvo + clampf(rel, -1.15, 1.15)
+		else:
+			andar_tras = true
+			corpo_alvo = alvo + clampf(rel - signf(rel) * PI, -0.9, 0.9)
+	rumo = lerp_angle(rumo, corpo_alvo, clampf(delta * 10.0, 0.0, 1.0))
+
+
+func _atualizar_camada(delta: float) -> void:
+	if camada == null:
+		return
+	var tor := 0.0
+	if _focado() and estado == "livre":
+		tor = clampf(wrapf(_yaw_para(foco.global_position) - rumo, -PI, PI), -1.3, 1.3)
+	camada.torcao = lerp(camada.torcao, tor, clampf(delta * 10.0, 0.0, 1.0))
+	var p := 1.0 if (segurando_escudo and estado == "livre") else 0.0
+	camada.peso_escudo = move_toward(camada.peso_escudo, p, delta * 7.0)
+
+
+# ---------------------------------------------------------------- fôlego (vigor)
+func _gastar(v: float) -> void:
+	vigor = maxf(vigor - v, -15.0)
+	t_sem_gastar = 0.0
+
+
+func _atualizar_vigor(delta: float) -> void:
+	t_sem_gastar += delta
+	if t_sem_gastar > 0.55 and estado != "morto":
+		var taxa := 16.0 if segurando_escudo else 48.0
+		vigor = minf(vigor + taxa * delta, VIGOR_MAX)
+
+
+# ---------------------------------------------------------------- vida
+func vida_max() -> float:
+	return float(ficha.hp_max) if ficha != null else 300.0
+
+
+func vida_atual() -> float:
+	return float(ficha.hp) if ficha != null else vida_propria
+
+
+func _perder_vida(d: float) -> void:
+	if ficha != null:
+		ficha.hp = maxf(float(ficha.hp) - d, 0.0)
+	else:
+		vida_propria = maxf(vida_propria - d, 0.0)
+	if vida_atual() <= 0.0:
+		morrer()
+
+
+func morrer() -> void:
+	if estado == "morto":
+		return
+	estado = "morto"
+	t_estado = 0.0
+	foco = null
+	defendendo = false
+	segurando_escudo = false
+	if tem_av:
+		_tocar_av("av_morrer", 1.0, 0.1)
+	_capsula(ALTURA_BAIXA)
+	morreu.emit()
+
+
+func reviver() -> void:
+	if ficha != null:
+		ficha.hp = ficha.hp_max
+		ficha.mp = ficha.mp_max
+	else:
+		vida_propria = 300.0
+	vigor = VIGOR_MAX
+	global_position = ponto_inicio
+	velocity = Vector3.ZERO
+	empurrao = Vector3.ZERO
+	estado = "livre"
+	_capsula(ALTURA)
+	anim_atual = ""
+
+
+# um inimigo golpeou o herói: devolve o que aconteceu
+#   "esquivou" (rolando), "aparado", "defendido", "quebrou" (guarda quebrada), "acertou"
+# tipo (opcional, golpes de chefe): "derruba" joga o herói no chão; "inaparavel" não dá para aparar;
+# "pesado" gasta mais fôlego no escudo
+func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
+	if estado == "morto":
+		return "nada"
+	if estado == "derrubado" and t_estado < 1.35:
+		return "nada"                    # no chão / levantando: não apanha de novo (como no Dark Souls)
+	if ficha != null and "defesa" in ficha:
+		dano *= 60.0 / (60.0 + float(ficha.defesa))
+	if estado == "rolando" and t_estado > 0.03 and t_estado < 0.4:
+		return "esquivou"
+	var para_ele := de.global_position - global_position
+	para_ele.y = 0.0
+	para_ele = para_ele.normalized()
+	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
+	var de_frente := frente.dot(para_ele) > 0.35
+	var ponto := global_position + Vector3.UP * 1.15 + para_ele * 0.45
+	if estado == "aparando" and t_estado >= JANELA_APARAR[0] and t_estado <= JANELA_APARAR[1] and de_frente and not "inaparavel" in tipo:
+		soltar_faiscas(ponto, Color(1.0, 0.92, 0.55), 40)
+		tocar_som("aparar", -3.0)
+		impacto.emit(0.35)
+		camera_lenta(0.28, 0.3)
+		aparou_agora = true
+		_acao("Aparou!")
+		return "aparado"
+	if segurando_escudo and estado == "livre" and de_frente:
+		_gastar(dano * (1.9 if "pesado" in tipo else 1.1))
+		empurrao = -para_ele * 3.2
+		if vigor <= 0.0:
+			estado = "guarda_quebrada"
+			t_estado = 0.0
+			if tem_av:
+				_tocar_av("av_guarda_quebrada", 1.0, 0.05)
+				anim.seek(0.0, true)
+			_perder_vida(dano * 0.35)
+			soltar_faiscas(ponto, Color(1.0, 0.6, 0.3), 24)
+			tocar_som("guarda", -4.0)
+			impacto.emit(0.5)
+			_acao("Guarda quebrada!")
+			return "quebrou"
+		soltar_faiscas(ponto, Color(1.0, 0.8, 0.45), 14)
+		tocar_som("bloqueio", -5.0)
+		impacto.emit(0.15)
+		_acao("Defendeu")
+		return "defendido"
+	# levou o golpe
+	_perder_vida(dano)
+	empurrao = -para_ele * 4.0
+	tocar_som("acerto", -4.0)
+	soltar_faiscas(ponto, Color(0.75, 0.08, 0.06), 18)
+	impacto.emit(0.45)
+	if estado != "morto" and "derruba" in tipo:
+		estado = "derrubado"
+		t_estado = 0.0
+		empurrao = -para_ele * 7.0
+		rumo = atan2(para_ele.x, para_ele.z)
+		visual.rotation.y = rumo
+		if tem_av:
+			_tocar_av("av_derrubado", 1.0, 0.05)
+			anim.seek(0.0, true)
+		_acao("Derrubado!")
+	elif estado != "morto":
+		estado = "atingido"
+		t_estado = 0.0
+		if tem_av:
+			_tocar_av("av_dor", 1.2, 0.05)
+			anim.seek(0.0, true)
+	return "acertou"
+
+
+func _fisica_luta(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
+	velocity.y -= GRAVIDADE * delta
+	velocity += empurrao
+	move_and_slide()
+	velocity -= empurrao
+	empurrao = empurrao.move_toward(Vector3.ZERO, 12.0 * delta)
+	segurando_escudo = false
+	match estado:
+		"aparando":
+			if t_estado >= DUR_APARAR:
+				estado = "livre"
+		"atingido":
+			if t_estado >= 0.42:
+				estado = "livre"
+		"guarda_quebrada":
+			if t_estado >= 1.15:
+				estado = "livre"
+		"derrubado":
+			# no chão e levantando (sem apanhar até quase de pé)
+			if t_estado >= 0.75 and tem_av and anim_atual != "av/av_levantar":
+				_tocar_av("av_levantar", 1.35, 0.1)
+				anim.seek(0.0, true)
+			if t_estado >= 0.75 + _dur("av_levantar") / 1.35:
+				estado = "livre"
+		"estocada":
+			if is_instance_valid(alvo_estocada):
+				# encostado na frente do inimigo
+				var dist_e: float = alvo_estocada.get("dist_estocada") if alvo_estocada.get("dist_estocada") != null else 1.05
+				var na_frente: Vector3 = alvo_estocada.global_position + Vector3(sin(alvo_estocada.rumo), 0.0, cos(alvo_estocada.rumo)) * dist_e
+				global_position.x = lerpf(global_position.x, na_frente.x, clampf(delta * 14.0, 0.0, 1.0))
+				global_position.z = lerpf(global_position.z, na_frente.z, clampf(delta * 14.0, 0.0, 1.0))
+				rumo = _yaw_para(alvo_estocada.global_position)
+				visual.rotation.y = rumo
+			if not estocada_feita and t_estado >= 0.3:
+				estocada_feita = true
+				if is_instance_valid(alvo_estocada):
+					var dano := _dano_base() * 3.5
+					alvo_estocada.levar_estocada(dano, self)
+					soltar_faiscas(alvo_estocada.global_position + Vector3.UP * 1.1, Color(0.8, 0.1, 0.08), 36)
+					tocar_som("estocada", -2.0)
+					impacto.emit(0.8)
+					camera_lenta(0.22, 0.25)
+			if t_estado >= 1.05:
+				estado = "livre"
+		"morto":
+			pass
+
+
+# ---------------------------------------------------------------- golpes no inimigo
+func _dano_base() -> float:
+	if ficha != null and "forca" in ficha:
+		return maxf(float(ficha.forca), 12.0)
+	return 22.0
+
+
+func _acertar_golpe() -> void:
+	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
+	var mult: float = [1.0, 1.1, 1.35][clampi(combo, 0, 2)]
+	var algum := false
+	for e in get_tree().get_nodes_in_group("inimigos"):
+		if not e.vivo():
+			continue
+		var v: Vector3 = e.global_position - global_position
+		if absf(v.y) > 1.4:
+			continue
+		v.y = 0.0
+		var raio_e: float = e.get("raio_corpo") if e.get("raio_corpo") != null else 0.0
+		if v.length() > ALCANCE_GOLPE + raio_e or (v.length() > 0.6 + raio_e and frente.dot(v.normalized()) < 0.35):
+			continue
+		e.receber_dano(_dano_base() * mult * randf_range(0.92, 1.08), self)
+		soltar_faiscas(e.global_position + Vector3.UP * 1.1 - v.normalized() * 0.3, Color(0.8, 0.12, 0.08), 12)
+		algum = true
+	if algum:
+		tocar_som("acerto", -6.0)
+		impacto.emit(0.2)
+
+
+func _inimigo_para_estocada() -> Node3D:
+	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
+	for e in get_tree().get_nodes_in_group("inimigos"):
+		if not e.vivo() or not e.pode_estocada():
+			continue
+		var v: Vector3 = e.global_position - global_position
+		v.y = 0.0
+		var raio_e: float = e.get("raio_corpo") if e.get("raio_corpo") != null else 0.0
+		if v.length() < 3.3 + raio_e and (frente.dot(v.normalized()) > 0.3 or _focado() and foco == e):
+			return e
+	return null
+
+
+func _estocada(e: Node3D) -> void:
+	estado = "estocada"
+	t_estado = 0.0
+	estocada_feita = false
+	alvo_estocada = e
+	e.preparar_estocada(self)
+	rumo = _yaw_para(e.global_position)
+	visual.rotation.y = rumo
+	if tem_av:
+		_tocar_av("av_estocada", _dur("av_estocada") / 1.05, 0.05)
+		anim.seek(0.0, true)
+	_acao("Contra-ataque!")
+
+
+# ---------------------------------------------------------------- efeitos
+func _criar_faiscas() -> CPUParticles3D:
+	var f := CPUParticles3D.new()
+	f.emitting = false
+	f.one_shot = true
+	f.amount = 24
+	f.lifetime = 0.45
+	f.explosiveness = 1.0
+	f.spread = 180.0
+	f.initial_velocity_min = 2.5
+	f.initial_velocity_max = 6.0
+	f.gravity = Vector3(0, -9.0, 0)
+	f.damping_min = 2.0
+	f.damping_max = 4.0
+	f.scale_amount_min = 0.4
+	f.scale_amount_max = 1.0
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.07, 0.07)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = (poeira.mesh as QuadMesh).material.albedo_texture
+	qm.material = m
+	f.mesh = qm
+	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.top_level = true
+	return f
+
+
+func soltar_faiscas(pos: Vector3, cor: Color, n := 20) -> void:
+	faiscas.global_position = pos
+	faiscas.amount = n
+	var g := Gradient.new()
+	g.set_color(0, Color(cor.r * 1.6, cor.g * 1.6, cor.b * 1.6, 1.0))
+	g.set_color(1, Color(cor, 0.0))
+	faiscas.color_ramp = g
+	faiscas.restart()
+	faiscas.emitting = true
+
+
+# câmera lenta curtinha (aparada, contra-ataque): o tempo real é contado sem a lentidão
+func camera_lenta(escala: float, segundos: float) -> void:
+	Engine.time_scale = escala
+	get_tree().create_timer(segundos, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)

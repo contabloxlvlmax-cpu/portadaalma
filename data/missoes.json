@@ -1,0 +1,71 @@
+{
+ "missoes": [
+  {
+   "nome": "Um Começo Humilde",
+   "tipo": "kit",
+   "qtd": 1,
+   "ouro": 30,
+   "xp": 40,
+   "area": "in_armaria",
+   "texto": "Ninguém da Guilda sai por aí de mãos vazias. Vá até a Ferraria e peça seu kit inicial ao Tomás, o Ferreiro. Diga que fui eu que mandei.",
+   "local": "Ferraria do Tomás, a sudoeste da praça"
+  },
+  {
+   "nome": "Uivos na Floresta",
+   "tipo": "lobo_c",
+   "qtd": 4,
+   "ouro": 60,
+   "xp": 250,
+   "area": "floresta",
+   "texto": "Lobos cinzentos andam atacando quem passa pela floresta. Derrote 4 Lobos.",
+   "local": "Floresta dos Batedores, a oeste da vila",
+   "alvo": "Lobos"
+  },
+  {
+   "nome": "Pragas Verdes",
+   "tipo": "gob",
+   "qtd": 3,
+   "ouro": 120,
+   "xp": 600,
+   "area": "floresta",
+   "texto": "Goblins estão roubando as armadilhas dos caçadores. Derrote 3 Goblins na floresta.",
+   "local": "Floresta dos Batedores, a oeste da vila",
+   "alvo": "Goblins"
+  },
+  {
+   "nome": "Saqueadores do Bosque",
+   "tipo": "goblin",
+   "qtd": 4,
+   "ouro": 250,
+   "xp": 1600,
+   "area": "bosque",
+   "texto": "Orcs Saqueadores tomaram o Bosque Dourado. Derrote 4 deles.",
+   "local": "Bosque Dourado, a leste da vila",
+   "alvo": "Orcs Saqueadores"
+  },
+  {
+   "nome": "O Rei Orc",
+   "tipo": "boss",
+   "qtd": 1,
+   "ouro": 800,
+   "xp": 5000,
+   "area": "neve",
+   "texto": "Grumbak, o Rei Orc, comanda todos esses ataques. Suba aos Picos Gelados e derrube-o. Não vá sem preparo.",
+   "local": "Picos Gelados, ao norte da vila",
+   "alvo": "Grumbak"
+  }
+ ],
+ "kit": {
+  "fala": "Toma, guerreiro. Espada de ferro simples e uma túnica de pano grosso. Não é bonita, mas aguenta o tranco e deixa você leve pra correr atrás de orc.",
+  "itens": [
+   "Espada Básica (+6 ataque)",
+   "Túnica de Pano Reforçada (+1 ataque, +2 defesa, +10 vida, +3% velocidade)",
+   "3 Poções de Vida e 3 de Mana"
+  ],
+  "atk": 7,
+  "df": 2,
+  "hp": 10,
+  "vel": 0.03,
+  "pocoes": 3
+ }
+}

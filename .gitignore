@@ -1,0 +1,10 @@
+.godot/
+*.tmp
+__pycache__/
+*.import
+*.uid
+ferramentas/mundo/texturas/_*
+modelos/vitrine*
+data/vitrine.json
+ferramentas/mundo/texturas2/_*
+build/

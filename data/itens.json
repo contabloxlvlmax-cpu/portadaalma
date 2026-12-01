@@ -1,0 +1,283 @@
+{
+ "raridades": [
+  {
+   "nome": "Comum",
+   "cor": "#bbbbbb"
+  },
+  {
+   "nome": "Incomum",
+   "cor": "#55dd55"
+  },
+  {
+   "nome": "Rara",
+   "cor": "#5599ff"
+  },
+  {
+   "nome": "Épica",
+   "cor": "#bb55ff"
+  },
+  {
+   "nome": "Lendária",
+   "cor": "#ffbb22"
+  }
+ ],
+ "bases": {
+  "w": [
+   "Espada"
+  ],
+  "h": [
+   "Elmo",
+   "Capuz",
+   "Coroa"
+  ],
+  "a": [
+   "Armadura",
+   "Manto",
+   "Couraça"
+  ],
+  "r": [
+   "Anel",
+   "Sinete"
+  ]
+ },
+ "afixos": [
+  "do Corvo",
+  "da Aurora",
+  "do Lobo",
+  "da Lança",
+  "do Eclipse",
+  "de Arinar"
+ ],
+ "icones": {
+  "Espada": "sword",
+  "Cajado": "staff",
+  "Arco": "bow",
+  "Martelo": "hammer",
+  "Elmo": "helm",
+  "Capuz": "hood",
+  "Coroa": "crown",
+  "Armadura": "armor",
+  "Couraça": "armor",
+  "Manto": "robe",
+  "Anel": "ring",
+  "Sinete": "signet",
+  "Túnica": "armor",
+  "Foice": "sword",
+  "Cetro": "staff",
+  "Hábito": "robe",
+  "Tabardo": "armor",
+  "Gibão": "armor",
+  "Veste": "robe"
+ },
+ "tipos": {
+  "w": "Arma",
+  "h": "Elmo",
+  "a": "Armadura",
+  "r": "Anel"
+ },
+ "kit": [
+  {
+   "s": "w",
+   "n": "Espada Básica",
+   "a": 6,
+   "d": 0,
+   "h": 0,
+   "v": 0
+  },
+  {
+   "s": "a",
+   "n": "Túnica de Pano Reforçada",
+   "a": 1,
+   "d": 2,
+   "h": 10,
+   "v": 3
+  }
+ ],
+ "comidas": [
+  {
+   "nome": "Pão de Mel",
+   "preco": 15,
+   "duracao": 180,
+   "mult": 1,
+   "texto": "regeneração ×2 por 3 min"
+  },
+  {
+   "nome": "Ensopado da Lia",
+   "preco": 40,
+   "duracao": 360,
+   "mult": 2,
+   "texto": "regeneração ×3 por 6 min"
+  }
+ ],
+ "pocao_preco": 25,
+ "kits": {
+  "g": {
+   "fala": "Toma, guerreiro. Espada de ferro simples e uma túnica de pano grosso. Não é bonita, mas aguenta o tranco e deixa você leve pra correr atrás de orc.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Espada Básica",
+     "a": 6,
+     "d": 0,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Túnica de Pano Reforçada",
+     "a": 1,
+     "d": 2,
+     "h": 10,
+     "v": 3
+    }
+   ]
+  },
+  "m": {
+   "fala": "Um cajado de aprendiz e um manto de pano. A madeira é velha, mas a magia não liga pra isso. O manto é leve: corre bem e ainda dá um empurrãozinho nos feitiços.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Cajado de Aprendiz",
+     "a": 6,
+     "d": 0,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Manto de Pano",
+     "a": 2,
+     "d": 1,
+     "h": 6,
+     "v": 3
+    }
+   ]
+  },
+  "s": {
+   "fala": "Cajado de cura e um hábito de pano. O cajado é pra cuidar da turma, mas se precisar desce na cabeça de um goblin. O hábito é quentinho e segura uns golpes.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Cajado de Cura",
+     "a": 5,
+     "d": 1,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Hábito de Pano",
+     "a": 0,
+     "d": 3,
+     "h": 12,
+     "v": 2
+    }
+   ]
+  },
+  "c": {
+   "fala": "Espada de cruzado e um tabardo de linho branco. Fica bonito até sujar de lama de orc, o que leva uns cinco minutos.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Espada do Cruzado",
+     "a": 6,
+     "d": 0,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Tabardo de Linho",
+     "a": 0,
+     "d": 2,
+     "h": 12,
+     "v": 2
+    }
+   ]
+  },
+  "n": {
+   "fala": "Espada enegrecida e um gibão de malha escura. Não pergunta de onde veio. Eu também não perguntei.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Espada Enegrecida",
+     "a": 6,
+     "d": 0,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Gibão de Malha Negra",
+     "a": 1,
+     "d": 2,
+     "h": 8,
+     "v": 3
+    }
+   ]
+  },
+  "r": {
+   "fala": "Uma foice enferrujada e um manto esfarrapado. Corta trigo, corta orc. O manto é leve, você vai parecer uma sombra correndo.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Foice Enferrujada",
+     "a": 7,
+     "d": 0,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Manto Esfarrapado",
+     "a": 1,
+     "d": 1,
+     "h": 6,
+     "v": 4
+    }
+   ]
+  },
+  "k": {
+   "fala": "Cetro de ônix e uma túnica sombria. Tem um olho na ponta do cetro. Eu juro que ele piscou.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Cetro de Ônix",
+     "a": 6,
+     "d": 0,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Túnica Sombria",
+     "a": 2,
+     "d": 1,
+     "h": 6,
+     "v": 3
+    }
+   ]
+  },
+  "o": {
+   "fala": "Cajado de osso e uma veste de ritual. Lava a veste depois de usar, por favor. Cheiro de vela preta não sai fácil.",
+   "itens": [
+    {
+     "s": "w",
+     "n": "Cajado de Osso",
+     "a": 5,
+     "d": 1,
+     "h": 0,
+     "v": 0
+    },
+    {
+     "s": "a",
+     "n": "Veste do Ritual",
+     "a": 0,
+     "d": 2,
+     "h": 10,
+     "v": 2
+    }
+   ]
+  }
+ }
+}

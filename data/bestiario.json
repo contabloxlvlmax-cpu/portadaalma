@@ -1,0 +1,46 @@
+{
+ "cartas": [
+  {
+   "id": "lobo",
+   "nome": "Orc Batedor",
+   "cor": "#888899"
+  },
+  {
+   "id": "goblin",
+   "nome": "Orc Saqueador",
+   "cor": "#44aa44"
+  },
+  {
+   "id": "esqueleto",
+   "nome": "Esqueleto Errante",
+   "cor": "#dddddd"
+  },
+  {
+   "id": "limo",
+   "nome": "Mago Esquelético",
+   "cor": "#44cc88"
+  },
+  {
+   "id": "boss",
+   "nome": "Grumbak, o Rei Orc",
+   "cor": "#55aa55",
+   "chefe": true
+  },
+  {
+   "id": "lobo_c",
+   "nome": "Lobo Cinzento",
+   "cor": "#888899"
+  },
+  {
+   "id": "gob",
+   "nome": "Goblin",
+   "cor": "#77aa44"
+  }
+ ],
+ "max_copias": 5,
+ "chance": {
+  "comum": 0.04,
+  "elite": 0.12,
+  "chefe": 0.3
+ }
+}

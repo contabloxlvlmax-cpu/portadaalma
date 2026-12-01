@@ -1,0 +1,1653 @@
+extends CanvasLayer
+# Soulgate Aventura — tela por cima do jogo, tudo no estilo novo (discos escuros, aro dourado, Cinzel):
+#   painel do herói (retrato, nível, vida, mana, XP, ouro, poções) · quadro da missão · minimapa
+#   relógio · letreiro do lugar · avisos · quadro do alvo (monstro) · controles de toque
+#   MENU grande com abas (pausa o jogo): Mochila, Equipamento, Missões, Mapa, Bestiário, Opções.
+# Uso: hud.estado = estado; hud.destinos = [...]; add_child(hud); hud.montar(heroi, camera, ciclo, "Vila de Arinar")
+
+signal botao(nome: String)
+
+const UI := "res://aventura/interface/"
+const IT := preload("res://scripts/itens.gd")
+const MARFIM := Color(0.965, 0.925, 0.82)
+const OURO := Color(0.886, 0.769, 0.518)
+const VIDA_COR := Color(0.92, 0.27, 0.22)
+const MANA_COR := Color(0.3, 0.58, 1.0)
+const XP_COR := Color(1.0, 0.84, 0.36)
+const VIGOR_COR := Color(0.36, 0.82, 0.4)
+const ABAS := [["mochila", "Mochila"], ["equipamento", "Equipamento"], ["missao", "Missões"],
+	["mapa", "Mapa"], ["bestiario", "Bestiário"], ["controle", "Controle"], ["pc", "PC"], ["opcoes", "Opções"]]
+
+var heroi: CharacterBody3D
+var camera: Node3D
+var estado: RefCounted
+var ciclo: Node
+var controles: Control
+var aviso: Label
+var letreiro: Control
+var letreiro_txt: Label
+var menu: Control
+var conteudo: Control
+var abas_box: HBoxContainer
+var aba_atual := "mochila"
+var fonte_titulo: FontVariation
+var fonte_texto: Font
+var _tw_aviso: Tween
+var _tw_letreiro: Tween
+var destinos: Array = []     # [[texto, cena, icone], ...] na aba Opções
+var ao_tocar_missao: Callable   # se a cena tiver guia: tocar no quadro da missão leva o herói até o objetivo
+var marcas_mapa: Array = []  # [[texto, x, z], ...] nomes no mapa grande
+var barra_vida: Control
+var barra_mana: Control
+var barra_xp: Control
+var barra_vigor: Control
+var morte: Control
+var _t_alvo := 0.0
+var _ultimo_alvo: Node3D
+var nivel_lbl: Label
+var nome_lbl: Label
+var ouro_lbl: Label
+var pocao_lbl: Label
+var pocao_mana_lbl: Label
+var retrato: TextureRect
+var missao_t1: Label
+var quadro_missao: Button
+var missao_t2: Label
+var minimapa: Control
+var alvo_painel: Control
+var alvo_nome: Label
+var alvo_barra: Control
+var sel_mochila := -1
+var tex_mapa: Texture2D
+var botao_fechar: TextureButton
+var mapa := ""               # textura do mapa da região ("" = sem minimapa)
+var mapa_origem := -40.0     # a textura do mapa cobre o mundo de origem até origem + tam (x e z)
+var mapa_tam := 200.0
+var mapa_raio := 26.0        # metros do centro até a borda do minimapa
+var mapa_regiao := [0.0, 0.0, 120.0]    # x0, z0, lado: pedaço mostrado na aba Mapa
+var mapa_titulo := "Vila de Arinar"
+var mapa_texto := "A seta mostra onde você está.\nOs telhados são as casas e o círculo azul é a fonte da praça.\nAs estradas de terra saem pelos quatro portões."
+var lugar_id := ""           # quem sou eu ("arinar", "guilda"...): a próxima cena sabe de onde o herói veio
+var cortina: ColorRect
+var controle: Node                 # controle bluetooth (aventura/controle_fisico.gd)
+var teclado: Node                  # teclado e mouse (aventura/teclado_mouse.gd)
+var _foco_acao := ""
+var _indo := false
+
+
+func montar(h: CharacterBody3D, cam: Node3D, ciclo_: Node = null, lugar := "") -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("recompensa")
+	heroi = h
+	camera = cam
+	ciclo = ciclo_
+	fonte_titulo = FontVariation.new()
+	fonte_titulo.base_font = load(UI + "fontes/Cinzel.ttf")
+	fonte_titulo.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+	fonte_texto = load(UI + "fontes/AlegreyaSans-ExtraBold.ttf")
+	if mapa != "" and ResourceLoader.exists(mapa):
+		tex_mapa = load(mapa)
+	controles = preload("res://aventura/controles.gd").new()
+	controles.process_mode = Node.PROCESS_MODE_PAUSABLE
+	controles.heroi = heroi
+	controles.camera = camera
+	controles.botao.connect(_botao)
+	add_child(controles)
+	controle = preload("res://aventura/controle_fisico.gd").new()
+	controle.hud = self
+	add_child(controle)
+	controle.mudou.connect(_controle_mudou)
+	teclado = preload("res://aventura/teclado_mouse.gd").new()
+	teclado.hud = self
+	add_child(teclado)
+	teclado.mudou.connect(_controle_mudou)
+	if estado != null:
+		_painel_heroi()
+		_quadro_missao()
+		estado.mudou.connect(_atualizar_textos)
+		_atualizar_textos()
+	if tex_mapa != null:
+		_minimapa()
+	if ciclo != null:
+		var rel := preload("res://aventura/relogio.gd").new()
+		rel.ciclo = ciclo
+		rel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		rel.offset_left = -85
+		rel.offset_right = 85
+		rel.offset_top = 4
+		rel.offset_bottom = 96
+		add_child(rel)
+		_botao_dia_noite()
+	_contador_fps()
+	_quadro_alvo()
+	_criar_aviso()
+	_criar_letreiro()
+	_criar_menu()
+	_criar_cortina()
+	heroi.aviso.connect(mostrar_aviso)
+	if heroi.has_signal("morreu"):
+		heroi.morreu.connect(_heroi_morreu)
+	if estado != null and "ficha" in heroi:
+		heroi.ficha = estado
+	if lugar != "":
+		mostrar_lugar(lugar)
+
+
+# ================================================================ peças reutilizáveis
+func _rotulo(t: String, tam: int, cor := MARFIM, titulo := false, contorno := 7) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_override("font", fonte_titulo if titulo else fonte_texto)
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", cor)
+	if contorno > 0:
+		l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.07, 0.8))
+		l.add_theme_constant_override("outline_size", contorno)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _img(nome: String) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = load(UI + nome + ".png")
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+
+func _estilo(cor_mod := Color.WHITE, margem := 22) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(UI + "painel.png")
+	for lado in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		sb.set_texture_margin(lado, 30)
+		sb.set_content_margin(lado, margem)
+	sb.modulate_color = cor_mod
+	return sb
+
+
+func _botao_texto(texto: String, icone: String, acao: Callable, altura := 64) -> Button:
+	var b := Button.new()
+	b.text = "  " + texto
+	if icone != "":
+		b.icon = load(UI + icone + ".png")
+	b.add_theme_constant_override("icon_max_width", 32)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, altura)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_override("font", fonte_texto)
+	b.add_theme_font_size_override("font_size", 26)
+	b.add_theme_color_override("font_color", MARFIM)
+	b.add_theme_color_override("font_hover_color", Color(1, 0.88, 0.6))
+	b.add_theme_color_override("font_pressed_color", Color(1, 0.82, 0.5))
+	b.add_theme_color_override("icon_normal_color", MARFIM)
+	b.add_theme_stylebox_override("normal", _estilo(Color(1, 1, 1, 0.85), 18))
+	b.add_theme_stylebox_override("hover", _estilo(Color(1.15, 1.1, 1.0), 18))
+	b.add_theme_stylebox_override("pressed", _estilo(Color(1.3, 1.15, 0.9), 18))
+	b.add_theme_stylebox_override("disabled", _estilo(Color(0.6, 0.6, 0.6, 0.6), 18))
+	b.add_theme_stylebox_override("focus", _estilo_foco())
+	b.pressed.connect(acao)
+	return b
+
+
+# barra desenhada: moldura dourada + recheio colorido + número
+class Barra extends Control:
+	var cor := Color.RED
+	var valor := 1.0
+	var mostrado := 1.0
+	var texto := ""
+	var fonte: Font
+	var moldura: Texture2D
+	var recheio: Texture2D
+
+	func _process(d: float) -> void:
+		mostrado = move_toward(mostrado, valor, d * 1.5)
+		queue_redraw()
+
+	func _draw() -> void:
+		var m := Rect2(Vector2.ZERO, size)
+		var dentro := Rect2(Vector2(size.y * 0.32, size.y * 0.2), Vector2(size.x - size.y * 0.64, size.y * 0.6))
+		draw_texture_rect(moldura, m, false)
+		if mostrado > valor + 0.002:
+			draw_texture_rect(recheio, Rect2(dentro.position, Vector2(dentro.size.x * mostrado, dentro.size.y)), false, Color(1, 0.95, 0.85, 0.75))
+		draw_texture_rect(recheio, Rect2(dentro.position, Vector2(dentro.size.x * clampf(valor, 0, 1), dentro.size.y)), false, cor)
+		if texto != "" and size.y >= 20:
+			var tam := int(size.y * 0.56)
+			var w := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+			var p := Vector2(size.x * 0.5 - w * 0.5, size.y * 0.5 + tam * 0.36)
+			draw_string_outline(fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 5, Color(0, 0, 0, 0.75))
+			draw_string(fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 0.98, 0.94))
+
+
+func _barra(cor: Color, pos: Vector2, tam: Vector2, pai: Control) -> Control:
+	var b := Barra.new()
+	b.cor = cor
+	b.fonte = fonte_texto
+	b.moldura = load(UI + "barra_moldura.png")
+	b.recheio = load(UI + "barra_recheio.png")
+	b.position = pos
+	b.size = tam
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pai.add_child(b)
+	return b
+
+
+func _shader_circulo() -> Shader:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	float d = distance(UV, vec2(0.5));
+	c.a *= 1.0 - smoothstep(0.47, 0.5, d);
+	COLOR = c;
+}"""
+	return sh
+
+
+func _retrato_redondo(pai: Control, pos: Vector2, lado: float) -> void:
+	var circ := ShaderMaterial.new()
+	circ.shader = _shader_circulo()
+	var fundo := TextureRect.new()
+	fundo.texture = load(UI + "brilho.png")
+	fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fundo.modulate = Color(0.25, 0.3, 0.5)
+	fundo.position = pos
+	fundo.size = Vector2(lado, lado)
+	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pai.add_child(fundo)
+	var r := TextureRect.new()
+	var cam := "res://ui/hud/rosto_%s.png" % estado.classe_id
+	r.texture = load(cam) if ResourceLoader.exists(cam) else load("res://ui/hud/rosto.png")
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.position = pos
+	r.size = Vector2(lado, lado)
+	r.material = circ
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pai.add_child(r)
+	retrato = r
+
+
+# ================================================================ painel do herói (canto de cima, esquerda)
+func _painel_heroi() -> void:
+	var p := Control.new()
+	p.position = Vector2(14, 8)
+	p.size = Vector2(400, 140)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(p)
+	_retrato_redondo(p, Vector2(14, 14), 72)
+	var aro := _img("retrato_moldura")
+	aro.position = Vector2(0, 0)
+	aro.size = Vector2(100, 100)
+	p.add_child(aro)
+	var selo := _img("selo")
+	selo.position = Vector2(30, 76)
+	selo.size = Vector2(40, 40)
+	p.add_child(selo)
+	nivel_lbl = _rotulo("1", 17, MARFIM, true, 5)
+	nivel_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nivel_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nivel_lbl.position = Vector2(30, 77)
+	nivel_lbl.size = Vector2(40, 38)
+	p.add_child(nivel_lbl)
+	var toque := Button.new()
+	toque.flat = true
+	toque.focus_mode = Control.FOCUS_NONE
+	toque.position = Vector2(0, 0)
+	toque.size = Vector2(100, 112)
+	toque.pressed.connect(func(): abrir_menu("equipamento"))
+	p.add_child(toque)
+	nome_lbl = _rotulo(estado.nome, 22, MARFIM, true, 6)
+	nome_lbl.position = Vector2(108, 6)
+	nome_lbl.size = Vector2(280, 28)
+	p.add_child(nome_lbl)
+	barra_vida = _barra(VIDA_COR, Vector2(100, 34), Vector2(280, 30), p)
+	barra_mana = _barra(MANA_COR, Vector2(100, 62), Vector2(250, 24), p)
+	barra_vigor = _barra(VIGOR_COR, Vector2(100, 84), Vector2(260, 16), p)
+	barra_xp = _barra(XP_COR, Vector2(100, 99), Vector2(220, 12), p)
+	var linha := HBoxContainer.new()
+	linha.position = Vector2(104, 110)
+	linha.add_theme_constant_override("separation", 6)
+	p.add_child(linha)
+	var ic_ouro := _img("icone_ouro")
+	ic_ouro.custom_minimum_size = Vector2(28, 28)
+	ic_ouro.modulate = Color(1.0, 0.82, 0.36)
+	linha.add_child(ic_ouro)
+	ouro_lbl = _rotulo("0", 21, Color(1.0, 0.86, 0.45), false, 6)
+	linha.add_child(ouro_lbl)
+	var esp := Control.new()
+	esp.custom_minimum_size = Vector2(14, 0)
+	linha.add_child(esp)
+	pocao_lbl = _botao_pocao(linha, 0, Color(1.0, 0.5, 0.48))
+	pocao_mana_lbl = _botao_pocao(linha, 1, Color(0.5, 0.7, 1.0))
+
+
+func _botao_pocao(linha: Control, i: int, cor: Color) -> Label:
+	var bp := Button.new()
+	bp.flat = true
+	bp.focus_mode = Control.FOCUS_NONE
+	bp.custom_minimum_size = Vector2(70, 30)
+	bp.pressed.connect(_usar_pocao.bind(i))
+	linha.add_child(bp)
+	var ic_p := _img("icone_pocao")
+	ic_p.position = Vector2(0, 0)
+	ic_p.size = Vector2(30, 30)
+	ic_p.modulate = cor
+	bp.add_child(ic_p)
+	var l := _rotulo("0", 21, MARFIM, false, 6)
+	l.position = Vector2(32, 0)
+	bp.add_child(l)
+	return l
+
+
+func _usar_pocao(i := 0) -> void:
+	if estado.usar_pocao(i):
+		mostrar_aviso("+%d de %s" % [roundi((estado.hp_max if i == 0 else estado.mp_max) * 0.4), "vida" if i == 0 else "mana"])
+	elif int(estado.pocoes[i]) <= 0:
+		mostrar_aviso("Sem poções de " + ("vida" if i == 0 else "mana"))
+	else:
+		mostrar_aviso(("A vida" if i == 0 else "A mana") + " já está cheia")
+
+
+func _atualizar_textos() -> void:
+	if estado == null:
+		return
+	nivel_lbl.text = str(estado.nivel)
+	nome_lbl.text = estado.nome
+	ouro_lbl.text = str(estado.ouro)
+	pocao_lbl.text = str(estado.pocoes[0])
+	pocao_mana_lbl.text = str(estado.pocoes[1])
+	missao_t2.text = estado.texto_objetivo()
+	var m: Dictionary = estado.missao_atual()
+	missao_t1.text = str(m.get("nome", "Sem missão"))
+
+
+# ================================================================ quadro da missão
+func _quadro_missao() -> void:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_stylebox_override("normal", _estilo(Color(1, 1, 1, 0.8), 10))
+	b.add_theme_stylebox_override("hover", _estilo(Color(1, 1, 1, 0.9), 10))
+	b.add_theme_stylebox_override("pressed", _estilo(Color(1.2, 1.1, 0.95), 10))
+	b.position = Vector2(14, 150)
+	b.size = Vector2(380, 70)
+	b.pressed.connect(func(): ao_tocar_missao.call() if ao_tocar_missao.is_valid() else abrir_menu("missao"))
+	add_child(b)
+	quadro_missao = b
+	var ic := _img("icone_missao")
+	ic.position = Vector2(14, 15)
+	ic.size = Vector2(40, 40)
+	ic.modulate = OURO
+	b.add_child(ic)
+	missao_t1 = _rotulo("", 19, Color(1.0, 0.85, 0.5), true, 5)
+	missao_t1.position = Vector2(62, 9)
+	missao_t1.size = Vector2(305, 26)
+	missao_t1.clip_text = true
+	b.add_child(missao_t1)
+	missao_t2 = _rotulo("", 18, MARFIM, false, 5)
+	missao_t2.position = Vector2(62, 35)
+	missao_t2.size = Vector2(305, 26)
+	missao_t2.clip_text = true
+	b.add_child(missao_t2)
+
+
+# ================================================================ minimapa (canto de cima, direita)
+class Minimapa extends Control:
+	var tex: Texture2D
+	var aro: Texture2D
+	var seta: Texture2D
+	var heroi: Node3D
+	var camera: Node3D
+	var raio_mundo := 26.0      # metros mostrados do centro até a borda
+	var origem := -40.0
+	var tam := 200.0
+	var pontos: Array = []      # [Vector2 mundo, Color]
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := size.x * 0.5 * 0.9
+		var hp := Vector2(heroi.global_position.x, heroi.global_position.z)
+		var ang: float = camera.yaw if camera else 0.0
+		# o mapa gira junto com a câmera (para cima = para onde a câmera olha)
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var k := r / raio_mundo
+		for i in 40:
+			var a := i * TAU / 40.0
+			var v := Vector2(cos(a), sin(a))
+			pts.append(c + v * r)
+			var w := v.rotated(-ang) * raio_mundo + hp
+			uvs.append((w - Vector2(origem, origem)) / tam)
+		draw_colored_polygon(pts, Color(1, 1, 1), uvs, tex)
+		for p in pontos:
+			var rel: Vector2 = ((p[0] as Vector2) - hp).rotated(ang) * k
+			if rel.length() < r - 6:
+				draw_circle(c + rel, 4.0, p[1])
+		for e in get_tree().get_nodes_in_group("inimigos"):
+			if not e.vivo():
+				continue
+			var rel2: Vector2 = (Vector2(e.global_position.x, e.global_position.z) - hp).rotated(ang) * k
+			if rel2.length() < r - 6:
+				draw_circle(c + rel2, 5.0, Color(0.1, 0.02, 0.02))
+				draw_circle(c + rel2, 3.6, Color(0.95, 0.22, 0.18))
+		draw_texture_rect(aro, Rect2(Vector2.ZERO, size), false)
+		var rumo: float = heroi.rumo
+		draw_set_transform(c, -(rumo - ang) + PI, Vector2.ONE)
+		draw_texture_rect(seta, Rect2(Vector2(-14, -14), Vector2(28, 28)), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _minimapa() -> void:
+	minimapa = Minimapa.new()
+	minimapa.tex = tex_mapa
+	minimapa.aro = load(UI + "mapa_aro.png")
+	minimapa.seta = load(UI + "mapa_seta.png")
+	minimapa.heroi = heroi
+	minimapa.camera = camera
+	minimapa.origem = mapa_origem
+	minimapa.tam = mapa_tam
+	minimapa.raio_mundo = mapa_raio
+	minimapa.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	minimapa.offset_left = -196
+	minimapa.offset_right = -24
+	minimapa.offset_top = 96
+	minimapa.offset_bottom = 268
+	minimapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(minimapa)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.pressed.connect(func(): abrir_menu("mapa"))
+	minimapa.add_child(b)
+
+
+# ================================================================ botão de dia e noite (ao lado do relógio)
+var bt_dia_noite: TextureButton
+var ic_dia_noite: TextureRect
+
+
+func _botao_dia_noite() -> void:
+	bt_dia_noite = TextureButton.new()
+	bt_dia_noite.texture_normal = load(UI + "botao_pequeno.png")
+	bt_dia_noite.ignore_texture_size = true
+	bt_dia_noite.stretch_mode = TextureButton.STRETCH_SCALE
+	bt_dia_noite.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	bt_dia_noite.offset_left = 96
+	bt_dia_noite.offset_right = 160
+	bt_dia_noite.offset_top = 24
+	bt_dia_noite.offset_bottom = 88
+	bt_dia_noite.focus_mode = Control.FOCUS_NONE
+	bt_dia_noite.pivot_offset = Vector2(32, 32)
+	bt_dia_noite.pressed.connect(_dia_noite)
+	add_child(bt_dia_noite)
+	ic_dia_noite = _img("icone_lua")
+	ic_dia_noite.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ic_dia_noite.offset_left = 15
+	ic_dia_noite.offset_right = -15
+	ic_dia_noite.offset_top = 15
+	ic_dia_noite.offset_bottom = -15
+	bt_dia_noite.add_child(ic_dia_noite)
+
+
+func _dia_noite() -> void:
+	if ciclo == null or not ciclo.has_method("alternar"):
+		return
+	var vai_noite: bool = not ciclo.e_noite()
+	ciclo.alternar()
+	mostrar_aviso("Anoitecendo..." if vai_noite else "Amanhecendo...")
+	var tw := create_tween()
+	tw.tween_property(bt_dia_noite, "scale", Vector2(0.85, 0.85), 0.07)
+	tw.tween_property(bt_dia_noite, "scale", Vector2.ONE, 0.12)
+
+
+func _atualizar_dia_noite() -> void:
+	if bt_dia_noite == null:
+		return
+	# o ícone mostra para onde o botão leva: lua de dia, sol de noite
+	var noite: bool = ciclo.e_noite()
+	var tex: Texture2D = load(UI + ("icone_sol.png" if noite else "icone_lua.png"))
+	if ic_dia_noite.texture != tex:
+		ic_dia_noite.texture = tex
+		ic_dia_noite.modulate = Color(1.0, 0.85, 0.45) if noite else Color(0.82, 0.88, 1.0)
+
+
+func pontos_minimapa(lista: Array) -> void:
+	if minimapa:
+		minimapa.pontos = lista
+
+
+# ================================================================ alvo (monstro em foco)
+func _quadro_alvo() -> void:
+	alvo_painel = Control.new()
+	alvo_painel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	alvo_painel.offset_left = -170
+	alvo_painel.offset_right = 170
+	alvo_painel.offset_top = 98
+	alvo_painel.offset_bottom = 150
+	alvo_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	alvo_painel.visible = false
+	add_child(alvo_painel)
+	alvo_nome = _rotulo("", 20, Color(1.0, 0.78, 0.66), true, 6)
+	alvo_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	alvo_nome.size = Vector2(340, 24)
+	alvo_painel.add_child(alvo_nome)
+	alvo_barra = _barra(Color(0.85, 0.2, 0.16), Vector2(20, 24), Vector2(300, 24), alvo_painel)
+
+
+# ================================================================ barra de CHEFE (embaixo, larga, como no Dark Souls)
+var chefe_painel: Control
+var chefe_nome: Label
+var chefe_barra: Control
+
+
+func mostrar_chefe(nome: String, fracao: float) -> void:
+	if chefe_painel == null:
+		chefe_painel = Control.new()
+		chefe_painel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		chefe_painel.offset_left = -430
+		chefe_painel.offset_right = 430
+		chefe_painel.offset_top = -118
+		chefe_painel.offset_bottom = -58
+		chefe_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(chefe_painel)
+		move_child(chefe_painel, 0)
+		chefe_nome = _rotulo("", 26, Color(0.96, 0.9, 0.8), true, 6)
+		chefe_nome.position = Vector2(26, -4)
+		chefe_nome.size = Vector2(800, 30)
+		chefe_nome.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+		chefe_nome.add_theme_constant_override("shadow_offset_y", 2)
+		chefe_painel.add_child(chefe_nome)
+		chefe_barra = _barra(Color(0.62, 0.08, 0.06), Vector2(0, 28), Vector2(860, 30), chefe_painel)
+		chefe_painel.modulate.a = 0.0
+		create_tween().tween_property(chefe_painel, "modulate:a", 1.0, 0.8)
+	# no celular (botões de toque na tela) a barra fica em cima, senão cobre o escudo; no PC fica embaixo
+	var em_cima: bool = controles != null and controles.visible
+	if em_cima:
+		chefe_painel.anchor_top = 0.0
+		chefe_painel.anchor_bottom = 0.0
+		chefe_painel.offset_top = 92
+		chefe_painel.offset_bottom = 152
+	else:
+		chefe_painel.anchor_top = 1.0
+		chefe_painel.anchor_bottom = 1.0
+		chefe_painel.offset_top = -118
+		chefe_painel.offset_bottom = -58
+	chefe_painel.visible = true
+	chefe_nome.text = nome
+	chefe_barra.valor = clampf(fracao, 0.0, 1.0)
+
+
+func esconder_chefe() -> void:
+	if chefe_painel != null:
+		chefe_painel.visible = false
+
+
+# letreiro grande no meio da tela ("INIMIGO DERROTADO")
+func letreiro_grande(texto: String, cor := Color(0.95, 0.8, 0.45)) -> void:
+	var l := _rotulo(texto, 72, cor, true, 0)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	l.add_theme_constant_override("shadow_offset_y", 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.modulate.a = 0.0
+	add_child(l)
+	var tw := create_tween()
+	tw.tween_property(l, "modulate:a", 1.0, 0.9)
+	tw.tween_interval(2.6)
+	tw.tween_property(l, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(l.queue_free)
+
+
+func mostrar_alvo(nome: String, nivel: int, fracao: float) -> void:
+	alvo_painel.visible = true
+	alvo_nome.text = "%s  · Nv %d" % [nome, nivel]
+	alvo_barra.valor = clampf(fracao, 0.0, 1.0)
+
+
+func esconder_alvo() -> void:
+	alvo_painel.visible = false
+
+
+# ================================================================ avisos curtos
+func _criar_aviso() -> void:
+	aviso = _rotulo("", 28, MARFIM, false, 9)
+	aviso.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	aviso.offset_left = -400
+	aviso.offset_right = 400
+	aviso.offset_top = 158
+	aviso.offset_bottom = 198
+	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aviso.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.35))
+	aviso.add_theme_constant_override("shadow_offset_y", 3)
+	aviso.modulate.a = 0.0
+	add_child(aviso)
+
+
+func mostrar_aviso(t: String) -> void:
+	if t.begins_with("Golpe") or t in ["Pulou", "Rolou", "Aparar", "Defendeu"]:
+		return    # ações comuns não precisam de texto na tela
+	aviso.text = t
+	aviso.modulate.a = 1.0
+	if _tw_aviso:
+		_tw_aviso.kill()
+	_tw_aviso = create_tween()
+	_tw_aviso.tween_interval(1.4)
+	_tw_aviso.tween_property(aviso, "modulate:a", 0.0, 0.6)
+
+
+# ================================================================ letreiro do lugar
+func _criar_letreiro() -> void:
+	letreiro = Control.new()
+	letreiro.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	letreiro.offset_left = -450
+	letreiro.offset_right = 450
+	letreiro.offset_top = 200
+	letreiro.offset_bottom = 336
+	letreiro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	letreiro.modulate.a = 0.0
+	add_child(letreiro)
+	var faixa: Texture2D = load(UI + "faixa.png")
+	for y in [0.0, 96.0]:
+		var tr := TextureRect.new()
+		tr.texture = faixa
+		tr.position = Vector2(0, y)
+		tr.size = Vector2(900, 40)
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		letreiro.add_child(tr)
+	letreiro_txt = _rotulo("", 50, MARFIM, true, 10)
+	letreiro_txt.position = Vector2(0, 30)
+	letreiro_txt.size = Vector2(900, 66)
+	letreiro_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letreiro_txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	letreiro_txt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.4))
+	letreiro_txt.add_theme_constant_override("shadow_offset_y", 4)
+	letreiro.add_child(letreiro_txt)
+
+
+func mostrar_lugar(nome: String) -> void:
+	letreiro_txt.text = nome
+	if _tw_letreiro:
+		_tw_letreiro.kill()
+	letreiro.modulate.a = 0.0
+	letreiro.scale = Vector2(0.96, 0.96)
+	letreiro.pivot_offset = Vector2(450, 60)
+	_tw_letreiro = create_tween()
+	_tw_letreiro.tween_interval(0.4)
+	_tw_letreiro.tween_property(letreiro, "modulate:a", 1.0, 0.8)
+	_tw_letreiro.parallel().tween_property(letreiro, "scale", Vector2.ONE, 1.6).set_trans(Tween.TRANS_SINE)
+	_tw_letreiro.tween_interval(2.2)
+	_tw_letreiro.tween_property(letreiro, "modulate:a", 0.0, 1.0)
+
+
+# ================================================================ MENU GRANDE (pausa)
+func _criar_menu() -> void:
+	menu = Control.new()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.visible = false
+	add_child(menu)
+	var escuro := ColorRect.new()
+	escuro.color = Color(0.02, 0.02, 0.05, 0.62)
+	escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(escuro)
+	abas_box = HBoxContainer.new()
+	abas_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	abas_box.offset_left = -480
+	abas_box.offset_right = 480
+	abas_box.offset_top = 10
+	abas_box.offset_bottom = 104
+	abas_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	abas_box.add_theme_constant_override("separation", 8)
+	menu.add_child(abas_box)
+	var fechar := TextureButton.new()
+	fechar.texture_normal = load(UI + "botao_pequeno.png")
+	fechar.ignore_texture_size = true
+	fechar.stretch_mode = TextureButton.STRETCH_SCALE
+	fechar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	fechar.offset_left = -92
+	fechar.offset_right = -14
+	fechar.offset_top = 14
+	fechar.offset_bottom = 92
+	fechar.pressed.connect(fechar_menu)
+	botao_fechar = fechar
+	menu.add_child(fechar)
+	var xi := _img("icone_fechar")
+	xi.set_anchors_preset(Control.PRESET_FULL_RECT)
+	xi.offset_left = 22
+	xi.offset_right = -22
+	xi.offset_top = 22
+	xi.offset_bottom = -22
+	fechar.add_child(xi)
+	var caixa := PanelContainer.new()
+	caixa.add_theme_stylebox_override("panel", _estilo(Color.WHITE, 26))
+	caixa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caixa.offset_left = 50
+	caixa.offset_right = -50
+	caixa.offset_top = 112
+	caixa.offset_bottom = -18
+	menu.add_child(caixa)
+	conteudo = MarginContainer.new()
+	caixa.add_child(conteudo)
+
+
+func abrir_menu(aba := "") -> void:
+	if aba != "":
+		aba_atual = aba
+	if estado == null and not aba_atual in ["opcoes", "mapa", "controle", "pc"]:
+		aba_atual = "opcoes"
+	if tex_mapa == null and aba_atual == "mapa":
+		aba_atual = "opcoes"
+	menu.visible = true
+	menu.modulate.a = 0.0
+	controles.soltar_tudo()
+	get_tree().paused = true
+	# o X fica no mesmo lugar do botão de menu: o mesmo toque que abriu o menu "apertava" o X e fechava.
+	# Ele fica desligado um instante, até esse dedo sair.
+	botao_fechar.disabled = true
+	get_tree().create_timer(0.35, true).timeout.connect(func(): botao_fechar.disabled = false)
+	create_tween().tween_property(menu, "modulate:a", 1.0, 0.18)
+	_montar_abas()
+	_mostrar_aba()
+
+
+func fechar_menu() -> void:
+	menu.visible = false
+	get_tree().paused = false
+
+
+func abrir_pausa() -> void:
+	abrir_menu("opcoes")
+
+
+func fechar_pausa() -> void:
+	fechar_menu()
+
+
+func _montar_abas() -> void:
+	for c in abas_box.get_children():
+		c.queue_free()
+	for a in ABAS:
+		var id: String = a[0]
+		if estado == null and id in ["mochila", "equipamento", "missao", "bestiario"]:
+			continue
+		if tex_mapa == null and id == "mapa":
+			continue
+		var b := TextureButton.new()
+		b.texture_normal = load(UI + ("aba_ativa.png" if id == aba_atual else "aba.png"))
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_SCALE
+		b.custom_minimum_size = Vector2(112, 92)
+		b.pressed.connect(func():
+			aba_atual = id
+			sel_mochila = -1
+			_montar_abas()
+			_mostrar_aba())
+		abas_box.add_child(b)
+		var ic := _img("icone_" + id)
+		ic.position = Vector2(36, 8)
+		ic.size = Vector2(40, 40)
+		ic.modulate = Color(1.0, 0.88, 0.6) if id == aba_atual else Color(0.85, 0.82, 0.75)
+		b.add_child(ic)
+		var l := _rotulo(a[1], 17, Color(1.0, 0.9, 0.65) if id == aba_atual else Color(0.82, 0.78, 0.7), false, 4)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.position = Vector2(0, 54)
+		l.size = Vector2(112, 26)
+		b.add_child(l)
+
+
+func _mostrar_aba() -> void:
+	for c in conteudo.get_children():
+		c.queue_free()
+	match aba_atual:
+		"mochila": _aba_mochila()
+		"equipamento": _aba_equipamento()
+		"missao": _aba_missao()
+		"mapa": _aba_mapa()
+		"bestiario": _aba_bestiario()
+		"controle": _aba_controle()
+		"pc": _aba_pc()
+		_: _aba_opcoes()
+	_focar_no_menu.call_deferred()
+
+
+func _titulo_aba(pai: Control, t: String) -> void:
+	pai.add_child(_rotulo(t, 30, MARFIM, true, 0))
+
+
+# ---------------------------------------------------------------- Mochila
+func _slot_item(it, tam := 88.0, selecionado := false) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(tam, tam)
+	c.size = Vector2(tam, tam)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if selecionado:
+		var g := _img("brilho")
+		g.position = Vector2(-14, -14)
+		g.size = Vector2(tam + 28, tam + 28)
+		g.modulate = Color(1, 0.85, 0.5, 0.8)
+		c.add_child(g)
+	var f := _img("slot")
+	f.position = Vector2.ZERO
+	f.size = Vector2(tam, tam)
+	f.modulate = IT.cor(it) if it != null else Color(0.55, 0.5, 0.42, 0.7)
+	c.add_child(f)
+	if it != null:
+		var ic := TextureRect.new()
+		ic.texture = IT.icone(it)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ic.position = Vector2(tam * 0.18, tam * 0.18)
+		ic.size = Vector2(tam * 0.64, tam * 0.64)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(ic)
+		if int(it.get("u", 0)) > 0:
+			var u := _rotulo("+%d" % int(it["u"]), 16, Color(1, 0.9, 0.5), false, 4)
+			u.position = Vector2(tam - 34, 4)
+			c.add_child(u)
+	return c
+
+
+func _aba_mochila() -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 26)
+	conteudo.add_child(h)
+	var esq := VBoxContainer.new()
+	esq.add_theme_constant_override("separation", 10)
+	h.add_child(esq)
+	_titulo_aba(esq, "Mochila  %d/24" % estado.mochila.size())
+	var g := GridContainer.new()
+	g.columns = 6
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	esq.add_child(g)
+	for k in 24:
+		var it = estado.mochila[k] if k < estado.mochila.size() else null
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(84, 84)
+		b.add_child(_slot_item(it, 84.0, k == sel_mochila))
+		if it != null:
+			var kk := k
+			b.pressed.connect(func():
+				sel_mochila = kk
+				_mostrar_aba())
+		g.add_child(b)
+	var dir := VBoxContainer.new()
+	dir.custom_minimum_size = Vector2(420, 0)
+	dir.add_theme_constant_override("separation", 10)
+	h.add_child(dir)
+	var linha_ouro := HBoxContainer.new()
+	linha_ouro.add_theme_constant_override("separation", 8)
+	var io := _img("icone_ouro")
+	io.custom_minimum_size = Vector2(32, 32)
+	io.modulate = Color(1, 0.82, 0.36)
+	linha_ouro.add_child(io)
+	linha_ouro.add_child(_rotulo("%d de ouro" % estado.ouro, 24, Color(1, 0.86, 0.45)))
+	var ip := _img("icone_pocao")
+	ip.custom_minimum_size = Vector2(32, 32)
+	ip.modulate = Color(1, 0.5, 0.48)
+	linha_ouro.add_child(ip)
+	linha_ouro.add_child(_rotulo("%d" % estado.pocoes[0], 24))
+	var ipm := _img("icone_pocao")
+	ipm.custom_minimum_size = Vector2(32, 32)
+	ipm.modulate = Color(0.5, 0.7, 1.0)
+	linha_ouro.add_child(ipm)
+	linha_ouro.add_child(_rotulo("%d" % estado.pocoes[1], 24))
+	dir.add_child(linha_ouro)
+	if sel_mochila >= 0 and sel_mochila < estado.mochila.size():
+		var it2: Dictionary = estado.mochila[sel_mochila]
+		dir.add_child(_ficha_item(it2, estado.equip.get(str(it2["s"]))))
+		var i_sel := sel_mochila
+		var bts := HBoxContainer.new()
+		bts.add_theme_constant_override("separation", 10)
+		var be := _botao_texto("Equipar", "icone_equipamento", func():
+			estado.equipar(i_sel)
+			sel_mochila = -1
+			_mostrar_aba())
+		be.custom_minimum_size = Vector2(200, 60)
+		bts.add_child(be)
+		var bv := _botao_texto("Vender %d" % IT.valor(it2), "icone_ouro", func():
+			estado.vender(i_sel)
+			sel_mochila = -1
+			_mostrar_aba())
+		bv.custom_minimum_size = Vector2(200, 60)
+		bts.add_child(bv)
+		dir.add_child(bts)
+	else:
+		var info := _rotulo("A mochila está vazia. Os itens que caírem dos monstros aparecem aqui." if estado.mochila.is_empty()
+			else "Toque num item para ver, equipar ou vender.", 22, Color(0.9, 0.86, 0.78), false, 0)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.custom_minimum_size = Vector2(400, 0)
+		dir.add_child(info)
+
+
+func _ficha_item(it: Dictionary, atual) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var n := _rotulo(IT.nome(it), 26, IT.cor(it), true, 5)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.custom_minimum_size = Vector2(400, 0)
+	v.add_child(n)
+	v.add_child(_rotulo("%s %s · Nível %d" % [IT.nome_tipo(str(it["s"])), IT.nome_raridade(it), int(it["l"])], 20, Color(0.85, 0.8, 0.7), false, 0))
+	for st in [["atq", "Ataque", IT.atk(it)], ["def", "Defesa", IT.defe(it)], ["vida", "Vida", IT.vida(it)]]:
+		if float(st[2]) <= 0.0:
+			continue
+		var l := HBoxContainer.new()
+		var ic := _img("icone_" + st[0])
+		ic.custom_minimum_size = Vector2(26, 26)
+		l.add_child(ic)
+		l.add_child(_rotulo("%s  %d" % [st[1], roundi(float(st[2]))], 22, MARFIM, false, 0))
+		v.add_child(l)
+	if atual != null:
+		var dif: float = IT.pontos(it) - IT.pontos(atual)
+		v.add_child(_rotulo(("▲ melhor que o equipado" if dif >= 0 else "▼ pior que o equipado"), 20,
+			Color(0.5, 0.95, 0.5) if dif >= 0 else Color(1, 0.5, 0.45), false, 0))
+		v.add_child(_rotulo("Equipado: %s" % IT.nome(atual), 18, Color(0.8, 0.76, 0.68), false, 0))
+	return v
+
+
+# ---------------------------------------------------------------- Equipamento
+func _aba_equipamento() -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 34)
+	conteudo.add_child(h)
+	var esq := VBoxContainer.new()
+	esq.add_theme_constant_override("separation", 6)
+	esq.custom_minimum_size = Vector2(260, 0)
+	h.add_child(esq)
+	var med := Control.new()
+	med.custom_minimum_size = Vector2(220, 220)
+	esq.add_child(med)
+	var antigo := retrato
+	_retrato_redondo(med, Vector2(32, 32), 156)
+	retrato = antigo
+	var aro := _img("retrato_moldura")
+	aro.size = Vector2(220, 220)
+	med.add_child(aro)
+	esq.add_child(_rotulo(estado.nome, 30, MARFIM, true, 0))
+	esq.add_child(_rotulo("%s · Nível %d" % [str(estado.classe.get("nome", "")), estado.nivel], 22, OURO, false, 0))
+	esq.add_child(_rotulo("Facção: %s" % ("Profanados" if estado.faccao == "pro" else "Luminaris"), 20, Color(0.85, 0.8, 0.72), false, 0))
+	var bx := Control.new()
+	bx.custom_minimum_size = Vector2(240, 24)
+	esq.add_child(bx)
+	var bxp := _barra(XP_COR, Vector2.ZERO, Vector2(240, 24), bx)
+	bxp.valor = float(estado.xp) / maxf(1.0, float(estado.xp_proximo()))
+	bxp.mostrado = bxp.valor
+	bxp.texto = "XP %d / %d" % [estado.xp, estado.xp_proximo()]
+	var meio := VBoxContainer.new()
+	meio.add_theme_constant_override("separation", 10)
+	h.add_child(meio)
+	_titulo_aba(meio, "Equipamento")
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 12)
+	meio.add_child(g)
+	for s in [["w", "Arma"], ["h", "Elmo"], ["a", "Armadura"], ["r", "Anel"]]:
+		var it = estado.equip.get(s[0])
+		var cel := HBoxContainer.new()
+		cel.add_theme_constant_override("separation", 10)
+		cel.add_child(_slot_item(it, 84.0))
+		var t := VBoxContainer.new()
+		t.add_child(_rotulo(s[1], 18, Color(0.8, 0.76, 0.68), false, 0))
+		var nl := _rotulo(IT.nome(it) if it != null else "(vazio)", 20, IT.cor(it) if it != null else Color(0.6, 0.58, 0.55), false, 0)
+		nl.custom_minimum_size = Vector2(170, 0)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.add_child(nl)
+		if it != null:
+			t.add_child(_rotulo(IT.texto_atributos(it), 16, Color(0.8, 0.8, 0.8), false, 0))
+		cel.add_child(t)
+		g.add_child(cel)
+	var dir := VBoxContainer.new()
+	dir.add_theme_constant_override("separation", 12)
+	h.add_child(dir)
+	_titulo_aba(dir, "Atributos")
+	for st in [["vida", "Vida", "%d" % estado.hp_max, VIDA_COR], ["mana", "Mana", "%d" % estado.mp_max, MANA_COR],
+			["atq", "Ataque", "%d" % roundi(estado.forca), MARFIM], ["def", "Defesa", "%d" % roundi(estado.defesa), MARFIM],
+			["bestiario", "Cartas", "%d" % estado.cartas_unicas(), MARFIM]]:
+		var l := HBoxContainer.new()
+		l.add_theme_constant_override("separation", 10)
+		var ic := _img("icone_" + st[0])
+		ic.custom_minimum_size = Vector2(32, 32)
+		ic.modulate = st[3]
+		l.add_child(ic)
+		var nlb := _rotulo(st[1], 24, Color(0.86, 0.82, 0.74), false, 0)
+		nlb.custom_minimum_size = Vector2(110, 0)
+		l.add_child(nlb)
+		l.add_child(_rotulo(st[2], 26, MARFIM, true, 0))
+		dir.add_child(l)
+
+
+# ---------------------------------------------------------------- Missões
+func _aba_missao() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	conteudo.add_child(v)
+	var m: Dictionary = estado.missao_atual()
+	if m.is_empty():
+		_titulo_aba(v, "Todas as missões cumpridas!")
+		return
+	var cab := HBoxContainer.new()
+	cab.add_theme_constant_override("separation", 12)
+	var ic := _img("icone_missao")
+	ic.custom_minimum_size = Vector2(48, 48)
+	ic.modulate = OURO
+	cab.add_child(ic)
+	cab.add_child(_rotulo(str(m.get("nome", "")), 34, MARFIM, true, 0))
+	v.add_child(cab)
+	var faixa := TextureRect.new()
+	faixa.texture = load(UI + "faixa.png")
+	faixa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	faixa.stretch_mode = TextureRect.STRETCH_SCALE
+	faixa.custom_minimum_size = Vector2(700, 24)
+	v.add_child(faixa)
+	var lugar := HBoxContainer.new()
+	var im := _img("icone_mapa")
+	im.custom_minimum_size = Vector2(28, 28)
+	lugar.add_child(im)
+	lugar.add_child(_rotulo(str(m.get("local", "")), 22, OURO, false, 0))
+	v.add_child(lugar)
+	var t := _rotulo(str(m.get("texto", "")), 24, MARFIM, false, 0)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(1000, 0)
+	v.add_child(t)
+	v.add_child(_rotulo("Objetivo: " + estado.texto_objetivo(), 24, Color(0.6, 0.92, 1.0), false, 0))
+	var rec := HBoxContainer.new()
+	rec.add_theme_constant_override("separation", 10)
+	rec.add_child(_rotulo("Recompensa:", 22, Color(0.85, 0.8, 0.72), false, 0))
+	var io := _img("icone_ouro")
+	io.custom_minimum_size = Vector2(28, 28)
+	io.modulate = Color(1, 0.82, 0.36)
+	rec.add_child(io)
+	rec.add_child(_rotulo("%d" % int(m.get("ouro", 0)), 22, Color(1, 0.86, 0.45), false, 0))
+	var ix := _img("icone_nivel")
+	ix.custom_minimum_size = Vector2(28, 28)
+	ix.modulate = XP_COR
+	rec.add_child(ix)
+	rec.add_child(_rotulo("%d XP" % int(m.get("xp", 0)), 22, XP_COR, false, 0))
+	v.add_child(rec)
+	if estado.missao > 0:
+		var feitas: Array = []
+		for k in mini(estado.missao, estado.missoes.size()):
+			feitas.append(str(estado.missoes[k].get("nome", "")))
+		var f := _rotulo("Concluídas: " + ", ".join(feitas), 19, Color(0.7, 0.68, 0.62), false, 0)
+		f.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		f.custom_minimum_size = Vector2(1000, 0)
+		v.add_child(f)
+
+
+# ---------------------------------------------------------------- Mapa
+class MapaGrande extends Control:
+	var tex: Texture2D
+	var seta: Texture2D
+	var heroi: Node3D
+	var fonte: Font
+	var marcas: Array = []
+	var x0 := 0.0
+	var z0 := 0.0
+	var lado := 120.0
+	var origem := -40.0
+	var tam := 200.0
+
+	func _draw() -> void:
+		var q := minf(size.x, size.y)
+		var r := Rect2((size - Vector2(q, q)) * 0.5, Vector2(q, q))
+		var px := tex.get_width() / tam
+		var reg := Rect2((x0 - origem) * px, (z0 - origem) * px, lado * px, lado * px)
+		draw_texture_rect_region(tex, r, reg)
+		draw_rect(r, Color(0.886, 0.769, 0.518), false, 3.0)
+		var k := q / lado
+		for m in marcas:
+			var p: Vector2 = r.position + (Vector2(m[1], m[2]) - Vector2(x0, z0)) * k
+			if not r.grow(-10).has_point(p):
+				continue
+			var w := fonte.get_string_size(m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+			draw_string_outline(fonte, p - Vector2(w * 0.5, 0), m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.1, 0.07, 0.04, 0.9))
+			draw_string(fonte, p - Vector2(w * 0.5, 0), m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.95, 0.82))
+		var hp: Vector2 = r.position + (Vector2(heroi.global_position.x, heroi.global_position.z) - Vector2(x0, z0)) * k
+		draw_set_transform(hp, -heroi.rumo + PI, Vector2.ONE)
+		draw_texture_rect(seta, Rect2(Vector2(-16, -16), Vector2(32, 32)), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _aba_mapa() -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 24)
+	conteudo.add_child(h)
+	var m := MapaGrande.new()
+	m.tex = tex_mapa
+	m.seta = load(UI + "mapa_seta.png")
+	m.heroi = heroi
+	m.fonte = fonte_texto
+	m.marcas = marcas_mapa
+	m.origem = mapa_origem
+	m.tam = mapa_tam
+	m.x0 = float(mapa_regiao[0])
+	m.z0 = float(mapa_regiao[1])
+	m.lado = float(mapa_regiao[2])
+	m.custom_minimum_size = Vector2(540, 540)
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	h.add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	h.add_child(v)
+	_titulo_aba(v, mapa_titulo)
+	var t := _rotulo(mapa_texto, 22, Color(0.88, 0.84, 0.76), false, 0)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(420, 0)
+	v.add_child(t)
+
+
+# ---------------------------------------------------------------- Bestiário
+func _aba_bestiario() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	conteudo.add_child(v)
+	_titulo_aba(v, "Bestiário")
+	var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/bestiario.json"))
+	var maxc := int(dados.get("max_copias", 5))
+	var g := GridContainer.new()
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 14)
+	v.add_child(g)
+	for c in dados["cartas"]:
+		var id := str(c["id"])
+		var n := int(estado.cartas.get(id, 0))
+		var mortos := int(estado.abates.get(id, 0)) if estado.abates is Dictionary else 0
+		var conhecido := n > 0 or mortos > 0
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", _estilo(Color(1, 1, 1, 0.9 if conhecido else 0.5), 14))
+		p.custom_minimum_size = Vector2(262, 120)
+		g.add_child(p)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		p.add_child(hb)
+		var ic := _img("icone_bestiario" if conhecido else "icone_cadeado")
+		ic.custom_minimum_size = Vector2(56, 56)
+		ic.modulate = Color.html(str(c.get("cor", "#ffffff"))).lightened(0.2) if conhecido else Color(0.5, 0.5, 0.5)
+		hb.add_child(ic)
+		var t := VBoxContainer.new()
+		hb.add_child(t)
+		var nl := _rotulo(str(c["nome"]) if conhecido else "???", 19, Color(1, 0.8, 0.45) if c.get("chefe", false) else MARFIM, true, 0)
+		nl.custom_minimum_size = Vector2(170, 0)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.add_child(nl)
+		t.add_child(_rotulo("Cartas %d/%d" % [mini(n, maxc), maxc], 18, OURO, false, 0))
+		if mortos > 0:
+			t.add_child(_rotulo("Derrotados: %d" % mortos, 17, Color(0.8, 0.76, 0.7), false, 0))
+
+
+# ---------------------------------------------------------------- Controle (bluetooth e mapeamento)
+func _estilo_foco() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.85, 0.5, 0.08)
+	sb.border_color = Color(1.0, 0.82, 0.42)
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(14)
+	sb.set_expand_margin_all(3)
+	return sb
+
+
+func _aba_controle() -> void:
+	var c = controle
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 30)
+	conteudo.add_child(h)
+	# esquerda: conexão
+	var esq := VBoxContainer.new()
+	esq.custom_minimum_size = Vector2(500, 0)
+	esq.add_theme_constant_override("separation", 12)
+	h.add_child(esq)
+	_titulo_aba(esq, "Controle")
+	var nome: String = c.nome_controle()
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	var ic := _img("icone_controle")
+	ic.custom_minimum_size = Vector2(52, 52)
+	ic.modulate = Color(0.5, 0.95, 0.5) if nome != "" else Color(0.6, 0.58, 0.55)
+	linha.add_child(ic)
+	var st := _rotulo(("Conectado: " + nome) if nome != "" else "Nenhum controle conectado", 24,
+		Color(0.6, 1.0, 0.6) if nome != "" else Color(0.85, 0.8, 0.72), false, 0)
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	st.custom_minimum_size = Vector2(420, 0)
+	linha.add_child(st)
+	esq.add_child(linha)
+	if nome != "":
+		esq.add_child(_rotulo("Reconhecido: o automático já funciona." if c.conhecido()
+			else "Controle desconhecido: use \"Mapear tudo\".", 20, OURO if c.conhecido() else Color(1, 0.6, 0.45), false, 0))
+	esq.add_child(_botao_texto("Abrir o Bluetooth do celular", "icone_bluetooth", func():
+		if not c.abrir_bluetooth():
+			mostrar_aviso("Abra no celular: Configurações > Bluetooth")))
+	var ajuda := _rotulo("Como conectar:\n1. Ligue o controle no modo de parear:\n   Xbox: segure o botão de parear (em cima)\n   PS4/PS5: segure Share/Create + o botão PS\n   8BitDo e outros: veja o manual (quase sempre Start + Y ou X)\n2. No Bluetooth do celular, toque em \"Parear novo dispositivo\"\n   e escolha o controle.\n3. Volte para o jogo: ele aparece aqui sozinho.", 19, Color(0.88, 0.84, 0.76), false, 0)
+	ajuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ajuda.custom_minimum_size = Vector2(490, 0)
+	esq.add_child(ajuda)
+	# direita: mapeamento
+	var dir := VBoxContainer.new()
+	dir.add_theme_constant_override("separation", 8)
+	dir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(dir)
+	var topo := HBoxContainer.new()
+	topo.add_theme_constant_override("separation", 10)
+	var ba := _botao_texto("Automático", "icone_continuar", func(): c.automatico(); mostrar_aviso("Mapeamento automático"), 56)
+	ba.custom_minimum_size.x = 210
+	topo.add_child(ba)
+	var bt := _botao_texto("Mapear tudo", "icone_controle", func(): c.mapear_tudo(), 56)
+	bt.custom_minimum_size.x = 210
+	topo.add_child(bt)
+	dir.add_child(topo)
+	dir.add_child(_rotulo("Modo: " + ("automático" if c.modo == "automatico" else "normal (do seu jeito)"), 19, OURO, false, 0))
+	if c.capturando != "":
+		var nome_acao := ""
+		for a in c.ACOES:
+			if a[0] == c.capturando:
+				nome_acao = a[1]
+		var aviso_cap := _rotulo("Aperte no controle o botão para:\n" + nome_acao.to_upper(), 26, Color(1.0, 0.86, 0.45), true, 6)
+		dir.add_child(aviso_cap)
+		dir.add_child(_botao_texto("Cancelar", "icone_fechar", func(): c.cancelar_mapeamento(), 52))
+		return
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.custom_minimum_size = Vector2(0, 360)
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem.follow_focus = true
+	dir.add_child(rolagem)
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 4)
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.add_child(lista)
+	for a in c.ACOES:
+		var id: String = a[0]
+		var l := HBoxContainer.new()
+		var nl := _rotulo(a[1], 21, MARFIM, false, 0)
+		nl.custom_minimum_size = Vector2(250, 0)
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.add_child(nl)
+		var b := _botao_texto(c.nome_ligacao(c.mapa.get(id, [])), "", func(): _foco_acao = id; c.mapear(id), 46)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.custom_minimum_size.x = 150
+		b.set_meta("acao", id)
+		l.add_child(b)
+		lista.add_child(l)
+	var inv := _botao_texto("Inverter câmera (cima/baixo): " + ("sim" if c.inverter_y else "não"), "icone_camera", func():
+		c.inverter_y = not c.inverter_y
+		c.salvar_opcoes()
+		_mostrar_aba(), 46)
+	lista.add_child(inv)
+	var sens := HBoxContainer.new()
+	sens.add_theme_constant_override("separation", 8)
+	sens.add_child(_rotulo("Câmera: %d%%" % roundi(c.sensibilidade * 100.0), 21, MARFIM, false, 0))
+	for passo in [-0.2, 0.2]:
+		var bs := _botao_texto("−" if passo < 0 else "+", "", func():
+			c.sensibilidade = clampf(c.sensibilidade + passo, 0.4, 2.4)
+			c.salvar_opcoes()
+			_mostrar_aba(), 46)
+		bs.custom_minimum_size.x = 70
+		bs.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sens.add_child(bs)
+	lista.add_child(sens)
+
+
+func _controle_mudou() -> void:
+	if menu != null and menu.visible and aba_atual in ["controle", "pc"]:
+		_mostrar_aba.call_deferred()
+
+
+# controle na mão: os botões do menu ganham foco (setas escolhem, A confirma)
+func _focar_no_menu() -> void:
+	if controle == null or not controle._usou_controle or not menu.visible:
+		return
+	var primeiro: Control = null
+	var preferido: Control = null
+	for n in conteudo.find_children("*", "BaseButton", true, false):
+		var bb := n as BaseButton
+		if not bb.is_visible_in_tree():
+			continue
+		bb.focus_mode = Control.FOCUS_ALL
+		if primeiro == null:
+			primeiro = bb
+		if _foco_acao != "" and bb.has_meta("acao") and bb.get_meta("acao") == _foco_acao:
+			preferido = bb
+	if preferido:
+		preferido.grab_focus()
+	elif primeiro:
+		primeiro.grab_focus()
+
+
+func trocar_aba(d: int) -> void:
+	var ids: Array = []
+	for a in ABAS:
+		var id: String = a[0]
+		if estado == null and id in ["mochila", "equipamento", "missao", "bestiario"]:
+			continue
+		if tex_mapa == null and id == "mapa":
+			continue
+		ids.append(id)
+	var i := ids.find(aba_atual)
+	aba_atual = ids[posmod(i + d, ids.size())]
+	sel_mochila = -1
+	_foco_acao = ""
+	_montar_abas()
+	_mostrar_aba()
+
+
+# ---------------------------------------------------------------- PC (teclado e mouse)
+func _aba_pc() -> void:
+	var t = teclado
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 30)
+	conteudo.add_child(h)
+	var esq := VBoxContainer.new()
+	esq.custom_minimum_size = Vector2(500, 0)
+	esq.add_theme_constant_override("separation", 10)
+	h.add_child(esq)
+	_titulo_aba(esq, "Teclado e mouse")
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	var ic := _img("icone_teclado")
+	ic.custom_minimum_size = Vector2(52, 52)
+	ic.modulate = Color(0.5, 0.95, 0.5) if t.pc else Color(0.85, 0.8, 0.72)
+	linha.add_child(ic)
+	var st := _rotulo("Jogando no computador (%s)" % OS.get_name() if t.pc else "Celular: teclado bluetooth também funciona", 22,
+		Color(0.6, 1.0, 0.6) if t.pc else Color(0.85, 0.8, 0.72), false, 0)
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	st.custom_minimum_size = Vector2(420, 0)
+	linha.add_child(st)
+	esq.add_child(linha)
+	esq.add_child(_botao_texto("Mouse gira a câmera: " + ("sim" if t.mouse_camera else "não"), "icone_camera", func():
+		t.mouse_camera = not t.mouse_camera
+		t.salvar_opcoes(), 50))
+	esq.add_child(_botao_texto("Inverter câmera (cima/baixo): " + ("sim" if t.inverter_y else "não"), "icone_lupa", func():
+		t.inverter_y = not t.inverter_y
+		t.salvar_opcoes(), 50))
+	var sens := HBoxContainer.new()
+	sens.add_theme_constant_override("separation", 8)
+	var ls := _rotulo("Mouse: %d%%" % roundi(t.sensibilidade * 100.0), 22, MARFIM, false, 0)
+	ls.custom_minimum_size = Vector2(170, 0)
+	sens.add_child(ls)
+	for passo in [-0.2, 0.2]:
+		var bs := _botao_texto("−" if passo < 0 else "+", "", func():
+			t.sensibilidade = clampf(t.sensibilidade + passo, 0.2, 3.0)
+			t.salvar_opcoes(), 50)
+		bs.custom_minimum_size.x = 70
+		bs.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sens.add_child(bs)
+	esq.add_child(sens)
+	esq.add_child(_botao_texto("Botões de toque na tela: " + ("mostrar" if t.botoes_tela else "esconder"), "icone_heroi", func():
+		t.botoes_tela = not t.botoes_tela
+		t.salvar_opcoes(), 50))
+	var ajuda := _rotulo("Clique no jogo para o mouse olhar em volta (o cursor some).\nEsc abre o menu e solta o mouse.", 19, Color(0.88, 0.84, 0.76), false, 0)
+	ajuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ajuda.custom_minimum_size = Vector2(490, 0)
+	esq.add_child(ajuda)
+	_coluna_mapeamento(h, t, "tecla")
+
+
+# lista de ações com a tecla/botão de cada uma; tocar numa troca (serve para controle e teclado)
+func _coluna_mapeamento(h: Control, obj, palavra: String) -> void:
+	var dir := VBoxContainer.new()
+	dir.add_theme_constant_override("separation", 8)
+	dir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(dir)
+	var topo := HBoxContainer.new()
+	topo.add_theme_constant_override("separation", 10)
+	var ba := _botao_texto("Automático", "icone_continuar", func(): obj.automatico(); mostrar_aviso("Mapeamento automático"), 56)
+	ba.custom_minimum_size.x = 210
+	topo.add_child(ba)
+	var bt := _botao_texto("Mapear tudo", "icone_teclado" if palavra == "tecla" else "icone_controle", func(): obj.mapear_tudo(), 56)
+	bt.custom_minimum_size.x = 210
+	topo.add_child(bt)
+	dir.add_child(topo)
+	dir.add_child(_rotulo("Modo: " + ("automático" if obj.modo == "automatico" else "normal (do seu jeito)"), 19, OURO, false, 0))
+	if obj.capturando != "":
+		var nome_acao := ""
+		for a in obj.ACOES:
+			if a[0] == obj.capturando:
+				nome_acao = a[1]
+		var txt := ("Aperte a tecla (ou botão do mouse) para:\n" if palavra == "tecla" else "Aperte no controle o botão para:\n") + nome_acao.to_upper()
+		dir.add_child(_rotulo(txt, 26, Color(1.0, 0.86, 0.45), true, 6))
+		if palavra == "tecla":
+			dir.add_child(_rotulo("Esc cancela", 20, Color(0.85, 0.8, 0.72), false, 0))
+		else:
+			dir.add_child(_botao_texto("Cancelar", "icone_fechar", func(): obj.cancelar_mapeamento(), 52))
+		return
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.custom_minimum_size = Vector2(0, 360)
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem.follow_focus = true
+	dir.add_child(rolagem)
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 4)
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.add_child(lista)
+	for a in obj.ACOES:
+		var id: String = a[0]
+		var l := HBoxContainer.new()
+		var nl := _rotulo(a[1], 21, MARFIM, false, 0)
+		nl.custom_minimum_size = Vector2(240, 0)
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.add_child(nl)
+		var b := _botao_texto(obj.nome_ligacao(obj.mapa.get(id, [])), "", func(): _foco_acao = id; obj.mapear(id), 46)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.custom_minimum_size.x = 190 if palavra == "tecla" else 150
+		b.set_meta("acao", id)
+		l.add_child(b)
+		lista.add_child(l)
+
+
+# ---------------------------------------------------------------- Opções
+func _aba_opcoes() -> void:
+	var centro := CenterContainer.new()
+	centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	conteudo.add_child(centro)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	v.custom_minimum_size = Vector2(460, 0)
+	centro.add_child(v)
+	var t := _rotulo("Opções", 34, MARFIM, true, 0)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	v.add_child(_botao_texto("Continuar", "icone_continuar", fechar_menu))
+	if estado != null:
+		v.add_child(_botao_texto("Salvar o jogo", "icone_salvar", func():
+			estado.salvar()
+			fechar_menu()
+			mostrar_aviso("Jogo salvo")))
+		v.add_child(_botao_texto("Som: " + ("ligado" if estado.som_ligado else "desligado"),
+			"icone_som" if estado.som_ligado else "icone_som_off", func():
+			estado.alternar_som()
+			_mostrar_aba()))
+	var dist: float = camera.braco.spring_length
+	var nome_dist := "perto" if dist < 3.3 else ("longe" if dist > 4.2 else "normal")
+	v.add_child(_botao_texto("Câmera: " + nome_dist, "icone_lupa", func():
+		camera.braco.spring_length = {"normal": 4.8, "longe": 2.9, "perto": 3.7}[nome_dist]
+		_mostrar_aba()))
+	for d in destinos:
+		var cena: String = d[1]
+		v.add_child(_botao_texto(d[0], d[2] if d.size() > 2 else "icone_mapa", func(): _ir(cena)))
+	v.add_child(_botao_texto("Tela inicial", "icone_voltar", func(): _ir("res://aventura/inicio.tscn")))
+
+
+func _ir(cena: String) -> void:
+	get_tree().paused = false
+	menu.visible = false
+	ir_para(cena)
+
+
+# ================================================================ troca de cena com a tela escurecendo
+func _criar_cortina() -> void:
+	cortina = ColorRect.new()
+	cortina.color = Color(0.02, 0.015, 0.01, 1.0)
+	cortina.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cortina)
+	var l := _rotulo("Carregando...", 30, Color(0.9, 0.84, 0.7), true, 0)
+	l.name = "texto"
+	l.set_anchors_preset(Control.PRESET_CENTER)
+	l.offset_left = -200
+	l.offset_right = 200
+	l.offset_top = -20
+	l.offset_bottom = 20
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.visible = false
+	cortina.add_child(l)
+	# a cena nova abre clareando
+	var tw := create_tween()
+	tw.tween_interval(0.1)
+	tw.tween_property(cortina, "color:a", 0.0, 0.6)
+
+
+func ir_para(cena: String) -> void:
+	if _indo:
+		return
+	_indo = true
+	if lugar_id != "":
+		Engine.set_meta("aventura_chegada", lugar_id)
+	controles.soltar_tudo()
+	controles.process_mode = Node.PROCESS_MODE_DISABLED
+	cortina.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tw := create_tween()
+	tw.tween_property(cortina, "color:a", 1.0, 0.35)
+	tw.tween_callback(func(): cortina.get_node("texto").visible = true)
+	tw.tween_interval(0.05)
+	tw.tween_callback(func(): get_tree().change_scene_to_file(cena))
+
+
+# ================================================================ atualização
+# ---------------------------------------------------------------- contador de FPS (quadros por segundo)
+var fps_lbl: Label
+var _t_fps := 0.0
+
+
+func _contador_fps() -> void:
+	fps_lbl = _rotulo("-- FPS", 20, Color(0.6, 1.0, 0.6), false, 5)
+	fps_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	fps_lbl.offset_left = -210
+	fps_lbl.offset_right = -100
+	fps_lbl.offset_top = 12
+	fps_lbl.offset_bottom = 36
+	fps_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(fps_lbl)
+
+
+func _atualizar_fps(d: float) -> void:
+	_t_fps += d
+	if _t_fps < 0.5:
+		return
+	_t_fps = 0.0
+	var f := Engine.get_frames_per_second()
+	fps_lbl.text = "%d FPS" % f
+	fps_lbl.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6) if f >= 45 else (Color(1.0, 0.9, 0.45) if f >= 28 else Color(1.0, 0.5, 0.45)))
+
+
+func _process(_d: float) -> void:
+	if fps_lbl:
+		_atualizar_fps(_d)
+	_atualizar_dia_noite()
+	if heroi != null and alvo_painel != null:
+		_atualizar_alvo(_d)
+	if estado == null or barra_vida == null:
+		return
+	barra_vida.valor = estado.hp / maxf(1.0, float(estado.hp_max))
+	barra_vida.texto = "%d / %d" % [roundi(estado.hp), estado.hp_max]
+	barra_mana.valor = estado.mp / maxf(1.0, float(estado.mp_max))
+	barra_mana.texto = "%d / %d" % [roundi(estado.mp), estado.mp_max]
+	barra_xp.valor = float(estado.xp) / maxf(1.0, float(estado.xp_proximo()))
+	if "vigor" in heroi:
+		barra_vigor.valor = clampf(heroi.vigor / heroi.VIGOR_MAX, 0.0, 1.0)
+
+
+# inimigo derrotado: XP e ouro (sobe de nível quando enche a barra)
+func ganhar(xp: int, ouro: int) -> void:
+	if estado == null:
+		mostrar_aviso("Inimigo derrotado")
+		return
+	estado.xp += xp
+	estado.ouro += ouro
+	var subiu := false
+	while estado.xp >= estado.xp_proximo():
+		estado.xp -= estado.xp_proximo()
+		estado.nivel += 1
+		subiu = true
+	if subiu:
+		estado.calcular()
+		estado.hp = estado.hp_max
+		mostrar_aviso("Subiu para o nível %d!" % estado.nivel)
+	else:
+		mostrar_aviso("+%d XP   +%d de ouro" % [xp, ouro])
+	if estado.has_signal("mudou"):
+		estado.mudou.emit()
+
+
+# barra do inimigo no alto: o focado, ou o último que apanhou (por alguns segundos)
+func _atualizar_alvo(delta: float) -> void:
+	var e: Node3D = null
+	if "foco" in heroi and heroi.foco != null and is_instance_valid(heroi.foco) and heroi.foco.vivo():
+		e = heroi.foco
+	else:
+		for x in get_tree().get_nodes_in_group("inimigos"):
+			if x.t_mostrar > 0.0 and x.vivo():
+				e = x
+				break
+	if e != null and e.get("e_chefe") == true:
+		e = null           # o chefe tem a barra grande embaixo
+	if e != null:
+		mostrar_alvo(e.nome, e.nivel, e.fracao_vida())
+	elif alvo_painel.visible:
+		esconder_alvo()
+
+
+# ================================================================ "VOCÊ MORREU"
+func _heroi_morreu() -> void:
+	if morte == null:
+		morte = Control.new()
+		morte.set_anchors_preset(Control.PRESET_FULL_RECT)
+		morte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(morte)
+		var faixa := ColorRect.new()
+		faixa.color = Color(0, 0, 0, 0.62)
+		faixa.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+		faixa.anchor_top = 0.5
+		faixa.anchor_bottom = 0.5
+		faixa.offset_top = -70
+		faixa.offset_bottom = 70
+		morte.add_child(faixa)
+		var l := _rotulo("VOCÊ MORREU", 86, Color(0.72, 0.1, 0.08), true, 0)
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+		l.add_theme_constant_override("shadow_offset_y", 4)
+		morte.add_child(l)
+	morte.visible = true
+	morte.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_interval(0.8)
+	tw.tween_property(morte, "modulate:a", 1.0, 1.2)
+	tw.tween_interval(1.6)
+	tw.tween_property(cortina, "color:a", 1.0, 0.6)
+	tw.tween_callback(func():
+		morte.visible = false
+		heroi.reviver()
+		get_tree().call_group("inimigos", "_renascer")
+		camera.atras_do_heroi())
+	tw.tween_property(cortina, "color:a", 0.0, 0.8)
+
+
+func _botao(nome: String) -> void:
+	if nome == "menu":
+		if menu.visible:
+			fechar_menu()
+		else:
+			abrir_menu()
+	botao.emit(nome)

@@ -1,0 +1,20 @@
+SOULGATE AVENTURA — ferramentas (Blender por Python, bpy 5.3)
+===========================================================
+Kits usados (todos CC0, da Quaternius, baixados do OpenGameArt): Medieval Village MegaKit, Stylized Nature
+MegaKit, Fantasy Props MegaKit, Universal Animation Library 1 e 2.  Baixar:  ./baixar_kits.sh
+
+Ordem para refazer tudo:
+  1. python3 -I ferramentas/aventura/vila_arinar.py      -> TUDO de Arinar: relevo (arinar_plano.py), malha do chão,
+     alturas, aventura/modelos/arinar/ + aventura/dados/arinar*.json/.bin, máscara do chão e mapa
+     (para ver só a planta: python3 -I ferramentas/aventura/arinar_plano.py /tmp/previa.png)
+  3. python3 -I ferramentas/aventura/natureza.py         -> aventura/modelos/natureza/ (árvores, flores, pedras)
+  4. para cada herói (g = modelos/guardiao.glb, os outros em modelos/herois/<id>.glb):
+     python3 -I ferramentas/aventura/retarget.py modelos/herois/m.glb aventura/modelos/anim/m.glb
+     -> animações novas (av_parado, av_trote, av_pulo_*, av_rolar, av_escalar, av_agachado*, av_golpe_*...)
+
+Arquivos:
+  kit.py            carregar peças do kit, juntar, reduzir triângulos (REDUCAO), materiais
+  arinar_plano.py   relevo, rio, ruas, platôs, escadas, muros de arrimo, moradores (o desenho da vila)
+  vila_arinar.py    casas (casa()), torres, muros, escadas, pontes, moinho, cais, postes, fonte, barracas
+  otimizar_gltf.py  texturas leves (relevo 512 px, cores em JPG)
+  retarget.py       passa animações da Universal Animation Library para o esqueleto dos heróis

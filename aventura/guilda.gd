@@ -1,0 +1,567 @@
+extends Node3D
+# Soulgate Aventura — GUILDA DOS AVENTUREIROS por dentro (estilo novo, kits CC0 da Quaternius).
+# O prédio vem pronto de aventura/modelos/guilda/guilda.gltf (feito por ferramentas/aventura/guilda.py);
+# aqui entram as luzes (lustres, lareira, velas), o fogo, os raios de sol pelas janelas, a poeira no ar,
+# os moradores da guilda antiga, o herói, a câmera e a tela.
+# A parede que fica entre a câmera e o herói some (cada parede é um nó: parede_n, parede_s, parede_l, parede_o).
+# Saída: andar até a porta (meio da parede sul) volta para a Vila de Arinar, na frente da guilda.
+
+const HEROI := preload("res://aventura/heroi.gd")
+const CAMERA := preload("res://aventura/camera.gd")
+const SOL_DIR := Vector3(0.55, -0.72, -0.5)     # o sol entra pelo sudoeste
+
+var info: Dictionary
+var heroi: CharacterBody3D
+var camera: Node3D
+var hud: CanvasLayer
+var estado: RefCounted
+var corpo_estatico: StaticBody3D
+var corpo_paredes: StaticBody3D
+var env: Environment
+var paredes := {}            # "n"/"s"/"l"/"o" -> nó do glTF
+var sala: Array               # x0, z0, x1, z1, teto
+var piscam: Array = []        # [luz ou sprite, energia/escala base, velocidade, fase]
+var dados_classes: Dictionary = {}
+var classes: Array = []
+var classe_i := 0
+var pontos_moradores: Array = []
+var saindo := false
+var t := 0.0
+var tex_brilho: Texture2D
+var guia: Node3D
+
+
+func _ready() -> void:
+	info = JSON.parse_string(FileAccess.get_file_as_string("res://aventura/dados/guilda.json"))
+	sala = info["sala"]
+	tex_brilho = _textura_brilho()
+	_ambiente()
+	corpo_estatico = StaticBody3D.new()
+	add_child(corpo_estatico)
+	corpo_paredes = StaticBody3D.new()
+	corpo_paredes.collision_layer = 4      # o herói bate, a câmera não (a parede da frente some)
+	corpo_paredes.collision_mask = 0
+	add_child(corpo_paredes)
+	var t0 := Time.get_ticks_msec()
+	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia"]:
+		call(etapa)
+		if OS.is_debug_build():
+			print("guilda: %s %d ms" % [etapa, Time.get_ticks_msec() - t0])
+		t0 = Time.get_ticks_msec()
+
+
+# ---------------------------------------------------------------- luz geral
+func _ambiente() -> void:
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.05, 0.035, 0.025)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# luz de fundo um pouco fria (o dia lá fora) contra as luzes quentes das velas e da lareira
+	env.ambient_light_color = Color(0.76, 0.8, 0.88)
+	env.ambient_light_energy = 0.46
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.06
+	env.glow_hdr_threshold = 1.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.22, 0.2, 0.2)
+	env.fog_density = 0.006
+	env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.1
+	env.adjustment_contrast = 1.06
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	# "sol" fraco vindo das janelas: só para as mesas, os pilares e o herói terem sombra no chão
+	# (paredes e teto não fazem sombra, senão ele não entraria)
+	var sol := DirectionalLight3D.new()
+	sol.light_color = Color(1.0, 0.95, 0.86)
+	sol.light_energy = 0.55
+	sol.shadow_enabled = true
+	sol.shadow_blur = 2.0
+	sol.directional_shadow_max_distance = 26.0
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(sol)
+	sol.look_at_from_position(Vector3.ZERO, SOL_DIR, Vector3.UP)
+
+
+# ---------------------------------------------------------------- o prédio
+func _sala() -> void:
+	var cena: Node3D = load("res://aventura/modelos/guilda/guilda.gltf").instantiate()
+	add_child(cena)
+	var feitos := {}
+	for n in cena.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var nome := str(mi.name)
+		var chave_extra := "_chao" if nome == "chao" else ""
+		if nome.begins_with("parede_"):
+			paredes[nome.substr(7, 1)] = mi
+		if nome.begins_with("parede_") or nome == "teto" or nome == "chao" or nome == "tapetes":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
+			if mat == null:
+				continue
+			var mn := mat.resource_name + chave_extra
+			if not feitos.has(mn):
+				var m2 := mat.duplicate() as StandardMaterial3D
+				m2.roughness = 0.88
+				m2.metallic = 0.0
+				m2.metallic_specular = 0.3
+				if mn.begins_with("MI_WindowGlass"):
+					# janela de dia: vidro claro que brilha (a luz de fora)
+					m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+					m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					m2.albedo_color = Color(1.0, 0.93, 0.78)
+					m2.albedo_texture = null
+				elif mn.begins_with("Guilda_Brasa") or mn.begins_with("Guilda_Runa"):
+					m2.emission_energy_multiplier = 3.0 if mn.begins_with("Guilda_Brasa") else 2.2
+				elif mn.begins_with("Guilda_Tapete") or mn.begins_with("Guilda_Papel"):
+					m2.roughness = 1.0
+					m2.metallic_specular = 0.1
+				elif mn.begins_with("MI_Trim_Metal") or mn.begins_with("Guilda_Ferro") or mn.begins_with("MI_MetalOrnaments"):
+					m2.metallic = 0.5
+					m2.roughness = 0.5
+				if chave_extra == "_chao":
+					m2.albedo_color = Color(0.86, 0.84, 0.86)     # assoalho menos avermelhado
+				feitos[mn] = m2
+			mi.set_surface_override_material(s, feitos[mn])
+	# colisões: caixas (giro em y e, na rampa da escada, em x) e cilindros (palco)
+	for c in info["colisoes"]:
+		var f := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = Vector3(c[3], c[4], c[5])
+		f.shape = b
+		f.position = Vector3(c[0], c[1], c[2])
+		f.rotation = Vector3(deg_to_rad(float(c[7])), deg_to_rad(float(c[6])), 0.0)
+		(corpo_paredes if c.size() > 8 and int(c[8]) == 1 else corpo_estatico).add_child(f)
+	for c in info["cilindros"]:
+		var f := CollisionShape3D.new()
+		var cs := CylinderShape3D.new()
+		cs.radius = c[3]
+		cs.height = c[4]
+		f.shape = cs
+		f.position = Vector3(c[0], c[1], c[2])
+		corpo_estatico.add_child(f)
+
+
+# ---------------------------------------------------------------- lustres, lareira, velas
+func _luzes() -> void:
+	for p in info["luzes"]:
+		var l := OmniLight3D.new()
+		l.position = Vector3(p[0], p[1], p[2])
+		l.light_color = Color.html(str(p[3]))
+		l.light_energy = float(p[4]) * 1.6
+		l.omni_range = float(p[5])
+		l.omni_attenuation = 1.15
+		l.shadow_enabled = false
+		add_child(l)
+		var tipo := str(p[6])
+		var forte := 0.16 if tipo == "fogo" else (0.06 if tipo == "palco" else 0.08)
+		piscam.append([l, l.light_energy, 9.0 if tipo == "fogo" else 5.0, randf() * 10.0, forte])
+
+
+func _chamas() -> void:
+	# brilho em volta de cada chama (velas, tochas, lampiões e o anel de velas dos lustres)
+	for p in info["chamas"]:
+		var g := Sprite3D.new()
+		g.texture = tex_brilho
+		g.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		g.shaded = false
+		g.no_depth_test = false
+		g.pixel_size = 0.004 * float(p[3]) * 4.0
+		g.modulate = Color(1.0, 0.7, 0.36, 0.85)
+		g.position = Vector3(p[0], p[1], p[2])
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# chama presa numa parede (tocha, lampião) some junto com a parede
+		var pai: Node = self
+		if p.size() > 4 and paredes.has(str(p[4]).substr(7, 1)):
+			pai = paredes[str(p[4]).substr(7, 1)]
+		pai.add_child(g)
+		piscam.append([g, g.pixel_size, 7.0, randf() * 10.0, 0.1])
+		if float(p[3]) >= 0.42 and float(p[3]) < 1.0:
+			var f := _labareda(Vector3(p[0], p[1] - 0.08, p[2]), 0.12, 10)
+			if pai != self:
+				f.reparent(pai)
+
+
+func _labareda(pos: Vector3, tam: float, n: int) -> CPUParticles3D:
+	var f := CPUParticles3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(tam, tam * 1.4)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = tex_brilho
+	m.vertex_color_use_as_albedo = true
+	qm.material = m
+	f.mesh = qm
+	f.amount = n
+	f.lifetime = 0.55
+	f.position = pos
+	f.direction = Vector3.UP
+	f.spread = 12.0
+	f.gravity = Vector3(0, 1.2, 0)
+	f.initial_velocity_min = 0.2
+	f.initial_velocity_max = 0.45
+	f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	f.emission_sphere_radius = tam * 0.25
+	var curva := Curve.new()
+	curva.add_point(Vector2(0, 1.0))
+	curva.add_point(Vector2(1, 0.2))
+	f.scale_amount_curve = curva
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.85, 0.45, 1.0))
+	grad.add_point(0.45, Color(1.0, 0.45, 0.1, 0.8))
+	grad.set_color(grad.get_point_count() - 1, Color(0.6, 0.1, 0.02, 0.0))
+	f.color_ramp = grad
+	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(f)
+	return f
+
+
+func _fogo() -> void:
+	# fogo da lareira: labaredas grandes + fagulhas
+	for p in info["luzes"]:
+		if str(p[6]) != "fogo":
+			continue
+		var base := Vector3(28.4, 0.2, 13.5)
+		for dz in [-0.3, 0.0, 0.3]:
+			var f := _labareda(base + Vector3(0, 0, dz), 0.5, 16)
+			f.lifetime = 0.8
+			f.initial_velocity_max = 0.8
+			f.emission_sphere_radius = 0.18
+		var fag := _labareda(base + Vector3(0, 0.3, 0), 0.05, 12)
+		fag.lifetime = 1.6
+		fag.initial_velocity_min = 0.6
+		fag.initial_velocity_max = 1.4
+		fag.spread = 30.0
+		var g := Sprite3D.new()
+		g.texture = tex_brilho
+		g.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		g.shaded = false
+		g.pixel_size = 0.045
+		g.modulate = Color(1.0, 0.5, 0.15, 0.7)
+		g.position = base + Vector3(-0.2, 0.5, 0)
+		add_child(g)
+		piscam.append([g, g.pixel_size, 9.0, 1.0, 0.12])
+
+
+# ---------------------------------------------------------------- raios de sol nas janelas
+func _janelas() -> void:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform vec4 cor : source_color = vec4(1.0, 0.86, 0.6, 1.0);
+uniform float forca = 0.16;
+void fragment() {
+	float ao_longo = UV.y;                       // 0 na janela, 1 no fim do raio
+	float lado = 1.0 - abs(UV.x * 2.0 - 1.0);    // some nas beiras
+	float a = forca * pow(1.0 - ao_longo, 1.6) * smoothstep(0.0, 0.5, lado) * smoothstep(0.0, 0.08, ao_longo);
+	// fica mais fraco quando a câmera olha de frente para o plano (evita a "folha" visível)
+	a *= clamp(1.0 - abs(dot(NORMAL, VIEW)) * 0.6, 0.0, 1.0);
+	// perto da câmera some (senão vira uma mancha branca quando a câmera passa dentro do raio)
+	a *= smoothstep(1.0, 4.0, length(VERTEX));
+	ALBEDO = cor.rgb * a;
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	var d := SOL_DIR.normalized()
+	var s1 := d.cross(Vector3.UP).normalized()
+	var s2 := d.cross(s1).normalized()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n_raios := 0
+	for j in info["janelas"]:
+		if int(j[5]) == 0:
+			continue
+		n_raios += 1
+		var comp := 7.5
+		var ini := Vector3(j[0], j[1], j[2])
+		var fim := ini + d * comp
+		# dois planos cruzados ao longo do raio (UV.x de lado a lado, UV.y da janela até o fim)
+		for lado in [s1, s2]:
+			var w0: Vector3 = lado * 0.65
+			var w1: Vector3 = lado * 0.95
+			var pts := [ini - w0, ini + w0, fim + w1, fim - w1]
+			var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+			for k in [0, 1, 2, 0, 2, 3]:
+				st.set_uv(uvs[k])
+				st.set_normal(lado.cross(d).normalized())
+				st.add_vertex(pts[k])
+	if n_raios > 0:
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+func _poeira() -> void:
+	var f := CPUParticles3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.03, 0.03)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = tex_brilho
+	m.albedo_color = Color(1.0, 0.85, 0.6, 0.5)
+	qm.material = m
+	f.mesh = qm
+	f.amount = 90
+	f.lifetime = 9.0
+	f.preprocess = 9.0
+	f.position = Vector3((sala[0] + sala[2]) * 0.5, 2.6, (sala[1] + sala[3]) * 0.5)
+	f.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	f.emission_box_extents = Vector3((sala[2] - sala[0]) * 0.5, 2.4, (sala[3] - sala[1]) * 0.5)
+	f.direction = Vector3(0.3, 0.2, -0.2)
+	f.spread = 180.0
+	f.gravity = Vector3.ZERO
+	f.initial_velocity_min = 0.03
+	f.initial_velocity_max = 0.1
+	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(f)
+
+
+# ---------------------------------------------------------------- moradores
+func _moradores() -> void:
+	var fonte := load("res://aventura/interface/fontes/AlegreyaSans-ExtraBold.ttf")
+	for d in info["moradores"]:
+		var cena: PackedScene = load(str(d["modelo"]))
+		if cena == null:
+			continue
+		var no: Node3D = cena.instantiate()
+		add_child(no)
+		_cores_vertice(no)
+		var x := float(d["x"])
+		var z := float(d["z"])
+		no.position = Vector3(x, float(d.get("y", 0.0)), z)
+		var olha: Array = d["olha"]
+		no.rotation.y = atan2(float(olha[0]) - x, float(olha[1]) - z)
+		var aps := no.find_children("*", "AnimationPlayer", true, false)
+		if aps.size() > 0:
+			var ap := aps[0] as AnimationPlayer
+			if ap.has_animation("idle"):
+				ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+				ap.play("idle")
+				ap.seek(randf() * ap.get_animation("idle").length, true)
+		var rotulo := Label3D.new()
+		rotulo.text = str(d["nome"])
+		rotulo.font = fonte
+		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		rotulo.pixel_size = 0.004
+		rotulo.font_size = 40
+		rotulo.outline_size = 10
+		rotulo.modulate = Color(1.0, 0.93, 0.6)
+		rotulo.outline_modulate = Color(0.1, 0.06, 0.02)
+		rotulo.position = Vector3(0, 2.3, 0)
+		no.add_child(rotulo)
+		var f := CollisionShape3D.new()
+		var cs := CylinderShape3D.new()
+		cs.radius = 0.35
+		cs.height = 1.8
+		f.shape = cs
+		f.position = no.position + Vector3(0, 0.9, 0)
+		corpo_estatico.add_child(f)
+		pontos_moradores.append([Vector2(x, z), Color(1.0, 0.86, 0.35)])
+
+
+func _cores_vertice(raiz: Node) -> void:
+	# os modelos do jogo antigo pintam com a cor dos vértices (sem isso ficam brancos)
+	for n in raiz.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s)
+			if mat is StandardMaterial3D:
+				var m := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				if m.albedo_texture == null:
+					m.vertex_color_use_as_albedo = true
+					m.vertex_color_is_srgb = true
+				m.metallic = 0.0
+				mi.set_surface_override_material(s, m)
+
+
+# ---------------------------------------------------------------- herói, câmera e tela
+func _heroi() -> void:
+	dados_classes = JSON.parse_string(FileAccess.get_file_as_string("res://data/classes.json"))["classes"]
+	classes = dados_classes.keys()
+	estado = preload("res://aventura/estado.gd").new()
+	estado.carregar()
+	classe_i = maxi(0, classes.find(estado.classe_id))
+	heroi = HEROI.new()
+	var e: Array = info["entrada"]
+	heroi.position = Vector3(e[0], 0.05, e[1])
+	add_child(heroi)
+	heroi.ponto_inicio = heroi.position
+	heroi.chao_pedra = func(_pos: Vector3) -> bool: return true    # assoalho: passo "duro"
+	heroi.rumo = PI
+	heroi.visual.rotation.y = PI
+	var c: Dictionary = dados_classes[classes[classe_i]]
+	heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+	camera = CAMERA.new()
+	camera.alvo = heroi
+	add_child(camera)
+	camera.atras_do_heroi()
+	# dentro de casa a câmera não bate nas paredes (camada 4): a parede da frente some (ver _process).
+	# Nos móveis, pilares, teto e moradores ela bate e chega mais perto do herói.
+	camera.braco.collision_mask = 1
+	heroi.collision_mask = 1 | 2 | 4
+
+
+func _hud() -> void:
+	hud = preload("res://aventura/hud.gd").new()
+	hud.lugar_id = "guilda"
+	hud.estado = estado
+	hud.destinos = [["Vila de Arinar", "res://aventura/arinar.tscn", "icone_mapa"]]
+	hud.mapa = "res://aventura/texturas/guilda_mapa.jpg"
+	hud.mapa_origem = -4.0
+	hud.mapa_tam = 40.0
+	hud.mapa_raio = 9.0
+	hud.mapa_regiao = [2.0, -2.0, 28.0]
+	hud.mapa_titulo = "Guilda dos Aventureiros"
+	hud.mapa_texto = "A seta mostra onde você está.\nNo fundo ficam o quadro de missões e o balcão; a lareira e a tesouraria à direita; o palco do Mago Orlan à esquerda.\nA saída é a porta no meio da parede de baixo."
+	hud.marcas_mapa = [["Quadro de Missões", 13.5, 4.9], ["Bar", 19.5, 9.4], ["Tesouraria", 26.4, 11.4],
+		["Lareira", 26.0, 16.6], ["Palco", 8.2, 18.2], ["Mezanino", 7.0, 6.2], ["Saída", 16.0, 23.2]]
+	add_child(hud)
+	hud.montar(heroi, camera, null, "Guilda dos Aventureiros")
+	hud.pontos_minimapa(pontos_moradores)
+	hud.botao.connect(_botao)
+
+
+# ---------------------------------------------------------------- guia da missão (tocar no quadro da missão)
+func _guia() -> void:
+	guia = preload("res://aventura/guia.gd").new()
+	guia.heroi = heroi
+	guia.raio_de = 1.6
+	add_child(guia)
+	var cel := 0.5
+	var org := Vector2(float(sala[0]) - 1.0, float(sala[1]) - 1.0)
+	var nn := Vector2i(int((float(sala[2]) - float(sala[0]) + 2.0) / cel) + 1, int((float(sala[3]) - float(sala[1]) + 2.0) / cel) + 1)
+	var custos := PackedByteArray()
+	custos.resize(nn.x * nn.y)
+	custos.fill(1)
+	var folga := 0.4
+	for z in nn.y:
+		for x in nn.x:
+			var p := org + Vector2(x, z) * cel
+			var livre := p.x > float(sala[0]) + 0.3 and p.x < float(sala[2]) - 0.3 and p.y > float(sala[1]) + 0.3 and p.y < float(sala[3]) - 0.3
+			if livre:
+				for c in info["colisoes"]:
+					var ymin := float(c[1]) - float(c[4]) * 0.5
+					var ymax := float(c[1]) + float(c[4]) * 0.5
+					if ymax < 0.35 or ymin > 1.7:
+						continue
+					var g := deg_to_rad(float(c[6]))
+					var d := p - Vector2(float(c[0]), float(c[2]))
+					var lx := d.x * cos(g) - d.y * sin(g)
+					var lz := d.x * sin(g) + d.y * cos(g)
+					if absf(lx) <= float(c[3]) * 0.5 + folga and absf(lz) <= float(c[5]) * 0.5 + folga:
+						livre = false
+						break
+			if livre:
+				for c in info["cilindros"]:
+					if p.distance_to(Vector2(float(c[0]), float(c[2]))) < float(c[3]) + folga:
+						livre = false
+						break
+			custos[z * nn.x + x] = 1 if livre else 0
+	guia.montar(org, nn, cel, custos)
+	for v in pontos_moradores:
+		guia.bloquear_circulo(v[0], 0.55)
+	guia.terminou.connect(func(ok: bool):
+		if not saindo:
+			hud.mostrar_aviso("Você chegou!" if ok else "O caminho travou: mexa um pouco e toque de novo"))
+	hud.ao_tocar_missao = guiar_missao
+	if Engine.has_meta("guia_continuar"):
+		Engine.remove_meta("guia_continuar")
+		get_tree().create_timer(0.5).timeout.connect(guiar_missao)
+
+
+func guiar_missao() -> void:
+	if guia == null or saindo:
+		return
+	if guia.ativo:
+		guia.parar()
+		hud.mostrar_aviso("Guia parado")
+		return
+	var obj: String = estado.objetivo()
+	if obj == "":
+		hud.abrir_menu("missao")
+		return
+	var ok := false
+	if obj == "guilda":
+		# a missão é aqui dentro: vai até a Anciã Mirtes (quadro de missões)
+		for d in info["moradores"]:
+			if str(d["id"]) == "mirtes":
+				ok = guia.ir(Vector3(float(d["x"]), 0.0, float(d["z"]) + 1.4), "Anciã Mirtes")
+		if ok:
+			hud.mostrar_aviso("Indo até: Anciã Mirtes")
+	else:
+		# a missão é lá fora: vai até a porta (e continua na vila)
+		var porta: Array = info["porta"]
+		ok = guia.ir(Vector3(float(porta[0]), 0.0, float(porta[1]) - 1.4), "Saída", Vector3(float(porta[0]), 0.0, float(porta[1]) + 0.2))
+		if ok:
+			hud.mostrar_aviso("Indo para a vila")
+	if not ok:
+		hud.mostrar_aviso("Não achei um caminho daqui")
+
+
+func _botao(nome: String) -> void:
+	if nome == "heroi":
+		classe_i = posmod(classe_i + 1, classes.size())
+		var c: Dictionary = dados_classes[classes[classe_i]]
+		heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+		hud.mostrar_aviso(str(c["nome"]))
+
+
+func _process(delta: float) -> void:
+	t += delta
+	# chamas tremendo
+	for p in piscam:
+		var n := sin(t * p[2] + p[3]) * 0.6 + sin(t * p[2] * 2.3 + p[3] * 1.7) * 0.4
+		if p[0] is Light3D:
+			p[0].light_energy = p[1] * (1.0 + n * p[4])
+		else:
+			p[0].pixel_size = p[1] * (1.0 + n * p[4])
+	# parede entre a câmera e o herói some
+	if camera and camera.cam:
+		var c: Vector3 = camera.cam.global_position
+		var m := 0.3
+		if paredes.has("n"):
+			paredes["n"].visible = c.z > sala[1] + m
+		if paredes.has("s"):
+			paredes["s"].visible = c.z < sala[3] - m
+		if paredes.has("o"):
+			paredes["o"].visible = c.x > sala[0] + m
+		if paredes.has("l"):
+			paredes["l"].visible = c.x < sala[2] - m
+	# saída pela porta
+	if not saindo and heroi:
+		var porta: Array = info["porta"]
+		var h := heroi.global_position
+		if h.z > float(porta[1]) - 0.6 and absf(h.x - float(porta[0])) < 0.95 and h.y < 0.5:
+			saindo = true
+			if guia and guia.ativo:
+				Engine.set_meta("guia_continuar", true)    # lá fora ele segue até o objetivo
+				guia.parar(true)
+			hud.ir_para("res://aventura/arinar.tscn")
+
+
+func _textura_brilho() -> Texture2D:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var d := Vector2(x - 31.5, y - 31.5).length() / 32.0
+			var a := clampf(1.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a * a))
+	return ImageTexture.create_from_image(img)

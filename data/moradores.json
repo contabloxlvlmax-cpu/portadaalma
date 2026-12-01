@@ -1,0 +1,304 @@
+{
+ "intro": {
+  "titulo": "Uma voz perto da fonte",
+  "texto": "— Psiu! Novato! Aqui, do lado da fonte. Sim, o velho de manto com o cajado.\n\nVenha falar comigo antes de sair por aí. É rápido, e pode evitar que você vire almoço de orc.",
+  "botao": "Ir até ele"
+ },
+ "moradores": [
+  {
+   "nome": "Guarda Roderic",
+   "modelo": "res://modelos/moradores/npc_roderic.glb",
+   "x": 46.5,
+   "z": 49.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Eu guardo a porta da Guilda. Os orcs andam ousados ao norte, nos Picos Gelados.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Clone Orlan",
+   "modelo": "res://modelos/moradores/npc_clone.glb",
+   "x": 63.3,
+   "z": 63.3,
+   "missao": true,
+   "falas": [
+    {
+     "texto": "Ah, você veio. Antes que pergunte: não, eu [b]não[/b] sou o Mago Orlan. Sou um clone dele.\n\nO verdadeiro está dentro da Guilda, debruçado sobre as runas, e jurou que não explicaria a mesma coisa para mais nenhum novato. Então me conjurou, me largou ao lado da fonte e foi tomar chá.",
+     "botao": "Um clone? Você é de verdade?"
+    },
+    {
+     "texto": "De verdade o bastante para dar conselhos. De mentira o bastante para não receber salário.\n\nFui feito com água desta fonte e uma tarde de mau humor do Orlan. A fonte de Arinar nunca secou, nem na guerra — então, para meu azar, eu também não vou a lugar nenhum.",
+     "botao": "O que aconteceu com Arinar?"
+    },
+    {
+     "texto": "A [b]Lança da Guerra[/b] se partiu.\n\nEra o medo dela que segurava os orcs lá em cima, nos Picos Gelados. Sem a Lança, os batedores descem ao vale para roubar comida, os saqueadores levam o que sobra, e até os mortos das Ruínas Esquecidas resolveram se levantar.\n\nO chefe deles, [b]Grumbak[/b], guarda um fragmento no meio do gelo. E as runas dizem que a Lança Partida ainda canta... alguém tem que juntar os pedaços.",
+     "botao": "E esse alguém sou eu?"
+    },
+    {
+     "texto": "Infelizmente, é o que temos.\n\nMas não saia correndo para o norte: você duraria menos que pão quente na barraca do Anselmo. Primeiro vá à [b]Guilda dos Aventureiros[/b] — o casarão de telhado vermelho a noroeste da praça, com o Guarda Roderic na porta.\n\nLá dentro, procure a [b]Anciã Mirtes[/b]. Ela dá as missões e paga em ouro. O Orlan de verdade também está lá, caso queira reclamar de mim.",
+     "botao": "Mais algum conselho?"
+    },
+    {
+     "texto": "Três, e de graça.\n\n[b]Um:[/b] toque no inimigo para marcá-lo antes de atacar.\n[b]Dois:[/b] não economize poção; o Bento vende mais no Empório.\n[b]Três:[/b] quem cai em combate acorda aqui na vila um pouco mais pobre. Então não caia.\n\nAgora vá. Eu fico aqui. Não que eu tenha escolha.",
+     "botao": "Pode deixar!"
+    }
+   ],
+   "tipo": "clone"
+  },
+  {
+   "nome": "Doutor Cardo",
+   "modelo": "res://modelos/moradores/npc_cardo.glb",
+   "x": 77.5,
+   "z": 56.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Chá de cardo cura quase tudo. O que não cura, a Dutra resolve com uma caneca de hidromel.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Anita",
+   "modelo": "res://modelos/moradores/npc_anita.glb",
+   "x": 41.25,
+   "z": 56.25,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Dizem que o Roderic nunca tira o elmo. Eu digo que ele esqueceu como.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Dalva, a Feirante",
+   "modelo": "res://modelos/moradores/npc_dalva.glb",
+   "x": 52.6,
+   "z": 51.6,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Bem-vindo à Barraca da Dalva! Frutas, verduras e tudo que a horta deu hoje.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "loja",
+   "loja": "Barraca da Dalva"
+  },
+  {
+   "nome": "Anselmo, o Padeiro",
+   "modelo": "res://modelos/moradores/npc_anselmo.glb",
+   "x": 67.4,
+   "z": 51.6,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Pão quentinho! Quer dizer... estava quentinho antes dos orcs levarem a lenha.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Ilma, a Tecelã",
+   "modelo": "res://modelos/moradores/npc_ilma.glb",
+   "x": 52.6,
+   "z": 65.6,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Tecido bom aguenta chuva, lama e mordida de lobo. O meu aguenta dois dos três.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Bóris, o Queijeiro",
+   "modelo": "res://modelos/moradores/npc_boris.glb",
+   "x": 67.4,
+   "z": 65.6,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "Queijo curado no porão da Guilda. Não pergunte o que mais tem naquele porão.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Dona Carlota",
+   "modelo": "res://modelos/moradores/npc_carlota.glb",
+   "x": 74.5,
+   "z": 51.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "O Bento jura que o ensopado dele cura qualquer ferida. Eu juro que causa algumas.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Mestre Edgar",
+   "modelo": "res://modelos/moradores/npc_edgar.glb",
+   "x": 51.5,
+   "z": 55.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "A Guilda paga bem por orelha de orc. Bem... paga. Às vezes.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Tonho, o Lavrador",
+   "modelo": "res://modelos/moradores/npc_tonho.glb",
+   "x": 54.5,
+   "z": 87.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "O espantalho assusta os corvos. Para os orcs, só você mesmo.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Nina",
+   "modelo": "res://modelos/moradores/npc_nina.glb",
+   "x": 82.5,
+   "z": 65.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "A água do poço anda com gosto de ferro desde que a Lança se partiu.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  },
+  {
+   "nome": "Vó Zefa",
+   "modelo": "res://modelos/moradores/npc_zefa.glb",
+   "x": 30.5,
+   "z": 58.5,
+   "missao": false,
+   "falas": [
+    {
+     "texto": "No meu tempo os Picos Gelados tinham só gelo. Agora têm gelo e Grumbak.",
+     "botao": "Até mais"
+    }
+   ],
+   "tipo": "fala"
+  }
+ ],
+ "interiores": {
+  "in_guilda": [
+   {
+    "nome": "Rei Aldemar",
+    "modelo": "res://modelos/moradores/npc_rei.glb",
+    "x": 25.3,
+    "z": 12.5,
+    "tipo": "fala",
+    "falas": [
+     {
+      "texto": "Vim ver com meus olhos quem ainda luta por Arinar. A coroa lembrará o seu nome, herói.",
+      "botao": "Até mais"
+     }
+    ]
+   },
+   {
+    "nome": "Rainha Isolda",
+    "modelo": "res://modelos/moradores/npc_rainha.glb",
+    "x": 25.3,
+    "z": 14.5,
+    "tipo": "fala",
+    "falas": [
+     {
+      "texto": "A Lança partiu-se em quatro. O reino, em muito mais pedaços. Comece pela Lança.",
+      "botao": "Até mais"
+     }
+    ]
+   },
+   {
+    "nome": "Anciã Mirtes",
+    "modelo": "res://modelos/moradores/npc_mirtes.glb",
+    "x": 12.8,
+    "z": 4.8,
+    "tipo": "mirtes"
+   },
+   {
+    "nome": "Bárbara, a Tesoureira",
+    "modelo": "res://modelos/moradores/npc_barbara.glb",
+    "x": 25.6,
+    "z": 8.4,
+    "tipo": "bau",
+    "falas": [
+     {
+      "texto": "Guardo o que não cabe na mochila. Sem taxa para membros.",
+      "botao": "Até mais"
+     }
+    ]
+   },
+   {
+    "nome": "Mago Orlan",
+    "modelo": "res://modelos/moradores/npc_orlan.glb",
+    "x": 8.2,
+    "z": 15.4,
+    "tipo": "orlan",
+    "falas": [
+     {
+      "texto": "As runas dizem que a Lança Partida ainda canta. Escute com atenção.",
+      "botao": "Até mais"
+     }
+    ],
+    "y": 0.45
+   },
+   {
+    "nome": "Dutra, a bardenter",
+    "modelo": "res://modelos/moradores/npc_dutra.glb",
+    "x": 19.0,
+    "z": 6.3,
+    "tipo": "fala",
+    "falas": [
+     {
+      "texto": "Bem-vindo à Guilda! Aqui no balcão o hidromel é gelado e as histórias são quentes. Se a fome apertar, o Bento vende pão e ensopado no Empório, na Praça de Arinar.",
+      "botao": "Até mais"
+     }
+    ]
+   }
+  ],
+  "in_emporio": [
+   {
+    "nome": "Bento, o Mercador",
+    "modelo": "res://modelos/moradores/npc_bento.glb",
+    "x": 16.5,
+    "z": 9.94,
+    "tipo": "loja",
+    "loja": "Empório do Bento"
+   }
+  ],
+  "in_armaria": [
+   {
+    "nome": "Tomás, o Ferreiro",
+    "modelo": "res://modelos/moradores/npc_tomas.glb",
+    "x": 16.0,
+    "z": 7.25,
+    "tipo": "ferreiro"
+   }
+  ]
+ }
+}

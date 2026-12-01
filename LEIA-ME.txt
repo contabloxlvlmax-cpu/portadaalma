@@ -1,0 +1,11 @@
+SOULGATE AVENTURA (repositório soulgate-offline) — projeto Godot 4.7 SEPARADO do Soulgate Online (desde 01/12/2026).
+O Soulgate Online é o repositório soulgate-godot. O histórico completo está no CONTEXTO.txt daqui.
+
+- Cena principal: aventura/inicio.tscn (1ª vez -> abertura narrada; depois tela inicial com Jogar / Ver a abertura).
+- Save próprio: aventura/save.gd (user://personagens/p<slot>.cfg, mesmo formato do Online).
+  Na 1ª vez copia os heróis do Soulgate Online do mesmo celular.
+- Arquivos copiados do Online (independentes agora): modelos/herois, modelos/guardiao.glb, modelos/moradores,
+  data/*.json, scripts/itens.gd, ui/hud/rosto*.png, ui/itens, sons/golpe.wav.
+- Ferramentas de gerar a vila, sons etc.: ferramentas/aventura/*.py.
+- Testes: godot --path . res://teste/teste_arinar.tscn (etc.).
+- No celular: alias "atualizar" = ferramentas/atualizar_termux.sh (git em ~/sgo, copia para Documents/soulgate-aventura).
