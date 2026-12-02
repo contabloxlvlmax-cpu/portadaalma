@@ -191,11 +191,11 @@ func _luz_e_ceu() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.72, 0.82, 0.95)
-	# névoa por DISTÂNCIA: limpa até 60 m e fecha de vez em 145 m (a câmera vê até 150 m)
+	# névoa por DISTÂNCIA: limpa até 40 m e fecha de vez em 95 m (a câmera não desenha nada além de 100 m)
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 60.0
-	env.fog_depth_end = 145.0
-	env.fog_depth_curve = 1.6
+	env.fog_depth_begin = 40.0
+	env.fog_depth_end = 95.0
+	env.fog_depth_curve = 1.3
 	env.fog_density = 1.0
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.25
@@ -290,6 +290,8 @@ func _vila() -> void:
 		var mi := n as MeshInstance3D
 		# a sombra vem das formas simples (_sombras_simples): metade do trabalho para o celular
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# longe (além de 100 m) a peça da vila nem é desenhada
+		mi.visibility_range_end = 100.0
 		var nome_no := str(mi.name)
 		if nome_no == "" or not nome_no.contains("__"):
 			nome_no = str(mi.get_parent().name)
@@ -734,7 +736,7 @@ func _natureza() -> void:
 		if listas[k].size() > 0:
 			var grande: bool = k.contains("Tree") or k.contains("Pine") or k.contains("Bush") or k.contains("Rock_") or k == "Cerejeira" or k == "Lilas"
 			var arvore: bool = k.contains("Tree") or k.contains("Pine") or k == "Cerejeira" or k == "Lilas"
-			_espalhar(malhas[k], listas[k], 130.0 if arvore else (65.0 if grande else 40.0), grande)
+			_espalhar(malhas[k], listas[k], 95.0 if arvore else (60.0 if grande else 40.0), grande)
 	# troncos das árvores bloqueiam o herói
 	troncos_nav = troncos
 	for t in troncos:
@@ -952,6 +954,9 @@ func _moradores() -> void:
 			continue
 		var no: Node3D = cena.instantiate()
 		add_child(no)
+		# morador longe (além de 60 m) não é desenhado
+		for mm in no.find_children("*", "GeometryInstance3D", true, false):
+			(mm as GeometryInstance3D).visibility_range_end = 60.0
 		_cores_vertice(no)
 		var lugar: Array = plano["moradores"].get(str(d["nome"]), [])
 		if lugar.is_empty():
@@ -1023,6 +1028,10 @@ func _ciclo() -> void:
 		l.omni_range = 7.5
 		l.omni_attenuation = 1.4
 		l.shadow_enabled = false
+		# lampião longe não acende (o celular não calcula a luz dele)
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 40.0
+		l.distance_fade_length = 15.0
 		add_child(l)
 		ciclo.luzes.append(l)
 		var g := Sprite3D.new()
@@ -1034,6 +1043,7 @@ func _ciclo() -> void:
 		g.position = Vector3(p[0], p[1] - 0.45, p[2])
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(g)
+		g.visibility_range_end = 60.0
 		ciclo.brilhos.append(g)
 	# fumaça nas chaminés
 	var qm := QuadMesh.new()

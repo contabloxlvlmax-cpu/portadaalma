@@ -1186,3 +1186,10 @@ CONVERSA 15:12 02/12: "git fetch origin" baixou TODOS os ramos (p1..p17, soulgat
 - Removido o troca-classe: _botao() e hud.botao.connect(_botao) de arinar/guilda/salao/prototipo (só tratavam "heroi"),
   o botão "heroi" (duas pessoas) de controles.gd e o passo "troca de herói" do teste_aventura.gd. estado.gd força classe "g".
 - Testado: início, Arinar, Guilda, Salão e Pista abrem sem erro, herói classe g.
+
+==== ETAPA 61 — LONGE NÃO É DESENHADO (pedido 17:02 de 02/12: "não era só pra ter névoa, era pra qualquer coisa longe não ser renderizada") ====
+- camera.gd far 150 -> 100 m (nada além disso é desenhado). Névoa por distância 40 -> 95 m (curva 1.3), só para esconder o corte.
+- arinar.gd: peças da vila (gltf) visibility_range_end 100; árvores 95 (eram 130), coisas grandes 60, pequenas 40, grama 30;
+  31 lampiões com distance_fade (acendem só a menos de ~55 m) e brilho deles até 60 m; moradores desenhados só até 60 m.
+- MEDIDO (desde o começo da etapa 58 -> agora): praça 580k/430 desenhos -> 250k/270; guilda 655k -> 232k/240;
+  ribeira 905k/650 -> 404k/408; mercado 573k -> 274k/268; campo olhando as montanhas 413k -> 192k.
