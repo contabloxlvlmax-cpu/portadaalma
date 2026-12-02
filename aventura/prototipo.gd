@@ -231,18 +231,11 @@ func _hud() -> void:
 		["Salão do Uivo (chefe)", "res://aventura/salao.tscn", "icone_trofeu"]]
 	add_child(hud)
 	hud.montar(heroi, camera, null, "Pista de testes")
-	hud.botao.connect(_botao)
 	controles = hud.controles
 
 
 func _mostrar_aviso(t: String) -> void:
 	hud.mostrar_aviso(t)
-
-
-func _botao(nome: String) -> void:
-	match nome:
-		"heroi":
-			_trocar_classe(classe_i + 1)
 
 
 func _trocar_classe(i: int) -> void:

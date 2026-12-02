@@ -137,10 +137,6 @@ func _ready() -> void:
 	p.hud.fechar_pausa()
 	bm.pressed = false
 	c._input(bm)
-	# troca de herói
-	p._botao("heroi")
-	await _esperar(0.5)
-	await _foto("outro_heroi")
 
 	if falhas.is_empty():
 		print("TESTE OK")

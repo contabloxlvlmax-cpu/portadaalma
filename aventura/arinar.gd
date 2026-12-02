@@ -1224,7 +1224,6 @@ func _hud() -> void:
 	add_child(hud)
 	hud.montar(heroi, camera, ciclo, "Vila de Arinar")
 	hud.pontos_minimapa(pontos_moradores)
-	hud.botao.connect(_botao)
 
 
 # ---------------------------------------------------------------- guia da missão (tocar no quadro da missão)
@@ -1298,10 +1297,3 @@ func _exit_tree() -> void:
 	get_viewport().mesh_lod_threshold = 1.0
 
 
-func _botao(nome: String) -> void:
-	match nome:
-		"heroi":
-			classe_i = posmod(classe_i + 1, classes.size())
-			var c: Dictionary = dados_classes[classes[classe_i]]
-			heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
-			_mostrar_aviso(str(c["nome"]))

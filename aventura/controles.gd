@@ -4,7 +4,7 @@ extends Control
 #   metade esquerda  -> joystick (aparece onde o dedo encosta; parado, fica no canto)
 #   metade direita   -> arrastar gira a câmera
 #   botões redondos  -> ATACAR (grande), PULAR, ROLAR, ESCUDO (segurar = defender), APARAR;
-#                       FOCAR (mira o inimigo; sem inimigo perto, volta a câmera) junto dos botões de luta; no alto: menu e trocar herói
+#                       FOCAR (mira o inimigo; sem inimigo perto, volta a câmera) junto dos botões de luta; no alto: menu (só existe o Guerreiro, não troca de herói)
 #   focado num inimigo, arrastar o dedo para o lado troca de alvo
 # Os botões de habilidade (que virão depois) têm lugar reservado em volta do ATACAR (VAGAS_HABILIDADE).
 
@@ -26,7 +26,6 @@ var tela := Vector2.ZERO
 var teclado := false
 var apertos := {}             # nome -> 1.0 quando aperta, cai até 0 (animação)
 var texturas := {}
-var mostrar_heroi := false        # só existe o Guerreiro: sem botão de trocar de classe
 var _arrasto_foco := 0.0
 var _foco_visto := false
 var ignorar_mouse := false     # no PC com o mouse preso, os "toques" que o mouse imita não contam
@@ -57,8 +56,6 @@ func _montar() -> void:
 		{"nome": "defender", "icone": "icone_defender", "centro": Vector2(t.x - 462, t.y - 96), "raio": 54.0, "base": "botao"},
 		{"nome": "aparar", "icone": "icone_aparar", "centro": Vector2(t.x - 478, t.y - 232), "raio": 46.0, "base": "botao"},
 	]
-	if mostrar_heroi:
-		botoes.append({"nome": "heroi", "icone": "icone_heroi", "centro": Vector2(t.x - 136, 50), "raio": 36.0, "base": "botao_pequeno"})
 	queue_redraw()
 
 

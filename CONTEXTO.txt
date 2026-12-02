@@ -1178,3 +1178,11 @@ CONVERSA 15:12 02/12: "git fetch origin" baixou TODOS os ramos (p1..p17, soulgat
   A abertura (cinema) volta para névoa exponencial (mostra a vila de longe).
 - SÓ O GUERREIRO: estado.gd força classe_id = "g" (Guardião, espada e escudo; modelo modelos/guardiao.glb) para qualquer save;
   controles.gd mostrar_heroi = false (sumiu o botão de duas pessoas que trocava de classe).
+
+==== ETAPA 60 — SÓ O GUERREIRO NO JOGO (pedido 16:50 de 02/12: "faça ter apenas o personagem guerreiro, os demais modelos serão npc futuramente") ====
+- data/classes.json agora só tem "g" (nome trocado de "Guardião" para "Guerreiro"; modelo modelos/guardiao.glb, anim g.glb).
+  As outras 7 classes (m s c n r k o) foram para data/npcs_futuros.json (com nota). Os arquivos ficam: modelos/herois/*.glb,
+  aventura/modelos/anim/<id>.glb, ui/hud/rosto_<id>.png — para virarem NPCs.
+- Removido o troca-classe: _botao() e hud.botao.connect(_botao) de arinar/guilda/salao/prototipo (só tratavam "heroi"),
+  o botão "heroi" (duas pessoas) de controles.gd e o passo "troca de herói" do teste_aventura.gd. estado.gd força classe "g".
+- Testado: início, Arinar, Guilda, Salão e Pista abrem sem erro, herói classe g.

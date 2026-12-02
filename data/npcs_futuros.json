@@ -1,0 +1,215 @@
+{
+	"nota": "Classes do Soulgate Online que NÃO são jogáveis na Aventura. Guardadas para virarem NPCs no futuro (modelos em modelos/herois, animações em aventura/modelos/anim, rostos em ui/hud/rosto_<id>.png).",
+	"npcs": {
+		"m": {
+			"nome": "Arquimago",
+			"hp": 80,
+			"mp": 110,
+			"atk": 19,
+			"df": 5,
+			"cor": "#b07aff",
+			"texto": "Mestre do fogo, do gelo e da magia arcana. Frágil, mas derruba grupos inteiros de longe.",
+			"radar": [
+				5,
+				4,
+				1,
+				4,
+				0,
+				1
+			],
+			"habilidades": [
+				"Orbe Flamejante",
+				"Lança de Gelo",
+				"Escudo Arcano",
+				"Nova Arcana",
+				"Chuva de Meteoros"
+			],
+			"disponivel": true,
+			"alcance": 5.94,
+			"intervalo": 1.4,
+			"modelo": "res://modelos/herois/m.glb",
+			"projetil": true,
+			"cor_projetil": "#ff7a3a"
+		},
+		"s": {
+			"nome": "Oráculo",
+			"hp": 95,
+			"mp": 110,
+			"atk": 12,
+			"df": 8,
+			"cor": "#ffe07a",
+			"texto": "Vê o que ainda vai acontecer. Cura, protege e pune com luz sagrada.",
+			"radar": [
+				2,
+				3,
+				2,
+				2,
+				5,
+				5
+			],
+			"habilidades": [
+				"Punição",
+				"Cura Menor",
+				"Escudo Sagrado",
+				"Julgamento",
+				"Chama Divina"
+			],
+			"disponivel": true,
+			"alcance": 5.0,
+			"intervalo": 1.4,
+			"modelo": "res://modelos/herois/s.glb",
+			"projetil": true,
+			"cor_projetil": "#fff3a0"
+		},
+		"c": {
+			"nome": "Cruzado",
+			"hp": 115,
+			"mp": 60,
+			"atk": 14,
+			"df": 10,
+			"cor": "#ffe9a0",
+			"texto": "Espada, escudo e fé. Bate firme, protege a si mesmo e se cura no meio da batalha.",
+			"radar": [
+				3,
+				1,
+				4,
+				2,
+				3,
+				4
+			],
+			"habilidades": [
+				"Golpe Consagrado",
+				"Investida da Fé",
+				"Égide da Luz",
+				"Prece do Cruzado",
+				"Julgamento Solar"
+			],
+			"disponivel": true,
+			"alcance": 1.5,
+			"intervalo": 1.15,
+			"modelo": "res://modelos/herois/c.glb",
+			"projetil": false,
+			"cor_projetil": "#ffe08a"
+		},
+		"n": {
+			"nome": "Cavaleiro Negro",
+			"hp": 115,
+			"mp": 45,
+			"atk": 16,
+			"df": 9,
+			"cor": "#ff5a5a",
+			"texto": "Espada pesada e fúria sem limites. Aumenta o próprio dano e o crítico e arrasa grupos inteiros.",
+			"radar": [
+				5,
+				1,
+				3,
+				2,
+				1,
+				1
+			],
+			"habilidades": [
+				"Lâmina Sombria",
+				"Fúria Sombria",
+				"Lâmina Sedenta",
+				"Ceifa de Sangue",
+				"Fúria do Abismo"
+			],
+			"disponivel": true,
+			"alcance": 1.5,
+			"intervalo": 1.15,
+			"modelo": "res://modelos/herois/n.glb",
+			"projetil": false,
+			"cor_projetil": "#cc3333"
+		},
+		"r": {
+			"nome": "Ceifador",
+			"hp": 100,
+			"mp": 50,
+			"atk": 18,
+			"df": 7,
+			"cor": "#7dff9a",
+			"texto": "Foice rápida e cruel. Marca o alvo para a morte e se cura com as almas que colhe.",
+			"radar": [
+				5,
+				1,
+				2,
+				3,
+				1,
+				1
+			],
+			"habilidades": [
+				"Corte da Foice",
+				"Marca da Morte",
+				"Colheita de Almas",
+				"Dança da Ceifa",
+				"Hora Final"
+			],
+			"disponivel": true,
+			"alcance": 1.62,
+			"intervalo": 1.05,
+			"modelo": "res://modelos/herois/r.glb",
+			"projetil": false,
+			"cor_projetil": "#77dd99"
+		},
+		"k": {
+			"nome": "Monarca das Sombras",
+			"hp": 85,
+			"mp": 105,
+			"atk": 17,
+			"df": 5,
+			"cor": "#c49aff",
+			"texto": "Rei de um trono de sombras. Orbes, prisões e eclipses que esmagam de longe.",
+			"radar": [
+				4,
+				4,
+				1,
+				5,
+				0,
+				3
+			],
+			"habilidades": [
+				"Orbe Sombrio",
+				"Escudo de Almas",
+				"Sono Profundo",
+				"Drenar Vida",
+				"Necromante"
+			],
+			"disponivel": true,
+			"alcance": 5.94,
+			"intervalo": 1.4,
+			"modelo": "res://modelos/herois/k.glb",
+			"projetil": true,
+			"cor_projetil": "#b07aff"
+		},
+		"o": {
+			"nome": "Ocultista",
+			"hp": 90,
+			"mp": 100,
+			"atk": 14,
+			"df": 7,
+			"cor": "#6ae0b8",
+			"texto": "Maldições e rituais proibidos. Troca sangue por poder e se protege com ossos.",
+			"radar": [
+				3,
+				4,
+				2,
+				4,
+				3,
+				4
+			],
+			"habilidades": [
+				"Toque Pútrido",
+				"Maldição",
+				"Pacto de Sangue",
+				"Escudo de Ossos",
+				"Ritual Profano"
+			],
+			"disponivel": true,
+			"alcance": 5.31,
+			"intervalo": 1.4,
+			"modelo": "res://modelos/herois/o.glb",
+			"projetil": true,
+			"cor_projetil": "#66cc99"
+		}
+	}
+}

@@ -436,7 +436,6 @@ func _hud() -> void:
 	add_child(hud)
 	hud.montar(heroi, camera, null, "Guilda dos Aventureiros")
 	hud.pontos_minimapa(pontos_moradores)
-	hud.botao.connect(_botao)
 
 
 # ---------------------------------------------------------------- guia da missão (tocar no quadro da missão)
@@ -514,14 +513,6 @@ func guiar_missao() -> void:
 			hud.mostrar_aviso("Indo para a vila")
 	if not ok:
 		hud.mostrar_aviso("Não achei um caminho daqui")
-
-
-func _botao(nome: String) -> void:
-	if nome == "heroi":
-		classe_i = posmod(classe_i + 1, classes.size())
-		var c: Dictionary = dados_classes[classes[classe_i]]
-		heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
-		hud.mostrar_aviso(str(c["nome"]))
 
 
 func _process(delta: float) -> void:

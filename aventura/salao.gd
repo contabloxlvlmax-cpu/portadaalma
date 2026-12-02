@@ -302,7 +302,6 @@ func _hud() -> void:
 		["Pista de testes", "res://aventura/prototipo.tscn", "icone_pista"]]
 	add_child(hud)
 	hud.montar(heroi, camera, null, "Salão do Uivo")
-	hud.botao.connect(_botao)
 	heroi.morreu.connect(_heroi_morreu)
 
 
@@ -391,14 +390,6 @@ func _heroi_morreu() -> void:
 	tw.tween_callback(musica.stop)
 	tw.tween_interval(1.0)
 	tw.tween_callback(func(): _fechar_nevoa(false))
-
-
-func _botao(nome: String) -> void:
-	if nome == "heroi":
-		classe_i = posmod(classe_i + 1, classes.size())
-		var c: Dictionary = dados_classes[classes[classe_i]]
-		heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
-		hud.mostrar_aviso(str(c["nome"]))
 
 
 func _process(delta: float) -> void:
