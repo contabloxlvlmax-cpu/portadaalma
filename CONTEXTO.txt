@@ -1193,3 +1193,4 @@ CONVERSA 15:12 02/12: "git fetch origin" baixou TODOS os ramos (p1..p17, soulgat
   31 lampiões com distance_fade (acendem só a menos de ~55 m) e brilho deles até 60 m; moradores desenhados só até 60 m.
 - MEDIDO (desde o começo da etapa 58 -> agora): praça 580k/430 desenhos -> 250k/270; guilda 655k -> 232k/240;
   ribeira 905k/650 -> 404k/408; mercado 573k -> 274k/268; campo olhando as montanhas 413k -> 192k.
+CONVERSA 17:25 02/12: "em português" — a resposta da etapa 61 saiu em inglês de novo. Reenviada em português. TUDO EM PORTUGUÊS, inclusive textos entre ferramentas e a resposta final.
