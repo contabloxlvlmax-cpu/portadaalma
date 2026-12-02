@@ -33,7 +33,7 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = 62.0
 	cam.near = 0.1
-	cam.far = 300.0
+	cam.far = 150.0          # visão mais curta (era 300: via até as montanhas do fim do mapa); a névoa esconde o corte
 	braco.add_child(cam)
 	if alvo:
 		braco.add_excluded_object(alvo.get_rid())

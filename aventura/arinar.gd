@@ -191,7 +191,12 @@ func _luz_e_ceu() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.72, 0.82, 0.95)
-	env.fog_density = 0.0014
+	# névoa por DISTÂNCIA: limpa até 60 m e fecha de vez em 145 m (a câmera vê até 150 m)
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 60.0
+	env.fog_depth_end = 145.0
+	env.fog_depth_curve = 1.6
+	env.fog_density = 1.0
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.25
 	env.adjustment_enabled = true
@@ -729,7 +734,7 @@ func _natureza() -> void:
 		if listas[k].size() > 0:
 			var grande: bool = k.contains("Tree") or k.contains("Pine") or k.contains("Bush") or k.contains("Rock_") or k == "Cerejeira" or k == "Lilas"
 			var arvore: bool = k.contains("Tree") or k.contains("Pine") or k == "Cerejeira" or k == "Lilas"
-			_espalhar(malhas[k], listas[k], 150.0 if arvore else (80.0 if grande else 45.0), grande)
+			_espalhar(malhas[k], listas[k], 130.0 if arvore else (65.0 if grande else 40.0), grande)
 	# troncos das árvores bloqueiam o herói
 	troncos_nav = troncos
 	for t in troncos:
@@ -806,26 +811,26 @@ func _espalhar(mesh: Mesh, lista: Array, alcance: float, sombra := true) -> void
 
 # ---------------------------------------------------------------- grama com vento
 func _tufo() -> ArrayMesh:
-	# tufo com 9 folhas curvas (3 segmentos cada), umas mais altas no meio
+	# tufo com 6 folhas curvas (2 segmentos cada) = 24 triângulos (eram 9 x 3 = 54: pesava demais no celular)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var r := RandomNumberGenerator.new()
 	r.seed = 11
-	for i in 9:
+	for i in 6:
 		var ang := r.randf() * TAU
 		var raio_b := r.randf_range(0.0, 0.2)
 		var off := Vector3(cos(ang * 1.7) * raio_b, 0, sin(ang * 1.7) * raio_b)
 		var h := r.randf_range(0.3, 0.72) * (1.0 - raio_b * 1.2)
-		var w := r.randf_range(0.045, 0.075)
+		var w := r.randf_range(0.06, 0.095)
 		var lado := Vector3(cos(ang), 0, sin(ang)) * w
 		var frente := Vector3(-sin(ang), 0, cos(ang)) * r.randf_range(0.08, 0.22)
 		var pts := []
-		for k in 4:
-			var f := float(k) / 3.0
+		for k in 3:
+			var f := float(k) / 2.0
 			var c := off + Vector3(0, h * f, 0) + frente * f * f
 			var lw := lado * (1.0 - f * 0.95)
 			pts.append([c - lw, c + lw, f])
-		for k in 3:
+		for k in 2:
 			var a0: Array = pts[k]
 			var a1: Array = pts[k + 1]
 			for v in [[a0[0], a0[2]], [a0[1], a0[2]], [a1[1], a1[2]], [a0[0], a0[2]], [a1[1], a1[2]], [a1[0], a1[2]]]:
@@ -862,6 +867,8 @@ func _grama() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://aventura/shaders/grama.gdshader")
 	m.set_shader_parameter("ruido", ruido_tex)
+	m.set_shader_parameter("sumir_inicio", 18.0)
+	m.set_shader_parameter("sumir_fim", 27.0)
 	mesh.surface_set_material(0, m)
 	var flor := _flor()
 	var mf := ShaderMaterial.new()
@@ -871,7 +878,7 @@ func _grama() -> void:
 	var lista: Array = []
 	var flores: Array = []
 	var cores_flor := [Color(0.86, 0.16, 0.14), Color(0.42, 0.36, 0.95), Color(0.97, 0.95, 0.9), Color(0.98, 0.8, 0.2), Color(0.9, 0.45, 0.75)]
-	var passo := 0.6
+	var passo := 0.7          # era 0.6 (grama densa demais pesava no celular)
 	var centro := Vector2(62, 78)
 	var raio := 118.0
 	var x := centro.x - raio
@@ -909,8 +916,8 @@ func _grama() -> void:
 			z += passo
 		x += passo
 	n_grama = lista.size()
-	_espalhar(mesh, lista, 40.0, false)
-	_espalhar_cor(flor, flores, 34.0)
+	_espalhar(mesh, lista, 30.0, false)
+	_espalhar_cor(flor, flores, 26.0)
 
 
 func _espalhar_cor(mesh: Mesh, lista: Array, alcance: float) -> void:

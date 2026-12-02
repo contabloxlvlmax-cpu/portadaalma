@@ -1163,3 +1163,18 @@ CONVERSA 07:04 02/12: "pq tá em inglês" — a resposta da etapa 58 saiu em ing
 CONVERSA 12:43 02/12: print do Termux: mesmo depois do separar.sh, "atualizar" continuava atualizando o ONLINE (HEAD f711e4b separar.sh) -> o alias velho vem de outro arquivo (não do ~/.bashrc, ou o Termux não lê o ~/.bashrc). Por isso as melhorias de desempenho (etapa 58) NÃO chegaram no celular. Feito ferramentas/consertar_atualizar.sh (no soulgate-godot), rodar com "source": cria comandos de verdade $PREFIX/bin/atualizar (Offline) e $PREFIX/bin/atualizar-online, apaga "alias atualizar" de ~/.bashrc ~/.bash_profile ~/.profile ~/.zshrc $PREFIX/etc/bash.bashrc, unalias/unset -f, hash -r e mostra type. Testado em Termux falso.
 CONVERSA 12:51 02/12: no celular o "atualizar" velho não baixou o commit novo (ficou em f711e4b, GitHub já em 5f4daa9) e o source deu "No such file". Passada linha direta sem alias: cd ~/storage/shared/Documents/soulgate-godot && git fetch origin && git reset --hard origin/main && source ferramentas/consertar_atualizar.sh
 CONVERSA 15:12 02/12: "git fetch origin" baixou TODOS os ramos (p1..p17, soulgate-v1 = 7020 objetos) e caiu a internet. O atualizar velho baixa só main e trouxe o 5f4daa9. consertar_atualizar.sh agora usa "git fetch origin main". Próximo: atualizar (velho) -> source consertar -> atualizar.
+
+==== ETAPA 59 — GRAMA MAIS LEVE, VISÃO MAIS CURTA E SÓ O GUERREIRO (pedidos 15:52-15:58 de 02/12) ====
+- Prints do usuário (campo aberto fora da vila, de dia e de noite): 24 FPS, "antes tava de boa, agora tá travado",
+  "será que não é essa grama?", "diminua o campo de visão", "as coisas estão ocas?". Ele preferiu NÃO juntar as casas
+  agora ("vamos continuar só nerfando a grama e a distância de visão") e: "o jogo só vai ter 1 personagem jogável, o guerreiro".
+- Medido no campo aberto (teste/medir_campo.gd, ponto 10,110): a GRAMA sozinha eram 306 mil triângulos (de 663 mil).
+  A grama foi adensada na etapa 54 -> é por isso que "antes estava bom".
+- GRAMA: tufo 6 folhas x 2 segmentos = 24 triângulos (eram 9 x 3 = 54), folhas um pouco mais largas, espaço 0,7 m (era 0,6),
+  aparece até 30 m e afunda de 18 a 27 m (eram 40 m / 26-38 m); flores até 26 m (eram 34). Tufos no mapa 59 mil -> 43,6 mil.
+  Campo: grama 306 mil -> 45 mil tri (-85%); total 663 mil -> 371 mil. Olhando para fora (montanhas): 413 mil -> 218 mil.
+- VISÃO: câmera far 300 -> 150 m; névoa do Arinar agora por DISTÂNCIA (fog_mode DEPTH, limpa até 60 m, fecha em 145 m,
+  curva 1.6, density 1.0); árvores até 130 m (eram 150), coisas grandes 65 (80), pequenas 40 (45).
+  A abertura (cinema) volta para névoa exponencial (mostra a vila de longe).
+- SÓ O GUERREIRO: estado.gd força classe_id = "g" (Guardião, espada e escudo; modelo modelos/guardiao.glb) para qualquer save;
+  controles.gd mostrar_heroi = false (sumiu o botão de duas pessoas que trocava de classe).

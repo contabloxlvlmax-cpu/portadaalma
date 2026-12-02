@@ -67,8 +67,8 @@ func carregar() -> void:
 	var conf := ConfigFile.new()
 	if conf.load("user://config.cfg") == OK:
 		som_ligado = bool(conf.get_value("geral", "som", true))
-	if not classes.has(classe_id):
-		classe_id = "g"
+	# o jogo só tem UM herói jogável: o Guerreiro (classe "g", Guardião de espada e escudo)
+	classe_id = "g"
 	calcular()
 	hp = hp_max
 	mp = mp_max
