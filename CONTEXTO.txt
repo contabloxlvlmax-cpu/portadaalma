@@ -1159,3 +1159,4 @@ CONVERSA 22:37 01/12: "tá em inglês" (3a vez). Reenviadas em PORTUGUÊS as ins
 - DEPOIS: praça 580k->395k tri (394 desenhos), guilda 655k->527k, ribeira 905k->715k (605 desenhos), mercado 573k->418k.
 - PRÓXIMOS se ainda pesar: juntar materiais da vila (99 -> ~20, no vila_arinar.py/kit.py), árvores com alcance menor
   ou pedaços maiores, grama mais curta. Pedir ao usuário o número de FPS (contador verde/amarelo/vermelho) antes/depois.
+CONVERSA 07:04 02/12: "pq tá em inglês" — a resposta da etapa 58 saiu em inglês (4a vez). Reenviada em português.
