@@ -76,6 +76,8 @@ var _indo := false
 
 
 func montar(h: CharacterBody3D, cam: Node3D, ciclo_: Node = null, lugar := "") -> void:
+	# qualidade gráfica escolhida no menu (aventura/graficos.gd): aplica depois que a cena termina de abrir
+	get_tree().process_frame.connect(func(): preload("res://aventura/graficos.gd").aplicar(get_tree()), CONNECT_ONE_SHOT)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("recompensa")
 	heroi = h
@@ -1471,6 +1473,11 @@ func _aba_opcoes() -> void:
 	var nome_dist := "perto" if dist < 3.3 else ("longe" if dist > 4.2 else "normal")
 	v.add_child(_botao_texto("Câmera: " + nome_dist, "icone_lupa", func():
 		camera.braco.spring_length = {"normal": 4.8, "longe": 2.9, "perto": 3.7}[nome_dist]
+		_mostrar_aba()))
+	var gr := preload("res://aventura/graficos.gd")
+	v.add_child(_botao_texto("Gráficos: " + gr.NOMES[gr.nivel()], "icone_lupa", func():
+		gr.trocar()
+		gr.aplicar(get_tree())
 		_mostrar_aba()))
 	for d in destinos:
 		var cena: String = d[1]

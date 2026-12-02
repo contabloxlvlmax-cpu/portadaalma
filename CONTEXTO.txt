@@ -1140,3 +1140,22 @@ CONVERSA 22:03 01/12: "tá em inglês dnv" -> a resposta das 21:53 saiu em ingl�
 CONVERSA 22:11 01/12: prints do Importar do Godot: em Documents não aparece soulgate-aventura (pelo menos nas linhas visíveis) e Documents/soulgate-godot ainda tem a pasta aventura/ -> a TROCA no Termux ainda não rodou. Pedido: rolar a lista; se não tiver, rodar atualizar no Termux e mandar print do final.
 CONVERSA 22:14 01/12: print do Termux mostrou que o "atualizar" do celular NÃO usa ferramentas/atualizar_termux.sh: ele faz cd ~/storage/shared/Documents/soulgate-godot && git fetch && git reset --hard (a pasta do Godot É o git). Por isso a troca nunca rodou e sobrou aventura/ (arquivos .import não rastreados). Feito ferramentas/separar.sh (no soulgate-godot): clona o soulgate-offline DIRETO em Documents/soulgate-aventura (mesma URL trocando o nome), apaga aventura/ do Online e põe no ~/.bashrc: atualizar = cd .../soulgate-aventura && git fetch && git reset --hard origin/main ; atualizar-online = o mesmo na soulgate-godot. Testado em celular falso. O usuário roda: atualizar (pega o separar.sh), depois bash ~/storage/shared/Documents/soulgate-godot/ferramentas/separar.sh, fecha o Termux, e Importar no Godot. Os ferramentas/atualizar_termux.sh dos dois repos NÃO são usados pelo celular.
 CONVERSA 22:37 01/12: "tá em inglês" (3a vez). Reenviadas em PORTUGUÊS as instruções do separar.sh.
+
+==== ETAPA 58 — DESEMPENHO (pedido 22:56 de 01/12: "deu certo [a separação], porém o jogo tá travando muito e com FPS bem baixo") ====
+- Separação no celular funcionou (separar.sh). Separar NÃO muda o FPS (o peso é da cena, não do projeto).
+- NOVO teste/perf_arinar.gd (medidor): PERF_MODO=pontos (herói na praça/guilda/ribeira/mercado: quadro, desenhos,
+  triângulos, objetos), =partes (esconde cada TIPO de coisa e mede quanto cai), =scripts. Rodar com opengl3 (Vulkan trava aqui).
+  Sem gráfico o Godot fica preso em ~145 quadros/s aqui (não dá para medir script fino); CPU total < 7 ms/quadro no PC.
+- MEDIDO ANTES: 430-650 desenhos e 580-905 mil triângulos por quadro (alvo celular ~150-300 / 300-400 mil).
+  Maiores: SOMBRA DO SOL 242 mil triângulos + 65 desenhos (o CHÃO — 87 pedaços, 156 mil tri — projetava sombra, e eram
+  4 camadas de sombra); vila gltf 127 desenhos (59 malhas, 359 superfícies, 99 materiais!); árvores 425 MultiMesh
+  (119 desenhos, alcance 150 m); grama/flores 102 mil tri. 31 OmniLights (sem sombra).
+- TRAVADAS: o céu estava em Sky.PROCESS_MODE_QUALITY (para céu parado) e o dia/noite muda o céu a cada 0,4 s ->
+  recalculava a luz do céu inteira de uma vez -> engasgo periódico. Agora PROCESS_MODE_INCREMENTAL.
+- FEITO: chão sem projetar sombra; sol com SHADOW_PARALLEL_2_SPLITS e 40 m; céu INCREMENTAL; dia_noite só mexe nas 31
+  luzes/brilhos/vidros/fumaça quando o valor muda; project.godot physics/common/max_physics_steps_per_frame=3;
+  NOVO aventura/graficos.gd + Menu > Opções > "Gráficos: Alto/Médio/Leve" (config [geral] graficos, padrão Médio):
+  Alto 3D 100% + sombra + MSAA2x, Médio 3D 80%, Leve 3D 67% sem sombra do sol e sem MSAA (aplicado pelo hud.montar).
+- DEPOIS: praça 580k->395k tri (394 desenhos), guilda 655k->527k, ribeira 905k->715k (605 desenhos), mercado 573k->418k.
+- PRÓXIMOS se ainda pesar: juntar materiais da vila (99 -> ~20, no vila_arinar.py/kit.py), árvores com alcance menor
+  ou pedaços maiores, grama mais curta. Pedir ao usuário o número de FPS (contador verde/amarelo/vermelho) antes/depois.

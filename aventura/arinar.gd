@@ -163,7 +163,8 @@ func _luz_e_ceu() -> void:
 	sol.light_color = Color(1.0, 0.95, 0.85)
 	sol.shadow_enabled = true
 	sol.shadow_blur = 1.5
-	sol.directional_shadow_max_distance = 45.0
+	sol.directional_shadow_max_distance = 40.0
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 2 camadas (eram 4: o celular desenhava a cena 4x)
 	sol.directional_shadow_blend_splits = true
 	add_child(sol)
 	env = Environment.new()
@@ -173,7 +174,9 @@ func _luz_e_ceu() -> void:
 	var ceu := Sky.new()
 	ceu.sky_material = ceu_mat
 	ceu.radiance_size = Sky.RADIANCE_SIZE_32
-	ceu.process_mode = Sky.PROCESS_MODE_QUALITY
+	# o dia/noite muda o céu a cada 0,4 s: INCREMENTAL espalha o recálculo da luz do céu por vários quadros
+	# (QUALITY recalculava tudo de uma vez e o celular engasgava)
+	ceu.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.background_mode = Environment.BG_SKY
 	env.sky = ceu
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -226,6 +229,7 @@ func _terreno() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
 		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # chão não projeta sombra (desenhava o chão 2x)
 		add_child(mi)
 	# colisão do chão (1 m de resolução)
 	var dados := FileAccess.get_file_as_bytes("res://aventura/dados/arinar_colisao.bin").to_float32_array()

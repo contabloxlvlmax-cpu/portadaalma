@@ -33,6 +33,10 @@ const CHAVES := [
 ]
 
 
+var _acesa_ant := -1.0
+var _fuma_ant: Variant = null
+
+
 func _process(delta: float) -> void:
 	if not _pulo.is_empty():
 		# passando rápido até a hora escolhida (o céu, o sol e as luzes mudam no caminho)
@@ -107,17 +111,23 @@ func aplicar() -> void:
 		ceu.set_shader_parameter("cor_sol", (a[3] as Color).lerp(b[3], t))
 		ceu.set_shader_parameter("dir_lua", sol.global_transform.basis.z)
 	# lampiões, janelas e fumaça
+	# só mexe nas luzes/janelas/fumaça quando muda de verdade (antes era todo quadro: 31 luzes + materiais)
 	var acesa := clampf((noite - 0.15) / 0.5, 0.0, 1.0)
-	for l in luzes:
-		l.light_energy = acesa * 1.6
-		l.visible = acesa > 0.01
-	for g in brilhos:
-		g.visible = acesa > 0.01
-		g.transparency = 1.0 - acesa
-	for m in vidro:
-		m.emission_energy_multiplier = acesa * 1.4
-	for f in fumacas:
-		f.emitting = hora > 5.5 and hora < 9.5 or hora > 16.5 or hora < 1.0
+	if absf(acesa - _acesa_ant) > 0.004 or (acesa != _acesa_ant and (acesa == 0.0 or acesa == 1.0)):
+		_acesa_ant = acesa
+		for l in luzes:
+			l.light_energy = acesa * 1.6
+			l.visible = acesa > 0.01
+		for g in brilhos:
+			g.visible = acesa > 0.01
+			g.transparency = 1.0 - acesa
+		for m in vidro:
+			m.emission_energy_multiplier = acesa * 1.4
+	var fuma := hora > 5.5 and hora < 9.5 or hora > 16.5 or hora < 1.0
+	if fuma != _fuma_ant:
+		_fuma_ant = fuma
+		for f in fumacas:
+			f.emitting = fuma
 	hora_mudou.emit(hora)
 
 

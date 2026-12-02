@@ -25,6 +25,11 @@ window/handheld/orientation=4
 
 pointing/emulate_touch_from_mouse=true
 
+[physics]
+
+; celular lento: no máximo 3 passos de física por quadro (evita a "bola de neve" que trava o jogo)
+common/max_physics_steps_per_frame=3
+
 [rendering]
 
 renderer/rendering_method="mobile"
