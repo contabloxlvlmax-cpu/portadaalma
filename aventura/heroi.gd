@@ -64,10 +64,11 @@ var capsula: CapsuleShape3D
 var golpe_acertou := false
 
 # ---------------------------------------------------------------- luta: escudo, aparar, foco
-const VIGOR_MAX := 100.0
-const CUSTO_GOLPE := 14.0
-const CUSTO_ROLAR := 18.0
-const CUSTO_APARAR := 8.0
+const AJ := preload("res://aventura/ajustes_combate.gd")   # painel de ajustes do combate (game feel)
+const VIGOR_MAX := AJ.VIGOR_MAX
+const CUSTO_GOLPE := AJ.CUSTO_GOLPE
+const CUSTO_ROLAR := AJ.CUSTO_ROLAR
+const CUSTO_APARAR := AJ.CUSTO_APARAR
 const JANELA_APARAR := [0.05, 0.27]      # segundos depois de apertar em que a aparada pega
 const DUR_APARAR := 0.55
 const ALCANCE_GOLPE := 2.4
@@ -86,9 +87,11 @@ var andar_tras := false
 var alvo_estocada: Node3D
 var estocada_feita := false
 var empurrao := Vector3.ZERO
-var faiscas: CPUParticles3D
 var t_lento := 0.0
 var aparou_agora := false
+var rastro: MeshInstance3D               # rastro de luz da espada (aventura/rastro_espada.gd)
+var _buffer := ""                        # comando guardado (golpe/rolar/aparar) apertado um pouco antes da hora
+var _t_buffer := 0.0
 
 
 func _ready() -> void:
@@ -113,11 +116,13 @@ func _ready() -> void:
 		_sons["golpe"] = load("res://sons/golpe.wav")
 	for nome in ["passo_terra_0", "passo_terra_1", "passo_terra_2", "passo_terra_3", "passo_pedra_0",
 			"passo_pedra_1", "passo_pedra_2", "passo_pedra_3", "pulo", "pouso", "rolar",
-			"aparar", "bloqueio", "acerto", "estocada", "guarda", "foco"]:
+			"aparar", "bloqueio", "acerto", "estocada", "guarda", "foco",
+			"corte_0", "corte_1", "corte_2", "corte_pesado", "carne_0", "carne_1", "carne_2", "final_impacto",
+			"apanhou_0", "apanhou_1", "apanhou_2", "metal_0", "metal_1", "metal_2", "vazio"]:
 		var cam := "res://aventura/sons/%s.wav" % nome
 		if ResourceLoader.exists(cam):
 			_sons[nome] = load(cam)
-	for i in 5:
+	for i in 7:
 		var a := AudioStreamPlayer.new()
 		a.volume_db = -10.0
 		add_child(a)
@@ -159,8 +164,8 @@ func _ready() -> void:
 	poeira.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	poeira.position = Vector3(0, 0.08, 0)
 	add_child(poeira)
-	faiscas = _criar_faiscas()
-	add_child(faiscas)
+	rastro = preload("res://aventura/rastro_espada.gd").new()
+	add_child(rastro)
 
 const LOOPS := ["av_parado", "av_trote", "av_correr", "av_andar", "av_pulo_ar", "av_agachado", "av_agachado_andar",
 		"av_salto_ar", "av_defender", "av_deslizar", "av_empurrar", "av_escudo"]
@@ -215,10 +220,54 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 		src.free()
 	anim_atual = ""
 	_montar_escudo()
+	_montar_rastro()
 	if tem_av:
 		_tocar_av("av_parado")
 	else:
 		_tocar("idle")
+
+
+# rastro da espada: acha a ponta da lâmina (o vértice da malha "espada" mais longe da mão) e prende
+# dois marcadores (base e ponta) no osso da mão direita; o rastro segue esses dois pontos
+func _montar_rastro() -> void:
+	if rastro == null:
+		return
+	rastro.base = null
+	rastro.ponta = null
+	var sks := modelo.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk := sks[0] as Skeleton3D
+	var osso := sk.find_bone("RightHand")
+	if osso < 0:
+		return
+	var mao: Transform3D = sk.get_bone_global_rest(osso)
+	var ponta_rest := Vector3.ZERO
+	var achou := false
+	for n in modelo.find_children("*", "MeshInstance3D", true, false):
+		if str(n.name).to_lower().contains("espada") and (n as MeshInstance3D).mesh != null:
+			var vs: PackedVector3Array = (n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var melhor := -1.0
+			for v in vs:
+				var d := v.distance_to(mao.origin)
+				if d > melhor:
+					melhor = d
+					ponta_rest = v
+			achou = melhor > 0.2
+	if not achou:
+		ponta_rest = mao * Vector3(0.0, 0.8, 0.0)        # sem malha de espada: 80 cm na direção do osso
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = "RightHand"
+	sk.add_child(ba)
+	var inv := mao.affine_inverse()
+	var base := Node3D.new()
+	base.position = inv * mao.origin.lerp(ponta_rest, 0.22)
+	ba.add_child(base)
+	var ponta := Node3D.new()
+	ponta.position = inv * ponta_rest
+	ba.add_child(ponta)
+	rastro.base = base
+	rastro.ponta = ponta
 
 
 # escudo redondo no antebraço esquerdo + camada do tronco (torção e pose de defesa)
@@ -250,13 +299,15 @@ func pular() -> void:
 	pedir_pulo = true
 
 
-func rolar() -> void:
+func rolar(guardar := true) -> bool:
 	# rolar também cancela um golpe (para desviar no meio da luta) e a recuperação da aparada
 	if (estado != "livre" and not (estado == "atacando" and t_estado > 0.12) and not (estado == "aparando" and t_estado > JANELA_APARAR[1])) or not is_on_floor():
-		return
+		if guardar:
+			_guardar("rolar")
+		return false
 	if vigor <= 0.0:
 		_avisar("Sem fôlego")
-		return
+		return false
 	_gastar(CUSTO_ROLAR)
 	estado = "rolando"
 	t_estado = 0.0
@@ -270,44 +321,77 @@ func rolar() -> void:
 	_soltar_poeira(10)
 	if tem_av:
 		_tocar_av("av_rolar", _dur("av_rolar") / (ROLAR_TEMPO + 0.15), 0.08)
-		return
+		return true
 	var tw := create_tween()
 	corpo.scale = Vector3.ONE * 0.8
 	tw.tween_property(corpo, "rotation:x", TAU, ROLAR_TEMPO)
 	tw.tween_callback(func():
 		corpo.rotation.x = 0.0
 		corpo.scale = Vector3.ONE)
+	return true
 
 
-func atacar() -> void:
+func atacar(guardar := true) -> bool:
 	if estado == "atacando":
-		if t_estado > dur_golpe * 0.35:
+		if t_estado > dur_golpe * AJ.COMBO_ENCADEAR_A_PARTIR:
 			pedir_golpe = true
-		return
+			return true
+		if guardar:
+			_guardar("golpe")
+		return false
 	# logo depois de uma aparada certa já dá para contra-atacar (corta a volta do escudo)
 	if estado == "aparando" and aparou_agora:
 		var t0 := _inimigo_para_estocada()
 		if t0 != null:
 			_estocada(t0)
-		return
+			return true
+		return false
 	if estado != "livre" or not is_on_floor() or agachado:
-		return
+		if guardar and estado in ["rolando", "aparando", "atingido", "guarda_quebrada", "estocada"]:
+			_guardar("golpe")
+		return false
 	# inimigo tonto (aparado) bem na frente: contra-ataque
 	var tonto := _inimigo_para_estocada()
 	if tonto != null:
 		_estocada(tonto)
-		return
+		return true
 	if vigor <= 0.0:
 		_avisar("Sem fôlego")
-		return
+		return false
 	_golpe()
+	return true
+
+
+# BUFFER (como no Hades): apertou um pouco antes da hora -> o comando sai assim que der (até AJ.BUFFER s)
+func _guardar(acao: String) -> void:
+	_buffer = acao
+	_t_buffer = 0.0
+
+
+func _rodar_buffer(delta: float) -> void:
+	if _buffer == "":
+		return
+	_t_buffer += delta
+	if _t_buffer > AJ.BUFFER:
+		_buffer = ""
+		return
+	var ok := false
+	match _buffer:
+		"golpe":
+			ok = atacar(false)
+		"rolar":
+			ok = rolar(false)
+		"aparar":
+			ok = aparar(false)
+	if ok:
+		_buffer = ""
 
 
 func _golpe() -> void:
 	pedir_golpe = false
 	estado = "atacando"
 	t_estado = 0.0
-	combo = (combo + 1) % GOLPES.size() if t_ultimo_golpe < 0.9 else 0
+	combo = (combo + 1) % GOLPES.size() if t_ultimo_golpe < AJ.COMBO_ESQUECE else 0
 	t_ultimo_golpe = 0.0
 	golpe_acertou = false
 	_gastar(CUSTO_GOLPE)
@@ -326,7 +410,11 @@ func _golpe() -> void:
 	else:
 		dur_golpe = 0.55
 		_tocar("attack", 1.3)
-	tocar_som("golpe", -7.0)
+	# espada cortando o ar: o último golpe do combo tem som próprio, mais pesado
+	if combo == GOLPES.size() - 1:
+		tocar_som("corte_pesado", -5.0)
+	else:
+		tocar_som("corte_%d" % (combo % 3), -8.0)
 	_acao("Golpe %d" % (combo + 1))
 
 
@@ -346,6 +434,8 @@ func _physics_process(delta: float) -> void:
 	t_estado += delta
 	_atualizar_vigor(delta)
 	_atualizar_camada(delta)
+	_rodar_buffer(delta)
+	_atualizar_rastro()
 	if estado == "parkour":
 		return
 	if estado in ["aparando", "atingido", "guarda_quebrada", "estocada", "derrubado", "morto"]:
@@ -738,11 +828,13 @@ func defender(sim: bool) -> void:
 	defendendo = sim
 
 
-func aparar() -> void:
+func aparar(guardar := true) -> bool:
 	if not is_on_floor() or escudo == null:
-		return
+		return false
 	if estado != "livre" and not (estado == "atacando" and t_estado > dur_golpe * 0.6):
-		return
+		if guardar and estado in ["atacando", "rolando", "atingido"]:
+			_guardar("aparar")
+		return false
 	_gastar(CUSTO_APARAR)
 	estado = "aparando"
 	aparou_agora = false
@@ -754,6 +846,7 @@ func aparar() -> void:
 		_tocar_av("av_aparar", _dur("av_aparar") / DUR_APARAR, 0.04)
 		anim.seek(0.0, true)
 	_acao("Aparar")
+	return true
 
 
 # focar: mira o inimigo mais perto na frente da câmera; de novo, solta
@@ -929,9 +1022,12 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 	var de_frente := frente.dot(para_ele) > 0.35
 	var ponto := global_position + Vector3.UP * 1.15 + para_ele * 0.45
 	if estado == "aparando" and t_estado >= JANELA_APARAR[0] and t_estado <= JANELA_APARAR[1] and de_frente and not "inaparavel" in tipo:
-		soltar_faiscas(ponto, Color(1.0, 0.92, 0.55), 40)
+		Efeitos.faiscas(ponto, Color(1.0, 0.92, 0.55), 40, 1.3)
+		Efeitos.clarao(ponto, Color(1.0, 0.95, 0.75), 1.1)
 		tocar_som("aparar", -3.0)
-		impacto.emit(0.35)
+		Efeitos.parar(AJ.HITSTOP_APARO)
+		Efeitos.tremer(AJ.TREMOR_APARO, para_ele)
+		Efeitos.vibrar(AJ.VIBRA_APARO)
 		camera_lenta(0.28, 0.3)
 		aparou_agora = true
 		_acao("Aparou!")
@@ -946,22 +1042,31 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 				_tocar_av("av_guarda_quebrada", 1.0, 0.05)
 				anim.seek(0.0, true)
 			_perder_vida(dano * 0.35)
-			soltar_faiscas(ponto, Color(1.0, 0.6, 0.3), 24)
+			Efeitos.faiscas(ponto, Color(1.0, 0.6, 0.3), 24, 1.2)
 			tocar_som("guarda", -4.0)
-			impacto.emit(0.5)
+			tocar_som_var("metal", 3, -6.0)
+			Efeitos.parar(AJ.HITSTOP_GUARDA_QUEBRADA)
+			Efeitos.tremer(AJ.TREMOR_GUARDA_QUEBRADA, para_ele)
+			Efeitos.vibrar(AJ.VIBRA_GUARDA_QUEBRADA)
 			_acao("Guarda quebrada!")
 			return "quebrou"
-		soltar_faiscas(ponto, Color(1.0, 0.8, 0.45), 14)
-		tocar_som("bloqueio", -5.0)
-		impacto.emit(0.15)
+		Efeitos.faiscas(ponto, Color(1.0, 0.8, 0.45), 14)
+		tocar_som_var("metal", 3, -5.0)
+		Efeitos.parar(AJ.HITSTOP_BLOQUEIO)
+		Efeitos.tremer(AJ.TREMOR_BLOQUEIO, para_ele)
 		_acao("Defendeu")
 		return "defendido"
 	# levou o golpe
 	_perder_vida(dano)
 	empurrao = -para_ele * 4.0
-	tocar_som("acerto", -4.0)
-	soltar_faiscas(ponto, Color(0.75, 0.08, 0.06), 18)
-	impacto.emit(0.45)
+	tocar_som_var("apanhou", 3, -3.0)
+	Efeitos.sangue(ponto, -para_ele, 14)
+	Efeitos.faiscas(ponto, Color(0.9, 0.15, 0.1), 10)
+	Efeitos.piscar(visual, 0.14, 0.7, Color(1.0, 0.35, 0.3))
+	var forte := "derruba" in tipo or "pesado" in tipo
+	Efeitos.parar(AJ.HITSTOP_APANHOU_FORTE if forte else AJ.HITSTOP_APANHOU)
+	Efeitos.tremer(AJ.TREMOR_APANHOU * (1.4 if forte else 1.0), para_ele)
+	Efeitos.vibrar(AJ.VIBRA_APANHOU * (2 if forte else 1))
 	if estado != "morto" and "derruba" in tipo:
 		estado = "derrubado"
 		t_estado = 0.0
@@ -1019,11 +1124,17 @@ func _fisica_luta(delta: float) -> void:
 			if not estocada_feita and t_estado >= 0.3:
 				estocada_feita = true
 				if is_instance_valid(alvo_estocada):
-					var dano := _dano_base() * 3.5
+					var dano := _dano_base() * AJ.ESTOCADA_DANO
 					alvo_estocada.levar_estocada(dano, self)
-					soltar_faiscas(alvo_estocada.global_position + Vector3.UP * 1.1, Color(0.8, 0.1, 0.08), 36)
+					var pe: Vector3 = alvo_estocada.global_position + Vector3.UP * 1.1
+					Efeitos.faiscas(pe, Color(1.0, 0.45, 0.15), 36, 1.5)
+					Efeitos.sangue(pe, Vector3(sin(rumo), 0.0, cos(rumo)), 24)
+					Efeitos.clarao(pe, Color(1.0, 0.75, 0.45), 1.8)
 					tocar_som("estocada", -2.0)
-					impacto.emit(0.8)
+					tocar_som("final_impacto", -4.0)
+					Efeitos.parar(AJ.ESTOCADA_HITSTOP)
+					Efeitos.tremer(AJ.ESTOCADA_TREMOR, Vector3(sin(rumo), 0.0, cos(rumo)), 1.0)
+					Efeitos.vibrar(AJ.ESTOCADA_VIBRA)
 					camera_lenta(0.22, 0.25)
 			if t_estado >= 1.05:
 				estado = "livre"
@@ -1040,8 +1151,11 @@ func _dano_base() -> float:
 
 func _acertar_golpe() -> void:
 	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
-	var mult: float = [1.0, 1.1, 1.35][clampi(combo, 0, 2)]
+	var c := clampi(combo, 0, 2)
+	var final := c == GOLPES.size() - 1
+	var mult: float = AJ.DANO_COMBO[c]
 	var algum := false
+	var ponto_forte := Vector3.ZERO
 	for e in get_tree().get_nodes_in_group("inimigos"):
 		if not e.vivo():
 			continue
@@ -1052,12 +1166,42 @@ func _acertar_golpe() -> void:
 		var raio_e: float = e.get("raio_corpo") if e.get("raio_corpo") != null else 0.0
 		if v.length() > ALCANCE_GOLPE + raio_e or (v.length() > 0.6 + raio_e and frente.dot(v.normalized()) < 0.35):
 			continue
-		e.receber_dano(_dano_base() * mult * randf_range(0.92, 1.08), self)
-		soltar_faiscas(e.global_position + Vector3.UP * 1.1 - v.normalized() * 0.3, Color(0.8, 0.12, 0.08), 12)
+		e.receber_dano(_dano_base() * mult * randf_range(0.92, 1.08), self, c)
+		var ponto: Vector3 = e.global_position + Vector3.UP * 1.1 - v.normalized() * (0.3 + raio_e * 0.6)
+		Efeitos.faiscas(ponto, Color(1.0, 0.55, 0.2) if final else Color(1.0, 0.75, 0.4), AJ.FAISCAS_FINAL if final else AJ.FAISCAS_ACERTO, 1.4 if final else 1.0)
+		Efeitos.sangue(ponto, v.normalized(), AJ.SANGUE_ACERTO * (2 if final else 1))
+		ponto_forte = ponto
 		algum = true
 	if algum:
-		tocar_som("acerto", -6.0)
-		impacto.emit(0.2)
+		# IMPACTO: congela um instante (hit stop), treme a câmera para o lado do golpe e faz o som de carne
+		Efeitos.parar(AJ.HITSTOP_COMBO[c])
+		Efeitos.tremer(AJ.TREMOR_COMBO[c], frente, AJ.SOCO_ZOOM_COMBO[c])
+		if final:
+			tocar_som("final_impacto", -2.0)
+			Efeitos.clarao(ponto_forte, Color(1.0, 0.8, 0.5), AJ.CLARAO_FINAL)
+			Efeitos.poeira(global_position + frente * 1.4, 12)
+			Efeitos.vibrar(AJ.VIBRA_GOLPE_FINAL)
+		else:
+			tocar_som_var("carne", 3, -4.0)
+	else:
+		tocar_som("vazio", -14.0)
+
+
+# rastro de luz da espada: aceso só na parte do golpe que corta
+func _atualizar_rastro() -> void:
+	if rastro == null:
+		return
+	var ligar := false
+	if estado == "atacando":
+		ligar = t_estado >= dur_golpe * 0.16 and t_estado <= dur_golpe * 0.6
+	elif estado == "estocada":
+		ligar = t_estado >= 0.18 and t_estado <= 0.42
+	if ligar and not rastro.ligado:
+		var final := estado == "estocada" or combo == GOLPES.size() - 1
+		rastro.ligar(AJ.RASTRO_LARGURA[clampi(combo, 0, 2)] if estado == "atacando" else 1.3,
+			Color(1.0, 0.7, 0.35) if final else Color(0.75, 0.85, 1.0))
+	elif not ligar and rastro.ligado:
+		rastro.desligar()
 
 
 func _inimigo_para_estocada() -> Node3D:
@@ -1088,49 +1232,15 @@ func _estocada(e: Node3D) -> void:
 
 
 # ---------------------------------------------------------------- efeitos
-func _criar_faiscas() -> CPUParticles3D:
-	var f := CPUParticles3D.new()
-	f.emitting = false
-	f.one_shot = true
-	f.amount = 24
-	f.lifetime = 0.45
-	f.explosiveness = 1.0
-	f.spread = 180.0
-	f.initial_velocity_min = 2.5
-	f.initial_velocity_max = 6.0
-	f.gravity = Vector3(0, -9.0, 0)
-	f.damping_min = 2.0
-	f.damping_max = 4.0
-	f.scale_amount_min = 0.4
-	f.scale_amount_max = 1.0
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.07, 0.07)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = (poeira.mesh as QuadMesh).material.albedo_texture
-	qm.material = m
-	f.mesh = qm
-	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	f.top_level = true
-	return f
-
-
 func soltar_faiscas(pos: Vector3, cor: Color, n := 20) -> void:
-	faiscas.global_position = pos
-	faiscas.amount = n
-	var g := Gradient.new()
-	g.set_color(0, Color(cor.r * 1.6, cor.g * 1.6, cor.b * 1.6, 1.0))
-	g.set_color(1, Color(cor, 0.0))
-	faiscas.color_ramp = g
-	faiscas.restart()
-	faiscas.emitting = true
+	Efeitos.faiscas(pos, cor, n)
 
 
 # câmera lenta curtinha (aparada, contra-ataque): o tempo real é contado sem a lentidão
 func camera_lenta(escala: float, segundos: float) -> void:
-	Engine.time_scale = escala
-	get_tree().create_timer(segundos, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+	Efeitos.lento(escala, segundos)
+
+
+# som com variações (ex.: "carne" -> carne_0/1/2)
+func tocar_som_var(nome: String, n: int, vol := -8.0) -> void:
+	tocar_som("%s_%d" % [nome, randi() % n], vol)

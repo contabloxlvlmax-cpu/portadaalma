@@ -1478,6 +1478,13 @@ func _aba_opcoes() -> void:
 	v.add_child(_botao_texto("Gráficos: " + gr.NOMES[gr.nivel()], "icone_lupa", func():
 		gr.trocar()
 		gr.aplicar(get_tree())
+		Efeitos.ler_opcoes()
+		_mostrar_aba()))
+	v.add_child(_botao_texto("Tremor da câmera: " + ("Sim" if Efeitos.tremor_ligado else "Não"), "icone_lupa", func():
+		Efeitos.trocar_opcao("tremor")
+		_mostrar_aba()))
+	v.add_child(_botao_texto("Vibração: " + ("Sim" if Efeitos.vibracao_ligada else "Não"), "icone_lupa", func():
+		Efeitos.trocar_opcao("vibracao")
 		_mostrar_aba()))
 	for d in destinos:
 		var cena: String = d[1]

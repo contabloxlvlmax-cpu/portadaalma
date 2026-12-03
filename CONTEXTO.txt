@@ -1198,3 +1198,27 @@ CONVERSA 17:25 02/12: "em português" — a resposta da etapa 61 saiu em inglês
 ==== PEDIDO 14:58 de 03/12 — GRANDE MELHORIA DE GAME FEEL (7 etapas, esperar OK a cada uma) ====
 1 Combate (hit stop, tremor, flash/reação, faíscas, rastro, combo forte, buffer, sons distintos) 2 Defesa (aparo câmera lenta+clarão, esquiva i-frames, esquiva perfeita) 3 Chefes (intro, preparação visível, fúria, morte épica) 4 Movimento/câmera (acel., passos por piso, câmera não atravessa parede) 5 Recompensas (itens voando, números/barras animadas, level up, baú) 6 Mundo (rotina NPC, vento, fumaça, folhas, sons, música por situação) 7 Interface (botões reagem, dano atrasado, vibração, borda vermelha). Regras: desempenho (pooling, opção gráfica), valores centralizados, desligar tremor e vibração.
 ANÁLISE do que já existe: heroi.gd tem combo 3 golpes (mult 1/1.1/1.35), buffer só do golpe (depois de 35%), escudo/aparo (janela 0.05-0.27, câmera lenta 0.28x0.3s), estocada, esquiva com invencível 0.03-0.4 s, sinal impacto->camera.tremer (seno simples), UM CPUParticles de faíscas que reinicia (2º acerto apaga o 1º), camera_lenta mexe direto no Engine.time_scale. Sem hit stop, sem flash no inimigo, sem rastro, som "acerto" igual para herói e inimigo, sem som de golpe no vazio, sem vibração, sem opções de tremor/vibração. Valores espalhados em constantes do heroi.gd/inimigo.gd/chefe.gd. Plano da etapa 1 enviado, aguardando OK.
+
+==== ETAPA 62 — GAME FEEL 1/7: COMBATE (OK do usuário 15:11 de 03/12: "pode, atualiza o jogo aí") ====
+- NOVO aventura/ajustes_combate.gd: PAINEL com todos os números (dano/hit stop/tremor/soco de zoom/empurrão/largura do
+  rastro por golpe do combo, estocada, vigor e custos, buffer, apanhar/bloqueio/guarda quebrada/aparo, flash, partículas, vibração).
+- NOVO autoload "Efeitos" (aventura/efeitos.gd): parar(seg)=hit stop (time_scale 0.03, tempo real) e lento(escala,seg) num
+  controle só (pega a menor escala ativa; não brigam mais); tremer(forca, dir, soco) -> camera.tremer_dir; vibrar(ms)
+  (Input.vibrate_handheld, só "mobile"); POOLS reaproveitados: 10 faíscas, 6 sangue, 6 poeira, 4 clarões (Leve = metade);
+  piscar(no) = material_overlay branco que some (shader aditivo); esmagar(visual). Opções config [geral] tremor / vibracao.
+- heroi.gd: constantes de vigor vêm do painel; BUFFER de comandos (atacar/rolar/aparar devolvem bool e guardam o toque
+  por AJ.BUFFER=0,28 s; _rodar_buffer no _physics_process); combo engata a partir de 20% do golpe; sons novos de corte
+  (corte_0..2 e corte_pesado no 3º); acerto = hit stop + tremor com direção + carne_0..2 + faíscas + sangue; golpe final =
+  hit stop 0,115 s, soco de zoom, clarão, poeira, final_impacto, vibra; erro = som "vazio"; apanhar = apanhou_0..2, pisca
+  vermelho, hit stop, tremor, vibra (mais forte em golpe que derruba); bloqueio = metal_0..2 + hit stop; guarda quebrada e
+  aparo (hit stop + clarão + vibra + câmera lenta) e estocada mais fortes. O emissor único de faíscas saiu (usa Efeitos).
+- NOVO aventura/rastro_espada.gd: fita de luz (ImmediateMesh, 12 amostras) presa a 2 marcadores no osso RightHand; a ponta é
+  achada pelo vértice da malha "espada" mais longe da mão. Acende de 16% a 60% do golpe; golpe final mais largo e dourado.
+- inimigo.gd/chefe.gd: receber_dano(valor, de, golpe := -1): inimigo pisca, amassa e é empurrado (AJ.EMPURRAO_COMBO; o 3º
+  empurra até no meio do golpe dele); chefe só pisca (e amassa de leve no 3º).
+- camera.gd: registra em Efeitos.camera; tremor forca² + tranco para o lado do golpe + soco de zoom (FOV), em tempo real
+  (treme durante o hit stop); respeita a opção. hud.gd Opções: "Tremor da câmera: Sim/Não" e "Vibração: Sim/Não".
+- NOVO ferramentas/aventura/sons_combate.py -> aventura/sons/ corte_0..2, corte_pesado, carne_0..2, final_impacto,
+  apanhou_0..2, metal_0..2, vazio.
+- Testes: teste/teste_luta.tscn (com xvfb + opengl3; sem tela ele trava esperando quadro) -> TESTE OK. NOVO teste/foto_combate.tscn
+  (env SHOTS, CENA, HORA): fotografa o golpe 1 e o golpe final no impacto.

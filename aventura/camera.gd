@@ -18,6 +18,9 @@ var t_sem_mexer := 9.0
 var _primeiro := true
 var marca: Sprite3D
 var _tremor := 0.0
+var _empurro := Vector2.ZERO      # tranco da câmera para o lado do golpe (some rápido)
+var _soco := 0.0                  # "soco" de zoom (golpe pesado)
+const FOV := 62.0
 var _foco_antes: Node3D
 var _lado := 0.0
 
@@ -31,7 +34,8 @@ func _ready() -> void:
 	braco.shape = esf
 	add_child(braco)
 	cam = Camera3D.new()
-	cam.fov = 62.0
+	cam.fov = FOV
+	Efeitos.camera = self
 	cam.near = 0.1
 	cam.far = 100.0          # NÃO desenha nada além de 100 m (era 300: via até as montanhas do fim do mapa); a névoa esconde o corte
 	braco.add_child(cam)
@@ -65,7 +69,19 @@ func atras_do_heroi() -> void:
 
 
 func tremer(forca: float) -> void:
+	if not Efeitos.tremor_ligado:
+		return
 	_tremor = maxf(_tremor, forca)
+
+
+# tremor com direção (vem do Efeitos): a câmera dá um tranco para o lado do golpe e treme;
+# soco > 0 aperta o zoom um instante (golpe pesado, como no God of War)
+func tremer_dir(forca: float, dir: Vector3, soco := 0.0) -> void:
+	tremer(forca)
+	if dir.length() > 0.01:
+		var direita := Vector3(cos(yaw), 0.0, -sin(yaw))
+		_empurro += Vector2(dir.normalized().dot(direita), -0.35) * forca * 0.16
+	_soco = maxf(_soco, soco)
 
 
 func _focado() -> Node3D:
@@ -115,12 +131,24 @@ func _process(delta: float) -> void:
 	_lado = lerpf(_lado, 0.6 if f != null else 0.0, clampf(delta * 4.0, 0.0, 1.0))
 	cam.h_offset = _lado
 	cam.v_offset = 0.0
-	# tremor (some rápido)
+	# tremor (some rápido): mais forte no começo (forca²), e o tranco para o lado do golpe
+	# usa o tempo REAL: no hit stop o jogo congela mas a câmera continua tremendo (sente o impacto)
+	var dt_real := 1.0 / maxf(Engine.get_frames_per_second(), 20.0)
 	if _tremor > 0.001:
 		var t := Time.get_ticks_msec() * 0.06
-		cam.h_offset += sin(t * 1.7) * _tremor * 0.12
-		cam.v_offset = cos(t * 2.3) * _tremor * 0.09
-		_tremor = move_toward(_tremor, 0.0, delta * 2.2)
+		var k := _tremor * _tremor
+		cam.h_offset += sin(t * 1.7) * k * 0.2
+		cam.v_offset = cos(t * 2.3) * k * 0.15
+		_tremor = move_toward(_tremor, 0.0, dt_real * 2.4)
+	if _empurro.length() > 0.0005:
+		cam.h_offset += _empurro.x
+		cam.v_offset += _empurro.y
+		_empurro = _empurro.move_toward(Vector2.ZERO, dt_real * 1.6)
+	if _soco > 0.001:
+		cam.fov = FOV * (1.0 - 0.09 * sin(minf(_soco, 1.0) * PI * 0.5))
+		_soco = move_toward(_soco, 0.0, dt_real * 4.5)
+	elif cam.fov != FOV:
+		cam.fov = FOV
 	# marca do alvo
 	marca.visible = f != null
 	if f != null:

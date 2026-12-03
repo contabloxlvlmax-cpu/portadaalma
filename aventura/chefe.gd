@@ -335,9 +335,13 @@ func pode_estocada() -> bool:
 	return estado == "tonto"
 
 
-func receber_dano(valor: float, de: Node3D) -> void:
+func receber_dano(valor: float, de: Node3D, golpe := -1) -> void:
 	if not vivo() or estado in ["caido", "estocado", "transformar"]:
 		return
+	# pisca em branco (o chefe é grande e firme: não é empurrado; só treme um pouco no último golpe do combo)
+	Efeitos.piscar(visual, 0.1, 0.6)
+	if golpe == 2:
+		Efeitos.esmagar(visual, 0.05)
 	if estado == "poder":
 		valor *= 0.35                # juntando poder: a armadura de brasa segura quase tudo...
 		golpes_no_poder += 1         # ...mas apanhar muito interrompe

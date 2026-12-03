@@ -12,6 +12,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 ErrosNaTela="*res://aventura/erros_na_tela.gd"
+Efeitos="*res://aventura/efeitos.gd"
 
 [display]
 

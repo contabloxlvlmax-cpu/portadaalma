@@ -11,6 +11,8 @@ extends CharacterBody3D
 
 signal morreu(quem: Node3D)
 
+const AJ := preload("res://aventura/ajustes_combate.gd")   # painel de ajustes do combate
+
 var nome := "Cavaleiro Sombrio"
 var nivel := 5
 var vida_max := 240.0
@@ -153,24 +155,34 @@ func pode_estocada() -> bool:
 	return estado == "tonto"
 
 
-func receber_dano(valor: float, de: Node3D) -> void:
+# golpe = qual golpe do combo do herói (0, 1, 2 = o último, mais forte); -1 = outro dano
+func receber_dano(valor: float, de: Node3D, golpe := -1) -> void:
 	if not vivo() or estado in ["caido", "estocado"]:
 		return
 	vida -= valor
 	t_mostrar = 4.0
-	_numero(valor)
+	var final := golpe == 2
+	_numero(valor, final)
+	# reação que se vê: pisca em branco e "amassa" (mesmo no meio do golpe dele)
+	Efeitos.piscar(visual)
+	Efeitos.esmagar(visual, AJ.ESMAGAR * (1.7 if final else 1.0))
+	var tranco := (global_position - de.global_position) * Vector3(1, 0, 1)
+	tranco = tranco.normalized() * (AJ.EMPURRAO_COMBO[golpe] if golpe >= 0 else 2.5)
 	if vida <= 0.0:
+		velocity += tranco
 		_morrer(de)
 		return
 	heroi = de as CharacterBody3D
-	# no meio do golpe não para (como no Dark Souls: troca de golpes); senão sente o golpe
+	# no meio do golpe não para (como no Dark Souls: troca de golpes); só o último do combo empurra mesmo assim
 	if estado == "golpe":
+		if final:
+			velocity += tranco * 0.5
 		return
 	if estado == "tonto":
 		return
 	_mudar("dor")
 	_tocar("av_dor", 1.0, 0.04, true)
-	velocity += (global_position - de.global_position).normalized() * 2.5
+	velocity += tranco
 
 
 func preparar_estocada(de: Node3D) -> void:
