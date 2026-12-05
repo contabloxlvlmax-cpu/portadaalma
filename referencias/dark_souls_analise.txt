@@ -1,0 +1,44 @@
+ANÁLISE DE REFERÊNCIA — DARK SOULS REMASTERED (2 gravações do usuário, 05/12/2026)
+Vídeo A (10,6 s): lança, contra 2 mortos-vivos no jardim. Vídeo B (23,9 s): espada reta + escudo, terraço da igreja.
+Medido quadro a quadro (12 quadros/s nas lutas) + medição de movimento entre quadros. Prancha: prancha_dark_souls.jpg.
+(Pasta tem .gdignore: a Godot não importa nada daqui.)
+
+TEMPOS DOS GOLPES (aproximados)
+- Estocada de lança: preparo ~0,4 s (recua a arma, abaixa o corpo) -> acerto -> recuperação ~0,3 s. Uma a cada ~0,75 s.
+- Corte de espada: ~0,4 s do começo até acertar. O personagem DÁ UM PASSO para a frente em todo golpe (0,5 a 1 m).
+- Golpe pesado de cima: abaixa, ergue a espada e SEGURA NO ALTO ~0,1 s (aviso), desce rápido. Total ~0,4 s.
+- O golpe não é cancelado no meio: quem aperta, se compromete. Esse é o "peso" do Dark Souls.
+
+O QUE ACONTECE NO ACERTO
+- Hit stop: QUASE NENHUM em acerto normal (no vídeo A, a 57 fps, a imagem continua andando no impacto).
+  Só houve uma parada de ~0,15 s quando a lança bateu no escudo do inimigo.
+- Tremor de câmera: NENHUM nos golpes normais.
+- Rastro da espada: NÃO EXISTE fita de luz. Só borrão de movimento na lâmina (cópias fantasmas).
+- Carne: jato de sangue vermelho escuro em forma de fita, fica ~0,5 s e escorre.
+- Metal/escudo/pedra: faíscas laranja finas em leque; no golpe pesado, uma estrela de faíscas + nuvem de poeira cinza.
+- Bloqueio com escudo: clarão azul-esverdeado transparente no escudo.
+- Inimigo: reação pequena (encolhe, recua um pouco). Golpe que mata ARREMESSA o corpo ~2 m e ele cai solto (boneco de pano).
+- Número de dano: pequeno, branco, em cima da barrinha vermelha do inimigo. SOMA durante o combo (21->42, 69->139, 93->174)
+  e some ~2-3 s depois do último golpe. A barra do inimigo só aparece depois do 1º acerto.
+
+VIGOR (barra verde)
+- Cada golpe gasta ~15-20% da barra. 3-4 golpes seguidos quase zeram.
+- O pedaço perdido fica AMARELO por ~0,5 s e depois some (barra atrasada). Recupera rápido quando para de atacar.
+
+MOVIMENTO E CÂMERA
+- Câmera atrás e acima (olha para baixo ~25-30°), personagem no terço de baixo da tela, ~4-5 m de distância.
+- Mira travada: anel branco pequeno no peito do inimigo; o herói anda devagar de lado (circula) com escudo erguido, sempre virado pra ele.
+- Correndo: corpo inclinado pra frente, arma baixa. Câmera gira suave; ao soltar a mira depois de matar, gira rápido para onde o herói vai.
+
+CURA (ESTUS)
+- Para no lugar, bebe (~1,3 s, vulnerável), brilho dourado no corpo, a vida sobe aos poucos, contador 6->5.
+
+RECOMPENSA
+- Inimigo morto: "+60"/"+80" aparece ao lado do contador de almas, e o contador SOBE CONTANDO (2460->2466->2496->2528->2540).
+
+NÃO APARECEU NOS VÍDEOS: rolamento/esquiva, aparo (parry), chefe. Para as etapas 2 e 3 vale gravar isso.
+
+CONCLUSÃO PARA O SOULGATE
+O Dark Souls passa peso pela ANIMAÇÃO e pelo COMPROMISSO (preparo visível, passo à frente, não cancela, vigor), não por efeito
+chamativo. A etapa 62 (hit stop + tremor + rastro em todo golpe) está mais perto de Hades/God of War. Opção: "modo Souls" =
+golpes 1 e 2 sem tremor e quase sem hit stop, rastro bem fraco; efeitos fortes só no golpe final, no pesado e no aparo.

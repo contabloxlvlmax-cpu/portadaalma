@@ -1222,3 +1222,14 @@ ANÁLISE do que já existe: heroi.gd tem combo 3 golpes (mult 1/1.1/1.35), buffe
   apanhou_0..2, metal_0..2, vazio.
 - Testes: teste/teste_luta.tscn (com xvfb + opengl3; sem tela ele trava esperando quadro) -> TESTE OK. NOVO teste/foto_combate.tscn
   (env SHOTS, CENA, HORA): fotografa o golpe 1 e o golpe final no impacto.
+
+==== CONVERSA 05/12 — REFERÊNCIA DO DARK SOULS REMASTERED ====
+19:20 Perguntou se consigo ver vídeo do YouTube: por link NÃO (YouTube bloqueia download daqui, pede login); só legenda/descrição.
+  Arquivo de vídeo mandado no chat SIM: corto em quadros e analiso. Não escuto o som. Uso como referência de tempo/regra, não copio nada.
+20:27 Mandou 2 gravações de tela do Dark Souls Remastered e pediu análise fria (animação, movimento, gameplay, estilo).
+  Feito: análise quadro a quadro + medição de movimento. Salvo em referencias/dark_souls_analise.txt e referencias/prancha_dark_souls.jpg
+  (pasta com .gdignore). Principais achados: preparo ~0,4 s visível, passo à frente em todo golpe, golpe não cancela, QUASE SEM hit stop
+  e SEM tremor nos golpes normais, sem fita de luz na espada (só borrão), sangue em fita / faísca laranja em metal / estrela de faíscas
+  + poeira no pesado, número de dano que soma no combo, vigor com pedaço amarelo atrasado, câmera alta atrás, anel de mira,
+  estus parado com brilho dourado, contador de almas que sobe contando, morto é arremessado e cai solto.
+  Sugerido "modo Souls" (efeitos fortes só no final/pesado/aparo). Ainda falta o OK da etapa 1. Pedi vídeo de rolamento, aparo e chefe.
