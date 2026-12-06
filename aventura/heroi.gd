@@ -54,8 +54,12 @@ var _sons := {}
 var _vozes: Array = []
 var _t_passo := 0.0
 var poeira: CPUParticles3D
-# ataque (por enquanto só o golpe e a animação; o dano vem com os monstros)
-const GOLPES := ["av_golpe_a", "av_golpe_b", "av_golpe_c"]
+# ataque: cada ARMA tem seus golpes (animação + fases de tempo) no painel AJ.ARMAS
+var arma: String = AJ.ARMA_PADRAO
+var golpes: Array = AJ.ARMAS[AJ.ARMA_PADRAO]["golpes"]
+var g_atual: Dictionary = {}               # golpe em andamento (um item de golpes)
+var _passo_vel := 0.0                      # velocidade do passo à frente do golpe atual
+var _passo_janela := Vector2.ZERO          # de onde até onde (posição da animação) o herói anda
 var combo := -1
 var dur_golpe := 0.6
 var pedir_golpe := false
@@ -301,7 +305,8 @@ func pular() -> void:
 
 func rolar(guardar := true) -> bool:
 	# rolar também cancela um golpe (para desviar no meio da luta) e a recuperação da aparada
-	if (estado != "livre" and not (estado == "atacando" and t_estado > 0.12) and not (estado == "aparando" and t_estado > JANELA_APARAR[1])) or not is_on_floor():
+	# como no Dark Souls o golpe NÃO se cancela: só dá para rolar depois que a lâmina acertou
+	if (estado != "livre" and not (estado == "atacando" and _golpe_depois_do_impacto()) and not (estado == "aparando" and t_estado > JANELA_APARAR[1])) or not is_on_floor():
 		if guardar:
 			_guardar("rolar")
 		return false
@@ -333,7 +338,7 @@ func rolar(guardar := true) -> bool:
 
 func atacar(guardar := true) -> bool:
 	if estado == "atacando":
-		if t_estado > dur_golpe * AJ.COMBO_ENCADEAR_A_PARTIR:
+		if _pos_golpe() > AJ.COMBO_ENCADEAR_A_PARTIR:
 			pedir_golpe = true
 			return true
 		if guardar:
@@ -391,7 +396,8 @@ func _golpe() -> void:
 	pedir_golpe = false
 	estado = "atacando"
 	t_estado = 0.0
-	combo = (combo + 1) % GOLPES.size() if t_ultimo_golpe < AJ.COMBO_ESQUECE else 0
+	combo = (combo + 1) % golpes.size() if t_ultimo_golpe < AJ.COMBO_ESQUECE else 0
+	g_atual = golpes[combo]
 	t_ultimo_golpe = 0.0
 	golpe_acertou = false
 	_gastar(CUSTO_GOLPE)
@@ -402,20 +408,95 @@ func _golpe() -> void:
 	elif d.length() > 0.2:
 		rumo = atan2(d.x, d.z)
 		visual.rotation.y = rumo
-	if tem_av:
-		var nome: String = GOLPES[combo]
-		dur_golpe = _dur(nome) / 1.35
-		_tocar_av(nome, 1.35, 0.06)
+	var nome: String = g_atual["anim"]
+	if tem_av and anim.has_animation("av/" + nome):
+		var fases: Array = g_atual["fases"]
+		dur_golpe = _tempo_real(0.0, float(g_atual["fim"]))
+		_tocar_av(nome, float(fases[0][1]), 0.06)
 		anim.seek(0.0, true)
 	else:
 		dur_golpe = 0.55
 		_tocar("attack", 1.3)
+	# passo à frente: começa no fim do preparo e vai até a lâmina acertar
+	var ini := maxf(float(g_atual["fases"][0][0]) - 0.08, 0.0)
+	_passo_janela = Vector2(ini, float(g_atual["impacto"]))
+	_passo_vel = minf(float(g_atual["passo"]) / maxf(_tempo_real(_passo_janela.x, _passo_janela.y), 0.05), 6.0)
+	if _inimigo_colado():
+		_passo_vel = 0.0
 	# espada cortando o ar: o último golpe do combo tem som próprio, mais pesado
-	if combo == GOLPES.size() - 1:
+	if combo == golpes.size() - 1:
 		tocar_som("corte_pesado", -5.0)
 	else:
 		tocar_som("corte_%d" % (combo % 3), -8.0)
 	_acao("Golpe %d" % (combo + 1))
+
+
+# ---------------------------------------------------------------- fases do golpe (por arma)
+func trocar_arma(nome: String) -> void:
+	if not AJ.ARMAS.has(nome):
+		return
+	arma = nome
+	golpes = AJ.ARMAS[nome]["golpes"]
+	combo = -1
+
+
+# posição do golpe atual: 0 = começo da animação, 1 = fim
+func _pos_golpe() -> float:
+	if estado != "atacando":
+		return 1.0
+	if tem_av and anim and anim.current_animation == "av/" + str(g_atual.get("anim", "")):
+		var L := anim.current_animation_length
+		return anim.current_animation_position / L if L > 0.0 else 1.0
+	return t_estado / maxf(dur_golpe, 0.05)
+
+
+func _vel_fase(p: float) -> float:
+	for f in g_atual.get("fases", []):
+		if p < float(f[0]):
+			return float(f[1])
+	return float(g_atual["fases"].back()[1]) if g_atual.has("fases") else 1.3
+
+
+# quanto tempo de verdade (s) a animação leva para ir de p0 até p1, com as velocidades das fases
+func _tempo_real(p0: float, p1: float) -> float:
+	var L := _dur(str(g_atual.get("anim", "")))
+	var t := 0.0
+	var de := 0.0
+	for f in g_atual.get("fases", []):
+		var ate := float(f[0])
+		var a := maxf(de, p0)
+		var b := minf(ate, p1)
+		if b > a:
+			t += (b - a) * L / maxf(float(f[1]), 0.05)
+		de = ate
+	return t
+
+
+# começo do corte = fim da última fase antes do impacto (pula o preparo e a pausa no alto)
+func _inicio_corte() -> float:
+	var ini := 0.0
+	for f in g_atual.get("fases", []):
+		if float(f[0]) < float(g_atual.get("impacto", 0.4)):
+			ini = float(f[0])
+	return ini
+
+
+func _golpe_depois_do_impacto() -> bool:
+	return golpe_acertou and _pos_golpe() >= float(g_atual.get("impacto", 0.4)) + AJ.ROLAR_DEPOIS_DO_IMPACTO
+
+
+# inimigo já colado na frente: não dá o passo (não empurra nem atravessa)
+func _inimigo_colado() -> bool:
+	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
+	for e in get_tree().get_nodes_in_group("inimigos"):
+		if not e.vivo():
+			continue
+		var v: Vector3 = e.global_position - global_position
+		v.y = 0.0
+		var raio_e: float = e.get("raio_corpo") if e.get("raio_corpo") != null else 0.0
+		if v.length() < raio_e + 1.0 and (v.length() < 0.3 or frente.dot(v.normalized()) > 0.3):
+			return true
+	return false
 
 
 func _direcao() -> Vector3:
@@ -445,21 +526,27 @@ func _physics_process(delta: float) -> void:
 		_perdeu_foco()
 	t_ultimo_golpe += delta
 	if estado == "atacando":
-		# no golpe o herói quase para (dá um passinho para frente no começo)
+		# fases do golpe (painel AJ.ARMAS): preparo lento -> corte rápido -> recuperação
+		var p := _pos_golpe()
+		if tem_av and anim:
+			anim.speed_scale = _vel_fase(p)
+		# a arma "leva" o corpo: um passo para a frente junto com o corte; no preparo fica plantado
 		var f := Vector3(sin(rumo), 0.0, cos(rumo))
-		var passo := 2.2 if t_estado < 0.15 else 0.0
-		velocity.x = move_toward(velocity.x, f.x * passo, 40.0 * delta)
-		velocity.z = move_toward(velocity.z, f.z * passo, 40.0 * delta)
+		var passo := _passo_vel if p >= _passo_janela.x and p < _passo_janela.y else 0.0
+		if passo > 0.0 and _inimigo_colado():
+			_passo_vel = 0.0
+			passo = 0.0
+		velocity.x = move_toward(velocity.x, f.x * passo, 60.0 * delta)
+		velocity.z = move_toward(velocity.z, f.z * passo, 60.0 * delta)
 		velocity.y -= GRAVIDADE * delta
 		move_and_slide()
-		if not golpe_acertou and t_estado >= dur_golpe * 0.36:
+		if not golpe_acertou and p >= float(g_atual.get("impacto", 0.4)):
 			golpe_acertou = true
 			_acertar_golpe()
-		if t_estado >= dur_golpe * 0.8:
-			if pedir_golpe:
-				_golpe()
-			elif t_estado >= dur_golpe:
-				estado = "livre"
+		if p >= float(g_atual.get("encadeia", 0.8)) and pedir_golpe:
+			_golpe()
+		elif p >= float(g_atual.get("fim", 1.0)):
+			estado = "livre"
 		return
 	if estado == "rolando":
 		var k := 1.0 - 0.45 * (t_estado / ROLAR_TEMPO)
@@ -831,7 +918,7 @@ func defender(sim: bool) -> void:
 func aparar(guardar := true) -> bool:
 	if not is_on_floor() or escudo == null:
 		return false
-	if estado != "livre" and not (estado == "atacando" and t_estado > dur_golpe * 0.6):
+	if estado != "livre" and not (estado == "atacando" and _golpe_depois_do_impacto()):
 		if guardar and estado in ["atacando", "rolando", "atingido"]:
 			_guardar("aparar")
 		return false
@@ -1152,7 +1239,7 @@ func _dano_base() -> float:
 func _acertar_golpe() -> void:
 	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
 	var c := clampi(combo, 0, 2)
-	var final := c == GOLPES.size() - 1
+	var final := c == golpes.size() - 1
 	var mult: float = AJ.DANO_COMBO[c]
 	var algum := false
 	var ponto_forte := Vector3.ZERO
@@ -1193,13 +1280,17 @@ func _atualizar_rastro() -> void:
 		return
 	var ligar := false
 	if estado == "atacando":
-		ligar = t_estado >= dur_golpe * 0.16 and t_estado <= dur_golpe * 0.6
+		# só no corte (do fim do preparo até logo depois do impacto)
+		var p := _pos_golpe()
+		ligar = p >= _inicio_corte() and p <= float(g_atual.get("impacto", 0.4)) + 0.1
 	elif estado == "estocada":
 		ligar = t_estado >= 0.18 and t_estado <= 0.42
 	if ligar and not rastro.ligado:
-		var final := estado == "estocada" or combo == GOLPES.size() - 1
-		rastro.ligar(AJ.RASTRO_LARGURA[clampi(combo, 0, 2)] if estado == "atacando" else 1.3,
-			Color(1.0, 0.7, 0.35) if final else Color(0.75, 0.85, 1.0))
+		var final := estado == "estocada" or combo == golpes.size() - 1
+		var c := clampi(combo, 0, 2)
+		rastro.ligar(AJ.RASTRO_LARGURA[c] if estado == "atacando" else 1.3,
+			Color(1.0, 0.7, 0.35) if final else Color(0.75, 0.85, 1.0),
+			AJ.RASTRO_FORCA[c] if estado == "atacando" else 0.8)
 	elif not ligar and rastro.ligado:
 		rastro.desligar()
 

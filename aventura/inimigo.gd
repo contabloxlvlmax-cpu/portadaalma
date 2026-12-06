@@ -169,7 +169,8 @@ func receber_dano(valor: float, de: Node3D, golpe := -1) -> void:
 	var tranco := (global_position - de.global_position) * Vector3(1, 0, 1)
 	tranco = tranco.normalized() * (AJ.EMPURRAO_COMBO[golpe] if golpe >= 0 else 2.5)
 	if vida <= 0.0:
-		velocity += tranco
+		# golpe que mata ARREMESSA o corpo (Dark Souls): desliza ~2 m e cai solto
+		velocity = tranco.normalized() * AJ.EMPURRAO_MORTE * (1.2 if final else 1.0)
 		_morrer(de)
 		return
 	heroi = de as CharacterBody3D
@@ -198,6 +199,7 @@ func levar_estocada(valor: float, de: Node3D) -> void:
 	_numero(valor, true)
 	velocity = (global_position - de.global_position).normalized() * 3.0
 	if vida <= 0.0:
+		velocity = velocity.normalized() * AJ.EMPURRAO_MORTE * 1.2
 		_morrer(de)
 		return
 	_mudar("caido")
@@ -350,7 +352,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, quer.x, acel * delta)
 	velocity.z = move_toward(velocity.z, quer.z, acel * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVIDADE * delta
-	if estado != "morto":
+	if estado != "morto" or t_estado < 1.5:
 		move_and_slide()
 	_mover_brilho()
 

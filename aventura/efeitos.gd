@@ -209,7 +209,7 @@ func _nova_faisca() -> Node3D:
 
 
 func _novo_sangue() -> Node3D:
-	var f := _base_particula(12, 0.55, 0.09, false)
+	var f := _base_particula(12, 0.75, 0.09, false)
 	f.spread = 35.0
 	f.initial_velocity_min = 1.8
 	f.initial_velocity_max = 4.2

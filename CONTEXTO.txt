@@ -1233,3 +1233,20 @@ ANÁLISE do que já existe: heroi.gd tem combo 3 golpes (mult 1/1.1/1.35), buffe
   + poeira no pesado, número de dano que soma no combo, vigor com pedaço amarelo atrasado, câmera alta atrás, anel de mira,
   estus parado com brilho dourado, contador de almas que sobe contando, morto é arremessado e cai solto.
   Sugerido "modo Souls" (efeitos fortes só no final/pesado/aparo). Ainda falta o OK da etapa 1. Pedi vídeo de rolamento, aparo e chefe.
+
+==== ETAPA 63 — "MODO SOULS" NA ETAPA 1 (pedido 20:52 de 05/12: "Aplique") ====
+Usuário lembrou: no Dark Souls CADA ARMA tem animação própria (lança é uma, espada+escudo é outra).
+- ajustes_combate.gd: NOVO bloco ARMAS (ARMA_PADRAO "espada"): cada golpe = anim + FASES [até onde (0-1 da animação), velocidade]
+  + impacto + passo (m) + encadeia + fim. Espada: golpe_a [0.33@0.55, 0.56@1.3, 1@1.15] impacto 0.52 passo 0.55;
+  golpe_b [0.30@0.55, 0.52@1.3, 1@1.15] impacto 0.48 passo 0.6; golpe_c [0.26@1.45, 0.31@0.8 (pausa no alto), 0.37@1.4, 0.72@2.0]
+  impacto 0.345 passo 0.9 fim 0.72. Impactos MEDIDOS na animação (pico de velocidade da mão direita). Para nova arma: copiar bloco.
+  ACHADO: antes o dano saía em 36% do golpe, ANTES de a espada se mexer (golpe_a corta de 33% a 70%, pico 55%).
+- Modo Souls: HITSTOP [0,0,0.07], TREMOR [0,0,0.32], SOCO_ZOOM [0,0,0.4], EMPURRAO [0.9,1.1,3.5], RASTRO_FORCA [0.2,0.2,0.55]
+  (rastro quase só um borrão), FLASH_FORCA 0.45, ESMAGAR 0.05, FAISCAS 8, SANGUE 12 (vida 0.75 s), VIBRA_FINAL 30.
+  ROLAR_DEPOIS_DO_IMPACTO 0.06: golpe NÃO se cancela (rolar/aparar só depois que a lâmina acerta; o toque fica guardado no buffer).
+  EMPURRAO_MORTE 6.5: golpe que mata arremessa o inimigo (~2,5 m) e ele cai solto (inimigo.gd: move_and_slide até 1,5 s no "morto").
+- heroi.gd: var arma/golpes/g_atual, trocar_arma(nome), _pos_golpe(), _vel_fase(), _tempo_real(), _inicio_corte(),
+  _golpe_depois_do_impacto(), _inimigo_colado() (não dá o passo se o inimigo já está colado). Passo à frente do fim do preparo até o
+  impacto. rastro_espada.gd: ligar(largura, cor, brilho).
+- NOVO teste/medir_golpe.tscn: golpe 1 acerta em ~0,35-0,40 s (dura 0,55), golpe 2 0,42 s (0,62), pesado 0,57 s (0,97); passo
+  0,6-0,9 m; não rola no preparo; morto arremessado 2,47 m -> TESTE OK. teste_luta -> TESTE OK.
