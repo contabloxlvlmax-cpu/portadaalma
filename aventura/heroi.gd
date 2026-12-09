@@ -71,7 +71,7 @@ var _recarga_esquiva := 0.0
 
 # ---------------------------------------------------------------- luta: escudo, aparar, foco
 const AJ := preload("res://aventura/ajustes_combate.gd")   # painel de ajustes do combate (game feel)
-const VIGOR_MAX := AJ.VIGOR_MAX
+var VIGOR_MAX: float = AJ.VIGOR_MAX      # fôlego máximo: vem do atributo Fôlego da ficha (Dark Souls)
 const CUSTO_GOLPE := AJ.CUSTO_GOLPE
 const CUSTO_ROLAR := AJ.CUSTO_ROLAR
 const CUSTO_APARAR := AJ.CUSTO_APARAR
@@ -527,6 +527,9 @@ func _physics_process(delta: float) -> void:
 	if foco != null and not _focado():
 		_perdeu_foco()
 	t_ultimo_golpe += delta
+	if ficha != null and "folego_max" in ficha and VIGOR_MAX != float(ficha.folego_max):
+		VIGOR_MAX = float(ficha.folego_max)
+		vigor = minf(vigor, VIGOR_MAX)
 	bonus_esquiva = maxf(bonus_esquiva - delta, 0.0)
 	_recarga_esquiva = maxf(_recarga_esquiva - delta, 0.0)
 	if estado == "atacando":
@@ -1049,7 +1052,7 @@ func _atualizar_vigor(delta: float) -> void:
 
 # ---------------------------------------------------------------- vida
 func vida_max() -> float:
-	return float(ficha.hp_max) if ficha != null else 300.0
+	return float(ficha.hp_max) if ficha != null else 594.0
 
 
 func vida_atual() -> float:
@@ -1104,7 +1107,7 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 	if estado == "derrubado" and t_estado < 1.35:
 		return "nada"                    # no chão / levantando: não apanha de novo (como no Dark Souls)
 	if ficha != null and "defesa" in ficha:
-		dano *= 60.0 / (60.0 + float(ficha.defesa))
+		dano *= AJ.DEFESA_BASE / (AJ.DEFESA_BASE + float(ficha.defesa))
 	if estado == "rolando" and t_estado > AJ.ROLAR_INVENCIVEL[0] and t_estado < AJ.ROLAR_INVENCIVEL[1]:
 		# desviou no último instante (o golpe chegou logo no começo do rolamento) = ESQUIVA PERFEITA
 		if t_estado <= AJ.ESQUIVA_PERFEITA_ATE and _recarga_esquiva <= 0.0:
@@ -1129,7 +1132,8 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 		_acao("Aparou!")
 		return "aparado"
 	if segurando_escudo and estado == "livre" and de_frente:
-		_gastar(dano * (1.9 if "pesado" in tipo else 1.1))
+		# fôlego gasto no escudo: proporcional ao golpe comparado com a vida (não depende da escala dos números)
+		_gastar(dano / maxf(vida_max(), 1.0) * 100.0 * (AJ.BLOQUEIO_FOLEGO_PESADO if "pesado" in tipo else AJ.BLOQUEIO_FOLEGO))
 		empurrao = -para_ele * 3.2
 		if vigor <= 0.0:
 			estado = "guarda_quebrada"

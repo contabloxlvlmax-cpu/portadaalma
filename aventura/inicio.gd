@@ -116,12 +116,29 @@ func _tela() -> void:
 	var cf := SAVE.ler(slot)
 	var heroi := "Novo herói"
 	if cf != null:
-		heroi = "%s  ·  nível %d" % [str(cf.get_value("heroi", "nome", "Herói")), int(cf.get_value("heroi", "nivel", 1))]
+		heroi = "%s  ·  nível %d" % [str(cf.get_value("heroi", "nome", "Herói")), int(cf.get_value("heroi", "nivel", 4))]
 	caixa.add_child(_rotulo(heroi, 22, Color(0.85, 0.88, 1.0), fonte_fina))
 	for par in [["Jogar", "res://aventura/arinar.tscn"], ["Ver a abertura", "res://aventura/abertura.tscn"]]:
 		var linha := CenterContainer.new()
 		var cena: String = par[1]
 		linha.add_child(_botao(par[0], func(): get_tree().change_scene_to_file(cena)))
+		caixa.add_child(linha)
+	# NOVO JOGO: apaga o herói e começa do zero (precisa tocar 2 vezes)
+	if cf != null:
+		var linha := CenterContainer.new()
+		var b := _botao("Novo jogo", func(): pass)
+		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(240, 48)
+		var confirmar := [false]
+		b.pressed.connect(func():
+			if not confirmar[0]:
+				confirmar[0] = true
+				b.text = "Apagar o herói? Toque de novo"
+				b.custom_minimum_size = Vector2(380, 48)
+				return
+			SAVE.apagar_tudo()
+			get_tree().reload_current_scene())
+		linha.add_child(b)
 		caixa.add_child(linha)
 
 

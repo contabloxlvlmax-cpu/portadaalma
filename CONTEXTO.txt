@@ -1281,3 +1281,25 @@ Rodar testes mais rápido: --resolution 960x540 com xvfb 960x540.
 
 09/12 11:03 Perguntou "e agora, o que posso fazer?". Sugeri: testar etapas 63/64 no celular e dar retorno (e FPS);
   Estus + fogueira/descanso; etapa 3 chefe (Salão do Uivo); missão 1 com diálogos; gravar vídeo DS de rolamento/aparo/chefe.
+
+==== ETAPA 65 — SAVE ZERADO + ATRIBUTOS DO DARK SOULS (pedido 11:12 de 09/12) ====
+Pedido: zerar o save (entrava com herói de nível muito alto), atributos baseados no Dark Souls Remastered; depois ideias da
+1ª missão/introdução (depois da abertura narrada) que apresente o personagem.
+- save.gd: PASTA nova "user://herois" (os antigos em user://personagens ficam mas NÃO são lidos); migrar() desligado
+  (não copia mais do Soulgate Online); apagar_tudo(). inicio.gd: botão "Novo jogo" (2 toques: "Apagar o herói? Toque de novo").
+- classes.json g: nivel_inicial 4, atributos do Guerreiro do DS (Vit 11, Sin 8, Fôl 12, For 13, Des 13, Res 11, Int 9, Fé 9),
+  arma_base 80 (Espada Longa do DS).
+- estado.gd: ATRIBUTOS (vit/sin/fol/for/des/res/int/fe), VIDA_TAB e FOLEGO_TAB = tabelas do DS (Vit 11 = 594, Fôl 12 = 94,8;
+  pesquisado no wiki do DS), mp = 5 x Sintonia, ataque = 80 + 2,2/ponto de For e Des acima de 10 (metade depois de 40),
+  defesa = 30 + nível + 2 x Res (x1,04 Luminaris). xp_proximo = custo do DS (673 + 17,4 x (L-2) até 12; depois
+  0,02L³+3,06L²+105,6L-895). Cada nível = 1 PONTO (estado.pontos); subir_atributo(id). Salva atributos e pontos.
+  Herói novo começa com 3 poções de vida.
+- hud.gd: aba nova "Atributos" (8 atributos com botão +, vida/fôlego/mana/ataque/defesa, XP, bolinha com nº de pontos na aba);
+  abas com 100 px. Subir de nível: "Subiu para o nível X! Menu > Atributos: +1 ponto". Equipamento mostra Fôlego.
+- heroi.gd: VIGOR_MAX agora var = ficha.folego_max; vida sem ficha 594; dano recebido x 100/(100+defesa) (AJ.DEFESA_BASE);
+  escudo gasta fôlego = % da vida que o golpe tiraria x 1,6 (pesado 2,8) -> não depende da escala.
+- ESCALA DO DARK SOULS nos inimigos: Cavaleiro vida 420 / dano 150 / xp 90 (cai em ~4,5 golpes; herói aguenta ~6);
+  chefe vida 3200 / dano 220 / xp 2500.
+- TESTES: NOVO teste/teste_atributos.tscn OK; teste_luta OK; teste_defesa OK; teste_chefe OK.
+- Ideias da 1ª missão enviadas (prólogo "O Dia do Juramento": Atrasado de novo -> Despensa vazia -> Preparativos da festa ->
+  O Juramento). Aguardando escolha + nome do herói.

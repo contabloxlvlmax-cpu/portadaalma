@@ -16,7 +16,7 @@ const VIDA_COR := Color(0.92, 0.27, 0.22)
 const MANA_COR := Color(0.3, 0.58, 1.0)
 const XP_COR := Color(1.0, 0.84, 0.36)
 const VIGOR_COR := Color(0.36, 0.82, 0.4)
-const ABAS := [["mochila", "Mochila"], ["equipamento", "Equipamento"], ["missao", "Missões"],
+const ABAS := [["mochila", "Mochila"], ["equipamento", "Equipamento"], ["atributos", "Atributos"], ["missao", "Missões"],
 	["mapa", "Mapa"], ["bestiario", "Bestiário"], ["controle", "Controle"], ["pc", "PC"], ["opcoes", "Opções"]]
 
 var heroi: CharacterBody3D
@@ -791,7 +791,7 @@ func _montar_abas() -> void:
 		c.queue_free()
 	for a in ABAS:
 		var id: String = a[0]
-		if estado == null and id in ["mochila", "equipamento", "missao", "bestiario"]:
+		if estado == null and id in ["mochila", "equipamento", "atributos", "missao", "bestiario"]:
 			continue
 		if tex_mapa == null and id == "mapa":
 			continue
@@ -799,23 +799,37 @@ func _montar_abas() -> void:
 		b.texture_normal = load(UI + ("aba_ativa.png" if id == aba_atual else "aba.png"))
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_SCALE
-		b.custom_minimum_size = Vector2(112, 92)
+		b.custom_minimum_size = Vector2(100, 92)
 		b.pressed.connect(func():
 			aba_atual = id
 			sel_mochila = -1
 			_montar_abas()
 			_mostrar_aba())
 		abas_box.add_child(b)
-		var ic := _img("icone_" + id)
-		ic.position = Vector2(36, 8)
+		var ic := _img("icone_heroi" if id == "atributos" else "icone_" + id)
+		ic.position = Vector2(30, 8)
 		ic.size = Vector2(40, 40)
 		ic.modulate = Color(1.0, 0.88, 0.6) if id == aba_atual else Color(0.85, 0.82, 0.75)
 		b.add_child(ic)
 		var l := _rotulo(a[1], 17, Color(1.0, 0.9, 0.65) if id == aba_atual else Color(0.82, 0.78, 0.7), false, 4)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.position = Vector2(0, 54)
-		l.size = Vector2(112, 26)
+		l.size = Vector2(100, 26)
 		b.add_child(l)
+		if id == "atributos" and estado != null and estado.pontos > 0:
+			var bola := _rotulo(str(estado.pontos), 18, Color(0.15, 0.08, 0.02), true, 0)
+			var fundo := Panel.new()
+			var st := StyleBoxFlat.new()
+			st.bg_color = Color(1.0, 0.8, 0.3)
+			st.set_corner_radius_all(14)
+			fundo.add_theme_stylebox_override("panel", st)
+			fundo.position = Vector2(70, 2)
+			fundo.size = Vector2(28, 28)
+			fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(fundo)
+			bola.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			bola.size = Vector2(28, 28)
+			fundo.add_child(bola)
 
 
 func _mostrar_aba() -> void:
@@ -824,6 +838,7 @@ func _mostrar_aba() -> void:
 	match aba_atual:
 		"mochila": _aba_mochila()
 		"equipamento": _aba_equipamento()
+		"atributos": _aba_atributos()
 		"missao": _aba_missao()
 		"mapa": _aba_mapa()
 		"bestiario": _aba_bestiario()
@@ -1028,6 +1043,7 @@ func _aba_equipamento() -> void:
 	h.add_child(dir)
 	_titulo_aba(dir, "Atributos")
 	for st in [["vida", "Vida", "%d" % estado.hp_max, VIDA_COR], ["mana", "Mana", "%d" % estado.mp_max, MANA_COR],
+			["def", "Fôlego", "%d" % roundi(estado.folego_max), Color(0.5, 0.85, 0.4)],
 			["atq", "Ataque", "%d" % roundi(estado.forca), MARFIM], ["def", "Defesa", "%d" % roundi(estado.defesa), MARFIM],
 			["bestiario", "Cartas", "%d" % estado.cartas_unicas(), MARFIM]]:
 		var l := HBoxContainer.new()
@@ -1041,6 +1057,79 @@ func _aba_equipamento() -> void:
 		l.add_child(nlb)
 		l.add_child(_rotulo(st[2], 26, MARFIM, true, 0))
 		dir.add_child(l)
+
+
+# ---------------------------------------------------------------- Atributos (Dark Souls)
+# Cada nível ganho dá 1 PONTO. Aqui o jogador escolhe onde gastar (como na fogueira do Dark Souls).
+func _aba_atributos() -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 40)
+	conteudo.add_child(h)
+	# esquerda: nível, XP e pontos
+	var esq := VBoxContainer.new()
+	esq.add_theme_constant_override("separation", 10)
+	esq.custom_minimum_size = Vector2(270, 0)
+	h.add_child(esq)
+	_titulo_aba(esq, estado.nome)
+	esq.add_child(_rotulo("Nível %d" % estado.nivel, 30, OURO, true, 0))
+	var bx := Control.new()
+	bx.custom_minimum_size = Vector2(250, 24)
+	esq.add_child(bx)
+	var bxp := _barra(XP_COR, Vector2.ZERO, Vector2(250, 24), bx)
+	bxp.cor_atraso = Color(0, 0, 0, 0)
+	bxp.valor = float(estado.xp) / maxf(1.0, float(estado.xp_proximo()))
+	bxp.mostrado = bxp.valor
+	bxp.texto = "XP %d / %d" % [estado.xp, estado.xp_proximo()]
+	var pts := _rotulo("Pontos para gastar: %d" % estado.pontos, 24,
+		Color(1.0, 0.82, 0.35) if estado.pontos > 0 else Color(0.7, 0.67, 0.6), true, 0)
+	esq.add_child(pts)
+	var dica := _rotulo("Cada nível que você sobe dá 1 ponto.\nToque no + para fortalecer o herói." if estado.pontos > 0
+		else "Derrote inimigos e cumpra missões para subir de nível e ganhar pontos.", 17, Color(0.8, 0.77, 0.7), false, 0)
+	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dica.custom_minimum_size = Vector2(260, 0)
+	esq.add_child(dica)
+	esq.add_child(_rotulo(" ", 8, MARFIM, false, 0))
+	for st in [["Vida", "%d" % estado.hp_max, VIDA_COR], ["Fôlego", "%d" % roundi(estado.folego_max), Color(0.55, 0.9, 0.45)],
+			["Mana", "%d" % estado.mp_max, MANA_COR], ["Ataque", "%d" % roundi(estado.forca), MARFIM],
+			["Defesa", "%d" % roundi(estado.defesa), MARFIM]]:
+		var l := HBoxContainer.new()
+		var n := _rotulo(st[0], 21, Color(0.84, 0.8, 0.72), false, 0)
+		n.custom_minimum_size = Vector2(120, 0)
+		l.add_child(n)
+		l.add_child(_rotulo(st[1], 23, st[2], true, 0))
+		esq.add_child(l)
+	# direita: os 8 atributos com o botão +
+	var dir := VBoxContainer.new()
+	dir.add_theme_constant_override("separation", 6)
+	h.add_child(dir)
+	_titulo_aba(dir, "Atributos")
+	for a in estado.ATRIBUTOS:
+		var id: String = a[0]
+		var linha := HBoxContainer.new()
+		linha.add_theme_constant_override("separation", 12)
+		var nome := _rotulo(a[1], 23, MARFIM, true, 0)
+		nome.custom_minimum_size = Vector2(170, 0)
+		linha.add_child(nome)
+		var val := _rotulo(str(estado.atrib(id)), 26, OURO, true, 0)
+		val.custom_minimum_size = Vector2(44, 0)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		linha.add_child(val)
+		var mais := Button.new()
+		mais.text = "+"
+		mais.custom_minimum_size = Vector2(52, 44)
+		mais.add_theme_font_size_override("font_size", 28)
+		mais.disabled = estado.pontos <= 0
+		mais.focus_mode = Control.FOCUS_ALL
+		mais.pressed.connect(func():
+			if estado.subir_atributo(id):
+				_montar_abas()
+				_mostrar_aba())
+		linha.add_child(mais)
+		var o := _rotulo(a[2], 17, Color(0.78, 0.75, 0.68), false, 0)
+		o.custom_minimum_size = Vector2(300, 0)
+		o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		linha.add_child(o)
+		dir.add_child(linha)
 
 
 # ---------------------------------------------------------------- Missões
@@ -1344,7 +1433,7 @@ func trocar_aba(d: int) -> void:
 	var ids: Array = []
 	for a in ABAS:
 		var id: String = a[0]
-		if estado == null and id in ["mochila", "equipamento", "missao", "bestiario"]:
+		if estado == null and id in ["mochila", "equipamento", "atributos", "missao", "bestiario"]:
 			continue
 		if tex_mapa == null and id == "mapa":
 			continue
@@ -1646,11 +1735,12 @@ func ganhar(xp: int, ouro: int) -> void:
 	while estado.xp >= estado.xp_proximo():
 		estado.xp -= estado.xp_proximo()
 		estado.nivel += 1
+		estado.pontos += 1          # como no Dark Souls: cada nível = 1 ponto para um atributo
 		subiu = true
 	if subiu:
 		estado.calcular()
 		estado.hp = estado.hp_max
-		mostrar_aviso("Subiu para o nível %d!" % estado.nivel)
+		mostrar_aviso("Subiu para o nível %d!  Menu > Atributos: +1 ponto" % estado.nivel)
 	else:
 		mostrar_aviso("+%d XP   +%d de ouro" % [xp, ouro])
 	if estado.has_signal("mudou"):

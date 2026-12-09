@@ -28,7 +28,20 @@
 			"intervalo": 1.1,
 			"modelo": "res://modelos/guardiao.glb",
 			"projetil": false,
-			"cor_projetil": "#ffd27a"
+			"cor_projetil": "#ffd27a",
+			"nivel_inicial": 4,
+			"atributos": {
+				"vit": 11,
+				"sin": 8,
+				"fol": 12,
+				"for": 13,
+				"des": 13,
+				"res": 11,
+				"int": 9,
+				"fe": 9
+			},
+			"arma_base": 80,
+			"_nota_atributos": "Baseado no Guerreiro do Dark Souls Remastered: nível 4, Vitalidade 11, Sintonia 8, Fôlego 12, Força 13, Destreza 13, Resistência 11, Inteligência 9, Fé 9."
 		}
 	},
 	"faccoes": {

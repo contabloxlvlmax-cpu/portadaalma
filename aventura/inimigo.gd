@@ -15,11 +15,11 @@ const AJ := preload("res://aventura/ajustes_combate.gd")   # painel de ajustes d
 
 var nome := "Cavaleiro Sombrio"
 var nivel := 5
-var vida_max := 240.0
-var dano := 34.0
+var vida_max := 420.0      # escala do Dark Souls (herói novo bate ~90 por golpe: morre em 4-5 golpes)
+var dano := 150.0          # herói novo (594 de vida, defesa ~57) perde ~95 por golpe
 var classe := "n"                       # modelo e animações de qual herói
 var cor := Color(0.72, 0.66, 0.8)        # tinge o modelo (um pouco mais frio e escuro que o herói)
-var xp := 40
+var xp := 90
 var ouro := 12
 
 var vida := 240.0

@@ -12,10 +12,13 @@ var slot := 0
 var nome := "Herói"
 var classe_id := "g"
 var faccao := "lum"
-var nivel := 1
+var nivel := 4                 # nível de alma (como no Dark Souls: o Guerreiro começa no 4)
+var atributos: Dictionary = {}   # vit, sin, fol, for, des, res, int, fe
+var pontos := 0                  # pontos ganhos ao subir de nível, ainda não gastos (Menu > Atributos)
+var folego_max := 95.0
 var xp := 0
 var ouro := 0
-var pocoes: Array = [0, 0]   # [vida, mana], igual ao jogo antigo
+var pocoes: Array = [3, 0]   # [vida, mana]; herói novo começa com 3 poções de vida
 var missao := 0
 var missao_estado := 0
 var missao_prog := 0
@@ -39,6 +42,55 @@ var missoes: Array = []
 var som_ligado := true
 
 
+# ---------------------------------------------------------------- ATRIBUTOS (Dark Souls Remastered)
+# [id, nome, o que faz]
+const ATRIBUTOS := [
+	["vit", "Vitalidade", "Vida máxima"],
+	["sin", "Sintonia", "Mana (magias)"],
+	["fol", "Fôlego", "Fôlego: golpear, rolar, correr e segurar o escudo"],
+	["for", "Força", "Ataque com a arma (golpes pesados)"],
+	["des", "Destreza", "Ataque com a arma (golpes rápidos)"],
+	["res", "Resistência", "Defesa: apanha menos"],
+	["int", "Inteligência", "Feitiços (em breve)"],
+	["fe", "Fé", "Milagres (em breve)"],
+]
+# vida por Vitalidade e fôlego por Fôlego: as tabelas do Dark Souls (o meio é ligado em linha reta)
+const VIDA_TAB := [[1, 400], [5, 471], [10, 572], [11, 594], [15, 682], [20, 792], [25, 938], [30, 1100],
+	[35, 1216], [40, 1325], [45, 1424], [50, 1500], [60, 1588], [70, 1675], [80, 1758], [99, 1900]]
+const FOLEGO_TAB := [[1, 80], [10, 91], [20, 110], [30, 133], [40, 160], [99, 160]]
+
+
+static func tabela(tab: Array, x: float) -> float:
+	if x <= float(tab[0][0]):
+		return float(tab[0][1])
+	for i in range(1, tab.size()):
+		if x <= float(tab[i][0]):
+			var a: Array = tab[i - 1]
+			var b: Array = tab[i]
+			return lerpf(float(a[1]), float(b[1]), (x - float(a[0])) / (float(b[0]) - float(a[0])))
+	return float(tab.back()[1])
+
+
+func atrib(id: String) -> int:
+	return int(atributos.get(id, 10))
+
+
+# gasta 1 ponto para subir um atributo (Menu > Atributos)
+func subir_atributo(id: String) -> bool:
+	if pontos <= 0 or atrib(id) >= 99:
+		return false
+	var hp_antes := hp_max
+	var mp_antes := mp_max
+	atributos[id] = atrib(id) + 1
+	pontos -= 1
+	calcular()
+	hp = minf(hp + float(hp_max - hp_antes), float(hp_max))
+	mp = minf(mp + float(mp_max - mp_antes), float(mp_max))
+	salvar()
+	mudou.emit()
+	return true
+
+
 func carregar() -> void:
 	classes = JSON.parse_string(FileAccess.get_file_as_string("res://data/classes.json"))["classes"]
 	missoes = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))["missoes"]
@@ -50,7 +102,9 @@ func carregar() -> void:
 		nome = str(cf.get_value("heroi", "nome", "Herói"))
 		classe_id = str(cf.get_value("heroi", "classe", "g"))
 		faccao = str(cf.get_value("heroi", "faccao", "lum"))
-		nivel = int(cf.get_value("heroi", "nivel", 1))
+		nivel = int(cf.get_value("heroi", "nivel", 4))
+		atributos = cf.get_value("heroi", "atributos", {})
+		pontos = int(cf.get_value("heroi", "pontos", 0))
 		xp = int(cf.get_value("heroi", "xp", 0))
 		ouro = int(cf.get_value("heroi", "ouro", 0))
 		var pc = cf.get_value("heroi", "pocoes", [0, 0])
@@ -69,6 +123,11 @@ func carregar() -> void:
 		som_ligado = bool(conf.get_value("geral", "som", true))
 	# o jogo só tem UM herói jogável: o Guerreiro (classe "g", Guardião de espada e escudo)
 	classe_id = "g"
+	if atributos.is_empty():      # herói novo: atributos do Guerreiro do Dark Souls
+		var c: Dictionary = classes[classe_id]
+		atributos = (c.get("atributos", {}) as Dictionary).duplicate()
+		if not tem_save:
+			nivel = int(c.get("nivel_inicial", 4))
 	calcular()
 	hp = hp_max
 	mp = mp_max
@@ -84,16 +143,17 @@ func cartas_unicas() -> int:
 
 func calcular() -> void:
 	classe = classes[classe_id]
-	var l := float(nivel - 1)
-	hp_max = roundi(float(classe["hp"]) * (1.0 + 0.2 * l))
-	mp_max = roundi(float(classe["mp"]) * (1.0 + 0.1 * l))
-	forca = float(classe["atk"]) * (1.0 + 0.16 * l)
-	defesa = float(classe["df"]) * (1.0 + 0.16 * l)
+	if atributos.is_empty():
+		atributos = (classe.get("atributos", {}) as Dictionary).duplicate()
+	# Dark Souls: Vitalidade -> vida, Fôlego -> fôlego, Força + Destreza -> ataque, Resistência -> defesa
+	hp_max = roundi(tabela(VIDA_TAB, atrib("vit")))
+	folego_max = tabela(FOLEGO_TAB, atrib("fol"))
+	mp_max = 5 * atrib("sin")
+	forca = float(classe.get("arma_base", 80)) + _escala(atrib("for")) + _escala(atrib("des"))
+	defesa = 30.0 + float(nivel) + 2.0 * atrib("res")
 	if faccao == "pro":
 		forca *= 1.04
-		mp_max = roundi(mp_max * 1.02)
 	else:
-		hp_max = roundi(hp_max * 1.02)
 		defesa *= 1.04
 	hp_max += cartas_unicas() * 4
 	for k in equip:
@@ -106,8 +166,20 @@ func calcular() -> void:
 	mp = minf(mp, mp_max)
 
 
+# quanto Força/Destreza somam no ataque: +2,2 por ponto acima de 10; depois de 40 rende metade (como no Dark Souls)
+static func _escala(v: int) -> float:
+	var x := float(v - 10)
+	if x <= 0.0:
+		return x * 1.0
+	return 2.2 * minf(x, 30.0) + 1.1 * maxf(x - 30.0, 0.0)
+
+
+# XP para o PRÓXIMO nível = almas do Dark Souls para chegar nele (673 no nível 2 ... fórmula a partir do 13)
 func xp_proximo() -> int:
-	return int(floor(60.0 * pow(float(nivel), 2.1)))
+	var l := float(nivel + 1)
+	if l <= 12.0:
+		return roundi(673.0 + 17.4 * (l - 2.0))
+	return roundi(0.02 * l * l * l + 3.06 * l * l + 105.6 * l - 895.0)
 
 
 func missao_atual() -> Dictionary:
@@ -198,7 +270,7 @@ func salvar() -> void:
 		cf.set_value("heroi", "nome", nome)
 		cf.set_value("heroi", "classe", classe_id)
 		cf.set_value("heroi", "faccao", faccao)
-	for k in ["nivel", "xp", "ouro", "pocoes", "mochila", "equip"]:
+	for k in ["nivel", "xp", "ouro", "pocoes", "mochila", "equip", "atributos", "pontos"]:
 		cf.set_value("heroi", k, get(k))
 	SAVE.gravar(slot, cf)
 	tem_save = true

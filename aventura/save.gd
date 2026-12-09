@@ -1,10 +1,11 @@
 extends RefCounted
 # Soulgate Aventura — SAVE próprio (projeto separado do Soulgate Online desde 01/12/2026).
-# Mesmo formato do jogo antigo: user://personagens/p<slot>.cfg (seção [heroi]) + user://config.cfg.
-# Na 1ª vez, se não houver herói aqui, COPIA os saves do Soulgate Online deste celular
-# (pasta app_userdata/Soulgate Online, ao lado da deste projeto). Depois disso os dois jogos são independentes.
+# user://herois/p<slot>.cfg (seção [heroi]) + user://config.cfg.
+# 09/12/2026: save ZERADO. Os heróis antigos (user://personagens, copiados do Soulgate Online, nível 50 etc.)
+# ficam lá mas NÃO são mais lidos: o herói começa do zero com os atributos do Dark Souls.
+# Não copia mais nada do Soulgate Online.
 
-const PASTA := "user://personagens"
+const PASTA := "user://herois"
 const ONLINE := "Soulgate Online"
 
 
@@ -25,22 +26,18 @@ static func slots() -> Array:
 
 
 static func migrar() -> void:
-	if not slots().is_empty():
-		return
-	var outra := OS.get_user_data_dir().get_base_dir().path_join(ONLINE)
-	var d := DirAccess.open(outra.path_join("personagens"))
-	if d == null:
-		return
-	DirAccess.make_dir_recursive_absolute(PASTA)
-	var n := 0
-	for f in d.get_files():
-		if f.ends_with(".cfg"):
-			if DirAccess.copy_absolute(outra.path_join("personagens").path_join(f), ProjectSettings.globalize_path(PASTA).path_join(f)) == OK:
-				n += 1
-	# opções (som etc.) só se ainda não houver as daqui
-	if not FileAccess.file_exists("user://config.cfg") and FileAccess.file_exists(outra.path_join("config.cfg")):
-		DirAccess.copy_absolute(outra.path_join("config.cfg"), ProjectSettings.globalize_path("user://config.cfg"))
-	print("save: %d herói(s) copiado(s) do Soulgate Online" % n)
+	pass          # desligado: o save novo começa do zero (não copia mais do Soulgate Online)
+
+
+# apaga o herói (botão "Novo jogo" da tela inicial)
+static func apagar_tudo() -> void:
+	for sl in slots():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo(sl)))
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	if conf.has_section_key("aventura", "slot"):
+		conf.erase_section_key("aventura", "slot")
+	conf.save("user://config.cfg")
 
 
 static func escolher_slot() -> int:

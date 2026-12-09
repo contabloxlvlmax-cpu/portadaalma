@@ -48,7 +48,10 @@ const ESTOCADA_TREMOR := 0.85
 const ESTOCADA_VIBRA := 70
 
 # ---------------------------------------------------------------- vigor (stamina)
-const VIGOR_MAX := 100.0
+const VIGOR_MAX := 95.0            # fôlego sem ficha (pista); com ficha vem do atributo Fôlego (Fôlego 12 = 95)
+const DEFESA_BASE := 100.0         # dano recebido x 100/(100+defesa). Guerreiro novo: defesa ~57 -> recebe 64%
+const BLOQUEIO_FOLEGO := 1.6       # escudo: fôlego gasto por cada 1% da vida que o golpe tiraria
+const BLOQUEIO_FOLEGO_PESADO := 2.8
 const CUSTO_GOLPE := 14.0
 const CUSTO_ROLAR := 18.0
 const CUSTO_APARAR := 8.0
