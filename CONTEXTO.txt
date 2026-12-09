@@ -1278,3 +1278,6 @@ e vigor, ouro 22->73->142, esquiva perfeita + contra-golpe). teste_luta OK. test
 acertar antes do próximo, porque o golpe agora tem preparo; "golpe de cima derruba" falhou 1x e passou na seguinte = instável).
 Teste da pista precisa montar o painel: hud.estado = estado; hud._painel_heroi(); hud._quadro_missao().
 Rodar testes mais rápido: --resolution 960x540 com xvfb 960x540.
+
+09/12 11:03 Perguntou "e agora, o que posso fazer?". Sugeri: testar etapas 63/64 no celular e dar retorno (e FPS);
+  Estus + fogueira/descanso; etapa 3 chefe (Salão do Uivo); missão 1 com diálogos; gravar vídeo DS de rolamento/aparo/chefe.
