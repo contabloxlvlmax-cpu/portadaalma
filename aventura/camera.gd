@@ -1,4 +1,5 @@
 extends Node3D
+const AJ := preload("res://aventura/ajustes_combate.gd")
 # Soulgate Aventura — câmera atrás das costas do herói.
 # Arrastar o dedo no lado direito gira a câmera; depois de um tempo sem mexer,
 # ela volta sozinha para trás do herói enquanto ele anda.
@@ -23,6 +24,8 @@ var _soco := 0.0                  # "soco" de zoom (golpe pesado)
 const FOV := 62.0
 var _foco_antes: Node3D
 var _lado := 0.0
+var _adiante := Vector3.ZERO
+var _fov_extra := 0.0
 
 
 func _ready() -> void:
@@ -99,6 +102,11 @@ func _process(delta: float) -> void:
 	t_sem_mexer += delta
 	var f := _focado()
 	var foco := alvo.global_position + Vector3(0.0, ALTURA_FOCO, 0.0)
+	var vel_h := Vector3(alvo.velocity.x, 0.0, alvo.velocity.z)
+	var correndo: bool = vel_h.length() > 4.4 and f == null and alvo.estado == "livre"
+	_adiante = _adiante.lerp(vel_h.limit_length(5.2) / 5.2 * AJ.CAMERA_ADIANTE if f == null else Vector3.ZERO, clampf(delta * 2.5, 0.0, 1.0))
+	foco += _adiante
+	_fov_extra = lerpf(_fov_extra, AJ.FOV_CORRIDA if correndo else 0.0, clampf(delta * 3.0, 0.0, 1.0))
 	if f != null:
 		# olha um pouco para o lado do inimigo, para os dois caberem na tela
 		var para := f.global_position - alvo.global_position
@@ -147,8 +155,8 @@ func _process(delta: float) -> void:
 	if _soco > 0.001:
 		cam.fov = FOV * (1.0 - 0.09 * sin(minf(_soco, 1.0) * PI * 0.5))
 		_soco = move_toward(_soco, 0.0, dt_real * 4.5)
-	elif cam.fov != FOV:
-		cam.fov = FOV
+	else:
+		cam.fov = FOV + _fov_extra
 	# marca do alvo
 	marca.visible = f != null
 	if f != null:

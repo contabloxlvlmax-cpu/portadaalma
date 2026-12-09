@@ -8,6 +8,7 @@ extends Control
 #   focado num inimigo, arrastar o dedo para o lado troca de alvo
 # Os botões de habilidade (que virão depois) têm lugar reservado em volta do ATACAR (VAGAS_HABILIDADE).
 
+const AJ := preload("res://aventura/ajustes_combate.gd")
 signal botao(nome: String)
 
 const JOY_RAIO := 100.0
@@ -20,6 +21,7 @@ var joy_centro := Vector2.ZERO
 var joy_dedo := Vector2.ZERO
 var cam_id := -1
 var cam_ultimo := Vector2.ZERO
+var _sem_folego := false
 var botao_id := {}            # toque -> nome do botão
 var botoes: Array = []        # {nome, icone, centro, raio, base}
 var tela := Vector2.ZERO
@@ -160,6 +162,11 @@ func _process(delta: float) -> void:
 			apertos.erase(k)
 	if mudou:
 		queue_redraw()
+	if heroi != null and "vigor" in heroi:
+		var sem: bool = heroi.vigor < AJ.CUSTO_ROLAR
+		if sem != _sem_folego:
+			_sem_folego = sem
+			queue_redraw()
 	if heroi != null and (heroi.foco != null) != _foco_visto:
 		_foco_visto = heroi.foco != null
 		queue_redraw()
@@ -188,9 +195,16 @@ func _draw() -> void:
 		var esc := 1.0 - (0.08 if apertado else 0.0) + anim * 0.06
 		if apertado or anim > 0.0:
 			_tex("brilho", c, r * 3.4, Color(1, 0.85, 0.5, 0.55 * maxf(anim, 0.6 if apertado else 0.0)))
+		if anim > 0.0:
+			# onda que se espalha a partir do botão tocado
+			draw_arc(c, r * (1.05 + (1.0 - anim) * 0.55), 0.0, TAU, 40, Color(1.0, 0.9, 0.6, anim * 0.8), 4.0 * anim + 1.0, true)
 		_tex(b["base"], c, r * 2.3 * esc)
 		var ligado: bool = nome == "camera" and heroi != null and heroi.foco != null
 		var cor_ic := Color(1.0, 0.86, 0.55) if (apertado or ligado) else Color(0.99, 0.96, 0.9)
+		# sem fôlego para esta ação: o ícone fica avermelhado e apagado
+		var custo := {"atacar": AJ.CUSTO_GOLPE, "rolar": AJ.CUSTO_ROLAR, "aparar": AJ.CUSTO_APARAR}.get(nome, 0.0) as float
+		if custo > 0.0 and heroi != null and "vigor" in heroi and heroi.vigor < custo:
+			cor_ic = Color(0.95, 0.45, 0.4, 0.55)
 		if ligado:
 			_tex("brilho", c, r * 3.0, Color(1, 0.85, 0.5, 0.45))
 		_tex(b["icone"], c + Vector2(0, -1), r * (1.22 if r > 60.0 else 1.12) * esc, cor_ic)

@@ -1362,3 +1362,16 @@ tinha feito foi TROCADA pela Bed_Twin1 do Fantasy Props MegaKit (mesmo kit da Gu
   "Mas alguns segredos não ficam enterrados para sempre."; PDF da lore refeito (sem isekai; cap. 14 = ideias em desenvolvimento:
   pai Escolhido, Morvanth demi-humano, dois finais). Thalion é filho de Aeldor; o mistério agora é quem eram os pais e por que
   foi deixado. IGNORAR as notas antigas do CONTEXTO sobre "alma inteira de outro mundo".
+
+==== ETAPA 67 — MAIS GAME FEEL (pedido 13:40 de 09/12: "adicione mais gamefeel") = etapas 4, 5 (nível) e 7 ====
+- Movimento (heroi.gd + AJ): ACEL_ARRANQUE 24, FREIO 36 (antes 30 fixo); virada brusca correndo (>3,6 m/s, ângulo >100°)
+  e freada correndo (>4,2 m/s) = derrapa (poeira + som "derrapar", recarga 0,6 s). Corpo INCLINA na curva (INCLINA_CURVA
+  0,012, máx 0,16 rad ~9°) e para a frente ao acelerar (INCLINA_ACEL); volta ao normal fora do andar livre.
+- Passos de MADEIRA (passo_madeira_0..3): heroi.chao_madeira Callable; Guilda inteira (assoalho/mezanino); Arinar em pontes
+  (_na_ponte) e quando acima do terreno (cais, varandas).
+- Câmera: FOV +5° correndo (FOV_CORRIDA) e olha 0,35 m adiante (CAMERA_ADIANTE); some com foco no inimigo.
+- Tela: VIDA BAIXA (<30%, AJ.VIDA_BAIXA) = borda vermelha (shader) pulsando com batimento "coracao" (mais rápido com menos
+  vida). SUBIU DE NÍVEL = faixa "Nível X!" + som "nivel" + clarão dourado na tela + herói brilha + faíscas subindo + vibração 60.
+  Botões: onda que se espalha no toque; ícone de atacar/rolar/aparar fica avermelhado sem fôlego (custos do AJ).
+- Sons novos (ferramentas/aventura/sons_gamefeel.py): passo_madeira_0..3, derrapar, coracao, nivel.
+- NOVO teste/teste_gamefeel.tscn OK (inclina 9°, FOV 62->66,9, derrapa, borda 0,48 / some, nível +1 ponto, botões). teste_luta OK.

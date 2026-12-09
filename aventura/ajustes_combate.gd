@@ -107,3 +107,15 @@ const FAISCAS_ACERTO := 8
 const FAISCAS_FINAL := 30
 const SANGUE_ACERTO := 12
 const CLARAO_FINAL := 1.5            # tamanho do clarão no golpe final (m)
+
+# ---------------------------------------------------------------- MOVIMENTO E CÂMERA (etapa 4)
+const ACEL_ARRANQUE := 24.0          # m/s² ao começar a andar (antes era 30 para tudo)
+const FREIO := 36.0                  # m/s² ao soltar o joystick (para rápido, mas não seco)
+const INCLINA_CURVA := 0.012         # quanto o corpo inclina para dentro da curva
+const INCLINA_MAX := 0.16            # no máximo ~9 graus
+const INCLINA_ACEL := 0.012          # inclina para a frente ao acelerar
+const FOV_CORRIDA := 5.0             # graus a mais de visão correndo
+const CAMERA_ADIANTE := 0.35         # a câmera olha um pouco para onde o herói corre (metros)
+
+# ---------------------------------------------------------------- TELA (etapa 7)
+const VIDA_BAIXA := 0.3              # abaixo disso: borda vermelha pulsando + coração

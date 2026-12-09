@@ -1687,6 +1687,72 @@ func _process(_d: float) -> void:
 	if "vigor" in heroi:
 		barra_vigor.valor = clampf(heroi.vigor / heroi.VIGOR_MAX, 0.0, 1.0)
 	_contar_ouro(_d)
+	_vida_baixa(_d, barra_vida.valor)
+
+
+# ---------------------------------------------------------------- VIDA BAIXA: borda vermelha pulsando + coração
+var _borda: ColorRect
+var _t_coracao := 0.0
+var _som_coracao: AudioStreamPlayer
+
+func _vida_baixa(d: float, frac: float) -> void:
+	var baixa := frac < AJ.VIDA_BAIXA and frac > 0.0
+	if _borda == null:
+		if not baixa:
+			return
+		_borda = ColorRect.new()
+		_borda.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_borda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform float forca = 0.0;
+void fragment() {
+	vec2 p = UV - 0.5;
+	p.x *= 1.6;
+	float v = smoothstep(0.32, 0.78, length(p));
+	COLOR = vec4(0.75, 0.02, 0.02, v * forca);
+}"""
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("forca", 0.0)
+		_borda.material = m
+		add_child(_borda)
+		move_child(_borda, 0)
+		_som_coracao = AudioStreamPlayer.new()
+		if ResourceLoader.exists("res://aventura/sons/coracao.wav"):
+			_som_coracao.stream = load("res://aventura/sons/coracao.wav")
+		_som_coracao.volume_db = -6.0
+		add_child(_som_coracao)
+	var alvo := 0.0
+	if baixa:
+		# quanto menos vida, mais forte e mais rápido o coração
+		var perigo := 1.0 - frac / AJ.VIDA_BAIXA
+		var periodo := lerpf(1.1, 0.6, perigo)
+		_t_coracao -= d
+		if _t_coracao <= 0.0:
+			_t_coracao = periodo
+			if _som_coracao.stream:
+				_som_coracao.play()
+		var pulso := pow(clampf(_t_coracao / periodo, 0.0, 1.0), 3.0)
+		alvo = (0.45 + 0.35 * perigo) * (0.65 + 0.35 * pulso)
+	var m2: ShaderMaterial = _borda.material
+	var atual := float(m2.get_shader_parameter("forca") if m2.get_shader_parameter("forca") != null else 0.0)
+	m2.set_shader_parameter("forca", lerpf(atual, alvo, clampf(d * 10.0, 0.0, 1.0)))
+	_borda.visible = atual > 0.005 or baixa
+
+
+# ---------------------------------------------------------------- SUBIU DE NÍVEL (bem marcado)
+func _comemorar_nivel(nivel: int) -> void:
+	faixa_grande("Nível %d!" % nivel, "Você ganhou 1 ponto: Menu > Atributos", "nivel")
+	Efeitos.clarao_tela(Color(1.0, 0.85, 0.45), 0.35, 0.5)
+	Efeitos.vibrar(60)
+	if heroi:
+		Efeitos.clarao(heroi.global_position + Vector3.UP, Color(1.0, 0.85, 0.4), 2.0)
+		Efeitos.piscar(heroi.visual, 0.6, 0.7, Color(1.0, 0.85, 0.45))
+		for k in 3:
+			get_tree().create_timer(0.12 * k).timeout.connect(func():
+				if heroi:
+					Efeitos.faiscas(heroi.global_position + Vector3.UP * (0.4 + 0.6 * k), Color(1.0, 0.85, 0.4), 16, 1.0))
 
 
 # o ouro SOBE CONTANDO até o valor novo (gastou: cai direto)
@@ -1743,7 +1809,7 @@ func ganhar(xp: int, ouro: int) -> void:
 	if subiu:
 		estado.calcular()
 		estado.hp = estado.hp_max
-		mostrar_aviso("Subiu para o nível %d!  Menu > Atributos: +1 ponto" % estado.nivel)
+		_comemorar_nivel(estado.nivel)
 	else:
 		mostrar_aviso("+%d XP   +%d de ouro" % [xp, ouro])
 	if estado.has_signal("mudou"):

@@ -52,6 +52,10 @@ var anim: AnimationPlayer
 var anim_atual := ""
 var forma: CollisionShape3D
 var chao_pedra: Callable           # o mundo diz se o chão é de pedra (som do passo)
+var chao_madeira: Callable         # ... ou de madeira (assoalho, ponte, cais)
+var _lean := Vector2.ZERO          # inclinação do corpo (x = frente, z = lado nas curvas)
+var _plano_antes := 0.0
+var _t_derrapar := 0.0
 var _sons := {}
 var _vozes: Array = []
 var _t_passo := 0.0
@@ -126,7 +130,8 @@ func _ready() -> void:
 			"passo_pedra_1", "passo_pedra_2", "passo_pedra_3", "pulo", "pouso", "rolar",
 			"aparar", "bloqueio", "acerto", "estocada", "guarda", "foco",
 			"corte_0", "corte_1", "corte_2", "corte_pesado", "carne_0", "carne_1", "carne_2", "final_impacto",
-			"apanhou_0", "apanhou_1", "apanhou_2", "metal_0", "metal_1", "metal_2", "vazio", "esquiva_perfeita"]:
+			"apanhou_0", "apanhou_1", "apanhou_2", "metal_0", "metal_1", "metal_2", "vazio", "esquiva_perfeita",
+			"passo_madeira_0", "passo_madeira_1", "passo_madeira_2", "passo_madeira_3", "derrapar"]:
 		var cam := "res://aventura/sons/%s.wav" % nome
 		if ResourceLoader.exists(cam):
 			_sons[nome] = load(cam)
@@ -539,6 +544,10 @@ func _physics_process(delta: float) -> void:
 	_atualizar_rastro()
 	if estado == "parkour":
 		return
+	if estado != "livre" and _lean.length() > 0.001:
+		_lean = _lean.lerp(Vector2.ZERO, clampf(delta * 12.0, 0.0, 1.0))
+		visual.rotation.x = _lean.x
+		visual.rotation.z = _lean.y
 	if estado in ["aparando", "atingido", "guarda_quebrada", "estocada", "derrubado", "morto"]:
 		_fisica_luta(delta)
 		return
@@ -595,7 +604,21 @@ func _physics_process(delta: float) -> void:
 		vmax = minf(vmax, VEL_ESCUDO)
 	elif _focado():
 		vmax = minf(vmax, VEL_FOCADO)
-	var acel := ACEL_CHAO if is_on_floor() else ACEL_AR
+	# arranque um pouco mais macio que a freada (responde rápido ao soltar); virada brusca correndo = derrapa
+	var acel := ACEL_AR
+	var plano0 := Vector2(velocity.x, velocity.z).length()
+	_t_derrapar = maxf(_t_derrapar - delta, 0.0)
+	if is_on_floor():
+		acel = AJ.ACEL_ARRANQUE if d.length() > 0.1 else AJ.FREIO
+		var vdir := Vector2(velocity.x, velocity.z) / maxf(plano0, 0.01)
+		var virada := plano0 > 3.6 and d.length() > 0.3 and vdir.dot(Vector2(d.x, d.z).normalized()) < -0.2
+		var parou := plano0 > 4.2 and d.length() < 0.1
+		if virada:
+			acel = AJ.FREIO * 1.4
+		if (virada or parou) and _t_derrapar <= 0.0 and not agachado:
+			_t_derrapar = 0.6
+			Efeitos.poeira(global_position + Vector3(velocity.x, 0, velocity.z).normalized() * 0.3, 8)
+			tocar_som("derrapar", -12.0)
 	velocity.x = move_toward(velocity.x, d.x * vmax, acel * delta)
 	velocity.z = move_toward(velocity.z, d.z * vmax, acel * delta)
 	if is_on_floor():
@@ -622,9 +645,19 @@ func _physics_process(delta: float) -> void:
 	andar_tras = false
 	if _focado():
 		_virar_focado(d, delta)
-	elif d.length() > 0.1:
+	var rumo_antes := rumo
+	if not _focado() and d.length() > 0.1:
 		rumo = lerp_angle(rumo, atan2(d.x, d.z), clampf(delta * 12.0, 0.0, 1.0))
 	visual.rotation.y = rumo
+	# o corpo inclina para dentro da curva e um pouco para a frente ao acelerar (some quando para)
+	var plano_l := Vector2(velocity.x, velocity.z).length()
+	var giro := wrapf(rumo - rumo_antes, -PI, PI) / maxf(delta, 0.001)
+	var alvo_lado := clampf(-giro * plano_l * AJ.INCLINA_CURVA, -AJ.INCLINA_MAX, AJ.INCLINA_MAX) if is_on_floor() else 0.0
+	var alvo_frente := clampf((plano_l - _plano_antes) / maxf(delta, 0.001) * AJ.INCLINA_ACEL, -0.06, 0.1)
+	_plano_antes = plano_l
+	_lean = _lean.lerp(Vector2(alvo_frente, alvo_lado), clampf(delta * 8.0, 0.0, 1.0))
+	visual.rotation.x = _lean.x
+	visual.rotation.z = _lean.y
 
 	var plano := Vector2(velocity.x, velocity.z).length()
 	if is_on_floor():
@@ -904,6 +937,8 @@ func tocar_som(nome: String, vol := -10.0) -> void:
 
 
 func _som_passo() -> String:
+	if chao_madeira.is_valid() and bool(chao_madeira.call(global_position)):
+		return "passo_madeira_%d" % (randi() % 4)
 	var pedra := chao_pedra.is_valid() and bool(chao_pedra.call(global_position))
 	return ("passo_pedra_%d" if pedra else "passo_terra_%d") % (randi() % 4)
 

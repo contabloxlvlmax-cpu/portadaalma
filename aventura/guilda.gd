@@ -421,7 +421,8 @@ func _heroi() -> void:
 	heroi.position = Vector3(e[0], 0.05, e[1])
 	add_child(heroi)
 	heroi.ponto_inicio = heroi.position
-	heroi.chao_pedra = func(_pos: Vector3) -> bool: return true    # assoalho: passo "duro"
+	heroi.chao_pedra = func(_pos: Vector3) -> bool: return true
+	heroi.chao_madeira = func(_pos: Vector3) -> bool: return true    # assoalho e mezanino
 	heroi.rumo = PI
 	heroi.visual.rotation.y = PI
 	var c: Dictionary = dados_classes[classes[classe_i]]
