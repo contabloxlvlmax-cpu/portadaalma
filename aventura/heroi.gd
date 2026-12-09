@@ -66,6 +66,8 @@ var pedir_golpe := false
 var t_ultimo_golpe := 9.0
 var capsula: CapsuleShape3D
 var golpe_acertou := false
+var bonus_esquiva := 0.0                 # depois da esquiva perfeita: o próximo golpe sai mais forte (segundos)
+var _recarga_esquiva := 0.0
 
 # ---------------------------------------------------------------- luta: escudo, aparar, foco
 const AJ := preload("res://aventura/ajustes_combate.gd")   # painel de ajustes do combate (game feel)
@@ -122,7 +124,7 @@ func _ready() -> void:
 			"passo_pedra_1", "passo_pedra_2", "passo_pedra_3", "pulo", "pouso", "rolar",
 			"aparar", "bloqueio", "acerto", "estocada", "guarda", "foco",
 			"corte_0", "corte_1", "corte_2", "corte_pesado", "carne_0", "carne_1", "carne_2", "final_impacto",
-			"apanhou_0", "apanhou_1", "apanhou_2", "metal_0", "metal_1", "metal_2", "vazio"]:
+			"apanhou_0", "apanhou_1", "apanhou_2", "metal_0", "metal_1", "metal_2", "vazio", "esquiva_perfeita"]:
 		var cam := "res://aventura/sons/%s.wav" % nome
 		if ResourceLoader.exists(cam):
 			_sons[nome] = load(cam)
@@ -323,7 +325,7 @@ func rolar(guardar := true) -> bool:
 	_capsula(ALTURA_BAIXA)
 	_acao("Rolou")
 	tocar_som("rolar", -6.0)
-	_soltar_poeira(10)
+	_soltar_poeira(AJ.POEIRA_ROLAR)
 	if tem_av:
 		_tocar_av("av_rolar", _dur("av_rolar") / (ROLAR_TEMPO + 0.15), 0.08)
 		return true
@@ -525,6 +527,8 @@ func _physics_process(delta: float) -> void:
 	if foco != null and not _focado():
 		_perdeu_foco()
 	t_ultimo_golpe += delta
+	bonus_esquiva = maxf(bonus_esquiva - delta, 0.0)
+	_recarga_esquiva = maxf(_recarga_esquiva - delta, 0.0)
 	if estado == "atacando":
 		# fases do golpe (painel AJ.ARMAS): preparo lento -> corte rápido -> recuperação
 		var p := _pos_golpe()
@@ -556,6 +560,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if t_estado >= ROLAR_TEMPO:
 			estado = "livre"
+			Efeitos.poeira(global_position + dir_rolar * 0.4, AJ.POEIRA_ROLAR)
 			# rolou para baixo de algo baixo: continua agachado
 			_agachar(not _raio(global_position + Vector3.UP * 0.5, global_position + Vector3.UP * (ALTURA + 0.05)).is_empty())
 		return
@@ -1100,7 +1105,10 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 		return "nada"                    # no chão / levantando: não apanha de novo (como no Dark Souls)
 	if ficha != null and "defesa" in ficha:
 		dano *= 60.0 / (60.0 + float(ficha.defesa))
-	if estado == "rolando" and t_estado > 0.03 and t_estado < 0.4:
+	if estado == "rolando" and t_estado > AJ.ROLAR_INVENCIVEL[0] and t_estado < AJ.ROLAR_INVENCIVEL[1]:
+		# desviou no último instante (o golpe chegou logo no começo do rolamento) = ESQUIVA PERFEITA
+		if t_estado <= AJ.ESQUIVA_PERFEITA_ATE and _recarga_esquiva <= 0.0:
+			_esquiva_perfeita(de)
 		return "esquivou"
 	var para_ele := de.global_position - global_position
 	para_ele.y = 0.0
@@ -1115,7 +1123,8 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 		Efeitos.parar(AJ.HITSTOP_APARO)
 		Efeitos.tremer(AJ.TREMOR_APARO, para_ele)
 		Efeitos.vibrar(AJ.VIBRA_APARO)
-		camera_lenta(0.28, 0.3)
+		camera_lenta(AJ.APARO_LENTO, AJ.APARO_LENTO_SEG)
+		Efeitos.clarao_tela(Color(1.0, 0.97, 0.88), AJ.APARO_CLARAO_TELA, 0.25)
 		aparou_agora = true
 		_acao("Aparou!")
 		return "aparado"
@@ -1138,6 +1147,8 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 			_acao("Guarda quebrada!")
 			return "quebrou"
 		Efeitos.faiscas(ponto, Color(1.0, 0.8, 0.45), 14)
+		if AJ.BLOQUEIO_CLARAO > 0.0:
+			Efeitos.clarao(ponto, Color(0.55, 0.92, 1.0), AJ.BLOQUEIO_CLARAO)
 		tocar_som_var("metal", 3, -5.0)
 		Efeitos.parar(AJ.HITSTOP_BLOQUEIO)
 		Efeitos.tremer(AJ.TREMOR_BLOQUEIO, para_ele)
@@ -1236,11 +1247,38 @@ func _dano_base() -> float:
 	return 22.0
 
 
+# um inimigo avisa: o golpe dele começou a pegar e o herói estava rolando ali perto
+func desviou_perto(de: Node3D) -> void:
+	if estado == "rolando" and t_estado <= AJ.ESQUIVA_PERFEITA_ATE and _recarga_esquiva <= 0.0:
+		_esquiva_perfeita(de)
+
+
+# ESQUIVA PERFEITA: rolou no último instante. Câmera lenta curta, clarão azul, poeira, som próprio e
+# recompensa: fôlego de volta + o próximo golpe (em até 1,6 s) sai com dano extra e impacto forte.
+func _esquiva_perfeita(de: Node3D) -> void:
+	_recarga_esquiva = AJ.ESQUIVA_PERFEITA_RECARGA
+	bonus_esquiva = AJ.ESQUIVA_PERFEITA_BONUS_SEG
+	vigor = minf(vigor + AJ.ESQUIVA_PERFEITA_VIGOR, VIGOR_MAX)
+	Efeitos.lento(AJ.ESQUIVA_PERFEITA_LENTO, AJ.ESQUIVA_PERFEITA_SEG)
+	Efeitos.clarao_tela(Color(0.6, 0.88, 1.0), AJ.ESQUIVA_PERFEITA_CLARAO, 0.35)
+	Efeitos.piscar(visual, 0.35, 0.55, Color(0.55, 0.85, 1.0))
+	Efeitos.clarao(global_position + Vector3.UP * 0.9, Color(0.6, 0.88, 1.0), 1.0)
+	Efeitos.poeira(global_position, AJ.POEIRA_ROLAR + 6)
+	Efeitos.vibrar(25)
+	tocar_som("esquiva_perfeita", -4.0)
+	_acao("Esquiva perfeita!")
+
+
 func _acertar_golpe() -> void:
 	var frente := Vector3(sin(rumo), 0.0, cos(rumo))
 	var c := clampi(combo, 0, 2)
 	var final := c == golpes.size() - 1
 	var mult: float = AJ.DANO_COMBO[c]
+	# recompensa da esquiva perfeita: este golpe sai com dano extra e impacto de golpe final
+	var contra := bonus_esquiva > 0.0
+	if contra:
+		mult *= AJ.ESQUIVA_PERFEITA_BONUS
+		final = true
 	var algum := false
 	var ponto_forte := Vector3.ZERO
 	for e in get_tree().get_nodes_in_group("inimigos"):
@@ -1253,7 +1291,7 @@ func _acertar_golpe() -> void:
 		var raio_e: float = e.get("raio_corpo") if e.get("raio_corpo") != null else 0.0
 		if v.length() > ALCANCE_GOLPE + raio_e or (v.length() > 0.6 + raio_e and frente.dot(v.normalized()) < 0.35):
 			continue
-		e.receber_dano(_dano_base() * mult * randf_range(0.92, 1.08), self, c)
+		e.receber_dano(_dano_base() * mult * randf_range(0.92, 1.08), self, 2 if contra else c)
 		var ponto: Vector3 = e.global_position + Vector3.UP * 1.1 - v.normalized() * (0.3 + raio_e * 0.6)
 		Efeitos.faiscas(ponto, Color(1.0, 0.55, 0.2) if final else Color(1.0, 0.75, 0.4), AJ.FAISCAS_FINAL if final else AJ.FAISCAS_ACERTO, 1.4 if final else 1.0)
 		Efeitos.sangue(ponto, v.normalized(), AJ.SANGUE_ACERTO * (2 if final else 1))
@@ -1261,8 +1299,12 @@ func _acertar_golpe() -> void:
 		algum = true
 	if algum:
 		# IMPACTO: congela um instante (hit stop), treme a câmera para o lado do golpe e faz o som de carne
-		Efeitos.parar(AJ.HITSTOP_COMBO[c])
-		Efeitos.tremer(AJ.TREMOR_COMBO[c], frente, AJ.SOCO_ZOOM_COMBO[c])
+		var cf := 2 if contra else c
+		Efeitos.parar(AJ.HITSTOP_COMBO[cf])
+		Efeitos.tremer(AJ.TREMOR_COMBO[cf], frente, AJ.SOCO_ZOOM_COMBO[cf])
+		if contra:
+			bonus_esquiva = 0.0
+			_acao("Contra-golpe!")
 		if final:
 			tocar_som("final_impacto", -2.0)
 			Efeitos.clarao(ponto_forte, Color(1.0, 0.8, 0.5), AJ.CLARAO_FINAL)

@@ -1254,3 +1254,27 @@ Usuário lembrou: no Dark Souls CADA ARMA tem animação própria (lança é uma
 08/12 21:00 Pediu ideias do que fazer agora. Sugeri: etapa 2 (defesa) como próximo passo do plano; Estus + fogueira/descanso estilo Souls;
   itens rápidos vistos no vídeo do DS (dano que soma, vigor amarelo, contador de almas subindo); etapa 3 chefe; missão 1 com diálogos;
   armas novas (precisa animações). Ainda sem retorno do teste do modo Souls (etapa 63).
+
+==== ETAPA 64 — GAME FEEL 2/7: DEFESA + DETALHES DE TELA DO DARK SOULS (pedido 21:07 de 08/12) ====
+DEFESA (ajustes_combate.gd, bloco "DEFESA"):
+- ROLAR_INVENCIVEL [0.03, 0.4]; POEIRA_ROLAR 10 (poeira ao começar E ao terminar o rolamento).
+- ESQUIVA PERFEITA: golpe chega até ESQUIVA_PERFEITA_ATE 0.18 s do rolamento (heroi.receber_golpe) OU o inimigo começa a pegar
+  com o herói rolando a até alcance+1.6 m (inimigo.gd chama heroi.desviou_perto; flag ja_viu_esquiva por golpe).
+  Efeito: câmera lenta 0.3 por 0.4 s reais, tela pisca azul-clara (Efeitos.clarao_tela), herói pisca azul, clarão, poeira,
+  vibra 25, som NOVO esquiva_perfeita.wav (ferramentas/aventura/sons_defesa.py), aviso "Esquiva perfeita!".
+  Recompensa: +35 de fôlego e bonus_esquiva 1.6 s: o próximo golpe = "Contra-golpe!" (dano x1.5 + impacto de golpe final).
+  Recarga 0.8 s.
+- APARO: câmera lenta do painel (APARO_LENTO 0.25 por 0.32 s) + tela pisca branca (APARO_CLARAO_TELA 0.35).
+- BLOQUEIO com escudo: clarão azul-esverdeado (BLOQUEIO_CLARAO 0.7), como no Dark Souls.
+DETALHES DE TELA:
+- Efeitos.numero_dano(alvo, valor, forte, altura): UM número por inimigo que SOMA os golpes e dá um "pulo";
+  some NUMERO_SOMA_SEG 2.0 s depois. inimigo.gd e chefe.gd _numero() agora usam isso.
+- hud.gd Barra: pedaço perdido fica AMARELO (cor_atraso) BARRA_ATRASO_SEG 0.5 s e desce a BARRA_ATRASO_VEL 1.1/s;
+  subindo não tem pedaço. Vale para vida, vigor, mana, inimigo e chefe; XP sem pedaço (zera ao subir de nível).
+- Barra do inimigo no alto só aparece depois de ele apanhar (mesmo focado).
+- Ouro SOBE CONTANDO (CONTADOR_SEG 0.7, brilha enquanto conta) + "+N" subindo em cima do número (hud._mais_ouro).
+TESTES: NOVO teste/teste_defesa.tscn -> TESTE OK (barra escondida antes/aparece depois, número somou 83=83, amarelo na vida
+e vigor, ouro 22->73->142, esquiva perfeita + contra-golpe). teste_luta OK. teste_chefe OK (ajustado: espera cada golpe
+acertar antes do próximo, porque o golpe agora tem preparo; "golpe de cima derruba" falhou 1x e passou na seguinte = instável).
+Teste da pista precisa montar o painel: hud.estado = estado; hud._painel_heroi(); hud._quadro_missao().
+Rodar testes mais rápido: --resolution 960x540 com xvfb 960x540.

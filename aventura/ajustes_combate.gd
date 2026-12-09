@@ -71,6 +71,28 @@ const VIBRA_GUARDA_QUEBRADA := 80
 const HITSTOP_APARO := 0.07          # antes da câmera lenta do aparo
 const TREMOR_APARO := 0.35
 const VIBRA_APARO := 40
+const APARO_LENTO := 0.25            # câmera lenta do aparo: velocidade do jogo (0.25 = 4x mais lento)...
+const APARO_LENTO_SEG := 0.32        # ...por quanto tempo (segundos reais)
+const APARO_CLARAO_TELA := 0.35      # a tela pisca em branco no aparo (0 = não)
+const BLOQUEIO_CLARAO := 0.7         # clarão azul-esverdeado no escudo ao bloquear (Dark Souls); 0 = não
+
+# ---------------------------------------------------------------- DEFESA: rolamento e esquiva perfeita (etapa 2)
+const ROLAR_INVENCIVEL := [0.03, 0.4]  # segundos do rolamento em que nada acerta o herói
+const ESQUIVA_PERFEITA_ATE := 0.18     # o golpe chegou até aqui do rolamento = esquiva perfeita (no último instante)
+const ESQUIVA_PERFEITA_LENTO := 0.3    # câmera lenta curta (velocidade do jogo)...
+const ESQUIVA_PERFEITA_SEG := 0.4      # ...por quanto tempo (segundos reais)
+const ESQUIVA_PERFEITA_CLARAO := 0.2   # tela pisca azul-clara (0 = não)
+const ESQUIVA_PERFEITA_VIGOR := 35.0   # RECOMPENSA 1: devolve fôlego
+const ESQUIVA_PERFEITA_BONUS := 1.5    # RECOMPENSA 2: o próximo golpe tem dano x1.5 e impacto forte...
+const ESQUIVA_PERFEITA_BONUS_SEG := 1.6 # ...se sair em até tantos segundos
+const ESQUIVA_PERFEITA_RECARGA := 0.8  # segundos até poder fazer outra
+const POEIRA_ROLAR := 10               # poeira ao começar e ao terminar o rolamento
+
+# ---------------------------------------------------------------- TELA (detalhes estilo Dark Souls)
+const NUMERO_SOMA_SEG := 2.0         # o número de dano SOMA os golpes; some depois de tantos segundos sem acertar
+const BARRA_ATRASO_SEG := 0.5        # o pedaço perdido da barra (vida/vigor/inimigo) fica amarelo esse tempo...
+const BARRA_ATRASO_VEL := 1.1        # ...e depois desce nessa velocidade (barra inteira por segundo)
+const CONTADOR_SEG := 0.7            # o ouro "sobe contando" nesse tempo
 
 # ---------------------------------------------------------------- reação do inimigo
 const FLASH_DUR := 0.12              # inimigo pisca em branco ao apanhar

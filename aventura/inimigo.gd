@@ -35,6 +35,7 @@ var anim_atual := ""
 var camada: SkeletonModifier3D
 var golpe: Dictionary = {}
 var ja_bateu := false
+var ja_viu_esquiva := false             # o herói rolou para fora do golpe no último instante
 var t_pensar := 0.0
 var lado := 1.0
 var t_mostrar := 0.0                    # a barra de vida aparece por um tempo depois de apanhar
@@ -285,6 +286,7 @@ func _physics_process(delta: float) -> void:
 				_mudar("golpe")
 				anim.speed_scale = float(golpe["v"])
 				ja_bateu = false
+				ja_viu_esquiva = false
 				_som("inimigo_golpe")
 			_brilho.modulate.a = clampf(t_estado * 2.0, 0.0, 0.9)
 		"golpe":
@@ -295,6 +297,11 @@ func _physics_process(delta: float) -> void:
 			_brilho.modulate.a = maxf(_brilho.modulate.a - delta * 4.0, 0.0)
 			var pos: float = anim.current_animation_position / _dur(golpe["anim"]) if anim else 1.0
 			var j: Array = golpe["acerta"]
+			# o herói rolou para fora bem na hora em que o golpe ia pegar: conta como esquiva perfeita
+			if not ja_bateu and not ja_viu_esquiva and pos >= float(j[0]) and heroi_ok and heroi.estado == "rolando" \
+					and d_heroi <= float(golpe["alcance"]) + 1.6 and heroi.has_method("desviou_perto"):
+				ja_viu_esquiva = true
+				heroi.desviou_perto(self)
 			if not ja_bateu and pos >= float(j[0]) and pos <= float(j[1]) and heroi_ok:
 				if d_heroi <= float(golpe["alcance"]) and f.dot(para_heroi.normalized()) > 0.45 and absf(heroi.global_position.y - global_position.y) < 1.3:
 					ja_bateu = true
@@ -427,21 +434,5 @@ func _mover_brilho() -> void:
 
 
 func _numero(valor: float, forte := false) -> void:
-	# número do dano subindo em cima do inimigo
-	var l := Label3D.new()
-	l.text = str(roundi(valor))
-	l.font = load("res://aventura/interface/fontes/AlegreyaSans-ExtraBold.ttf")
-	l.font_size = 64 if forte else 44
-	l.pixel_size = 0.005
-	l.outline_size = 12
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	l.modulate = Color(1.0, 0.85, 0.35) if forte else Color(1.0, 0.97, 0.9)
-	l.outline_modulate = Color(0.15, 0.04, 0.02)
-	l.top_level = true
-	add_child(l)
-	l.global_position = global_position + Vector3(randf_range(-0.3, 0.3), 2.2, randf_range(-0.3, 0.3))
-	var tw := l.create_tween()
-	tw.tween_property(l, "global_position:y", l.global_position.y + 0.8, 0.9).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.4)
-	tw.tween_callback(l.queue_free)
+	# número do dano em cima do inimigo: SOMA os golpes seguidos (como no Dark Souls)
+	Efeitos.numero_dano(self, valor, forte, 2.2)

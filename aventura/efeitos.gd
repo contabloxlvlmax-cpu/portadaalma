@@ -90,9 +90,93 @@ func _aplicar_tempo() -> void:
 		Engine.time_scale = escala
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not _tempos.is_empty() or Engine.time_scale != 1.0:
 		_aplicar_tempo()
+	if not _numeros.is_empty():
+		_atualizar_numeros(delta)
+	if _tela != null and _tela.color.a > 0.0:
+		var real := delta / maxf(Engine.time_scale, 0.01)
+		_tela.color.a = maxf(_tela.color.a - real * _tela_vel, 0.0)
+		_tela.visible = _tela.color.a > 0.0
+
+
+# ================================================================ CLARÃO NA TELA (aparo, esquiva perfeita)
+var _tela: ColorRect
+var _tela_vel := 3.0
+
+func clarao_tela(cor: Color, forca: float, dur := 0.22) -> void:
+	if forca <= 0.0:
+		return
+	if _tela == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 90
+		add_child(cl)
+		_tela = ColorRect.new()
+		_tela.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cl.add_child(_tela)
+	_tela.color = Color(cor.r, cor.g, cor.b, forca)
+	_tela_vel = forca / maxf(dur, 0.02)
+	_tela.visible = true
+
+
+# ================================================================ NÚMERO DE DANO QUE SOMA (Dark Souls)
+# Um número por inimigo: cada golpe soma no mesmo número (21 -> 42 -> 140) e dá um "pulo";
+# some AJ.NUMERO_SOMA_SEG segundos depois do último acerto.
+var _numeros := {}
+var _fonte_num: Font
+
+func numero_dano(alvo: Node3D, valor: float, forte := false, altura := 2.2) -> void:
+	if alvo == null or not is_instance_valid(alvo) or not alvo.is_inside_tree():
+		return
+	var id := alvo.get_instance_id()
+	var n: Dictionary = _numeros.get(id, {})
+	if n.is_empty() or not is_instance_valid(n["l"]):
+		if _fonte_num == null:
+			_fonte_num = load("res://aventura/interface/fontes/AlegreyaSans-ExtraBold.ttf")
+		var l := Label3D.new()
+		l.font = _fonte_num
+		l.font_size = 46
+		l.pixel_size = 0.005
+		l.outline_size = 12
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.outline_modulate = Color(0.15, 0.04, 0.02)
+		l.top_level = true
+		alvo.add_child(l)
+		n = {"l": l, "soma": 0.0, "t": 0.0, "pulo": 0.0, "alt": altura, "alvo": alvo}
+		_numeros[id] = n
+	n["soma"] = float(n["soma"]) + valor
+	n["t"] = 0.0
+	n["pulo"] = 1.0
+	var lb: Label3D = n["l"]
+	lb.text = str(roundi(float(n["soma"])))
+	lb.modulate = Color(1.0, 0.85, 0.35) if forte else Color(1.0, 0.97, 0.9)
+	_atualizar_numeros(0.0)
+
+
+func _atualizar_numeros(delta: float) -> void:
+	for id in _numeros.keys():
+		var n: Dictionary = _numeros[id]
+		var l = n["l"]
+		var alvo = n["alvo"]
+		if not is_instance_valid(l) or not is_instance_valid(alvo):
+			if is_instance_valid(l):
+				l.queue_free()
+			_numeros.erase(id)
+			continue
+		n["t"] = float(n["t"]) + delta
+		n["pulo"] = move_toward(float(n["pulo"]), 0.0, delta * 7.0)
+		var p: float = n["pulo"]
+		l.global_position = alvo.global_position + Vector3(0.0, float(n["alt"]) + 0.12 * p, 0.0)
+		l.scale = Vector3.ONE * (1.0 + 0.45 * p * p)
+		var t: float = n["t"]
+		var a := 1.0 if t < AJ.NUMERO_SOMA_SEG else 1.0 - (t - AJ.NUMERO_SOMA_SEG) / 0.5
+		l.modulate.a = clampf(a, 0.0, 1.0)
+		if a <= 0.0:
+			l.queue_free()
+			_numeros.erase(id)
 
 
 # ================================================================ CÂMERA E VIBRAÇÃO

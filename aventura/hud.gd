@@ -8,6 +8,7 @@ extends CanvasLayer
 signal botao(nome: String)
 
 const UI := "res://aventura/interface/"
+const AJ := preload("res://aventura/ajustes_combate.gd")
 const IT := preload("res://scripts/itens.gd")
 const MARFIM := Color(0.965, 0.925, 0.82)
 const OURO := Color(0.886, 0.769, 0.518)
@@ -201,9 +202,20 @@ class Barra extends Control:
 	var fonte: Font
 	var moldura: Texture2D
 	var recheio: Texture2D
+	var cor_atraso := Color(1.0, 0.8, 0.22, 0.95)   # pedaço perdido (amarelo, como no Dark Souls)
+	var _espera := 0.0
+	var _antes := -1.0
 
 	func _process(d: float) -> void:
-		mostrado = move_toward(mostrado, valor, d * 1.5)
+		if _antes >= 0.0 and valor < _antes - 0.0005:
+			_espera = AJ.BARRA_ATRASO_SEG          # acabou de perder: segura o pedaço amarelo
+		_antes = valor
+		if valor >= mostrado:
+			mostrado = valor                       # subindo (cura, fôlego voltando): sem pedaço amarelo
+		elif _espera > 0.0:
+			_espera -= d
+		else:
+			mostrado = move_toward(mostrado, valor, d * AJ.BARRA_ATRASO_VEL)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -211,7 +223,7 @@ class Barra extends Control:
 		var dentro := Rect2(Vector2(size.y * 0.32, size.y * 0.2), Vector2(size.x - size.y * 0.64, size.y * 0.6))
 		draw_texture_rect(moldura, m, false)
 		if mostrado > valor + 0.002:
-			draw_texture_rect(recheio, Rect2(dentro.position, Vector2(dentro.size.x * mostrado, dentro.size.y)), false, Color(1, 0.95, 0.85, 0.75))
+			draw_texture_rect(recheio, Rect2(dentro.position, Vector2(dentro.size.x * mostrado, dentro.size.y)), false, cor_atraso)
 		draw_texture_rect(recheio, Rect2(dentro.position, Vector2(dentro.size.x * clampf(valor, 0, 1), dentro.size.y)), false, cor)
 		if texto != "" and size.y >= 20:
 			var tam := int(size.y * 0.56)
@@ -307,6 +319,7 @@ func _painel_heroi() -> void:
 	barra_mana = _barra(MANA_COR, Vector2(100, 62), Vector2(250, 24), p)
 	barra_vigor = _barra(VIGOR_COR, Vector2(100, 84), Vector2(260, 16), p)
 	barra_xp = _barra(XP_COR, Vector2(100, 99), Vector2(220, 12), p)
+	barra_xp.cor_atraso = Color(0, 0, 0, 0)     # XP zera ao subir de nível: sem pedaço amarelo
 	var linha := HBoxContainer.new()
 	linha.position = Vector2(104, 110)
 	linha.add_theme_constant_override("separation", 6)
@@ -356,7 +369,9 @@ func _atualizar_textos() -> void:
 		return
 	nivel_lbl.text = str(estado.nivel)
 	nome_lbl.text = estado.nome
-	ouro_lbl.text = str(estado.ouro)
+	if _ouro_vis < 0.0:
+		_ouro_vis = float(estado.ouro)
+		ouro_lbl.text = str(estado.ouro)
 	pocao_lbl.text = str(estado.pocoes[0])
 	pocao_mana_lbl.text = str(estado.pocoes[1])
 	missao_t2.text = estado.texto_objetivo()
@@ -1579,6 +1594,43 @@ func _process(_d: float) -> void:
 	barra_xp.valor = float(estado.xp) / maxf(1.0, float(estado.xp_proximo()))
 	if "vigor" in heroi:
 		barra_vigor.valor = clampf(heroi.vigor / heroi.VIGOR_MAX, 0.0, 1.0)
+	_contar_ouro(_d)
+
+
+# o ouro SOBE CONTANDO até o valor novo (gastou: cai direto)
+var _ouro_vis := -1.0
+var _ouro_vel := 0.0
+
+func _contar_ouro(d: float) -> void:
+	if ouro_lbl == null:
+		return
+	var alvo := float(estado.ouro)
+	if _ouro_vis < 0.0 or alvo < _ouro_vis:
+		_ouro_vis = alvo
+		ouro_lbl.text = str(estado.ouro)
+		ouro_lbl.modulate = Color.WHITE
+		return
+	if _ouro_vis < alvo:
+		if _ouro_vel <= 0.0:
+			_ouro_vel = maxf((alvo - _ouro_vis) / AJ.CONTADOR_SEG, 8.0)
+		_ouro_vis = minf(_ouro_vis + _ouro_vel * d, alvo)
+		ouro_lbl.text = str(int(_ouro_vis))
+		ouro_lbl.modulate = Color(1.35, 1.25, 1.0)        # brilha enquanto conta
+		if _ouro_vis >= alvo:
+			_ouro_vel = 0.0
+			ouro_lbl.modulate = Color.WHITE
+
+
+func _mais_ouro(qtd: int) -> void:
+	if ouro_lbl == null or qtd <= 0:
+		return
+	var l := _rotulo("+%d" % qtd, 20, Color(1.0, 0.9, 0.5), false, 6)
+	l.position = Vector2(-4.0, -10.0)          # nasce em cima do número e sobe
+	ouro_lbl.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", -34.0, 1.1).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.8)
+	tw.tween_callback(l.queue_free)
 
 
 # inimigo derrotado: XP e ouro (sobe de nível quando enche a barra)
@@ -1588,6 +1640,8 @@ func ganhar(xp: int, ouro: int) -> void:
 		return
 	estado.xp += xp
 	estado.ouro += ouro
+	_ouro_vel = 0.0
+	_mais_ouro(ouro)
 	var subiu := false
 	while estado.xp >= estado.xp_proximo():
 		estado.xp -= estado.xp_proximo()
@@ -1606,8 +1660,9 @@ func ganhar(xp: int, ouro: int) -> void:
 # barra do inimigo no alto: o focado, ou o último que apanhou (por alguns segundos)
 func _atualizar_alvo(delta: float) -> void:
 	var e: Node3D = null
-	if "foco" in heroi and heroi.foco != null and is_instance_valid(heroi.foco) and heroi.foco.vivo():
-		e = heroi.foco
+	if "foco" in heroi and heroi.foco != null and is_instance_valid(heroi.foco) and heroi.foco.vivo() \
+			and (heroi.foco.fracao_vida() < 0.999 or heroi.foco.t_mostrar > 0.0):
+		e = heroi.foco      # como no Dark Souls: a barra do inimigo só aparece depois que ele apanha
 	else:
 		for x in get_tree().get_nodes_in_group("inimigos"):
 			if x.t_mostrar > 0.0 and x.vivo():

@@ -1212,23 +1212,8 @@ func _som2(nome_s: String, db := 0.0) -> void:
 
 
 func _numero(valor: float, forte := false) -> void:
-	var l := Label3D.new()
-	l.text = str(roundi(valor))
-	l.font = load("res://aventura/interface/fontes/AlegreyaSans-ExtraBold.ttf")
-	l.font_size = 64 if forte else 44
-	l.pixel_size = 0.005
-	l.outline_size = 12
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	l.modulate = Color(1.0, 0.85, 0.35) if forte else Color(1.0, 0.97, 0.9)
-	l.outline_modulate = Color(0.15, 0.04, 0.02)
-	l.top_level = true
-	add_child(l)
-	l.global_position = global_position + Vector3(randf_range(-0.4, 0.4), 2.9, randf_range(-0.4, 0.4))
-	var tw := l.create_tween()
-	tw.tween_property(l, "global_position:y", l.global_position.y + 0.8, 0.9).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.4)
-	tw.tween_callback(l.queue_free)
+	# número do dano em cima do inimigo: SOMA os golpes seguidos (como no Dark Souls)
+	Efeitos.numero_dano(self, valor, forte, 2.9)
 
 
 func _textura_brilho() -> Texture2D:

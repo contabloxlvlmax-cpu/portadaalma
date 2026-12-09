@@ -98,8 +98,13 @@ func _ready() -> void:
 		h.global_position = c.global_position + Vector3(sin(c.rumo), 0, cos(c.rumo)) * 1.6
 		h.rumo = atan2(c.global_position.x - h.global_position.x, c.global_position.z - h.global_position.z)
 		h.estado = "livre"
+		h.t_ultimo_golpe = 9.0            # sempre o golpe 1 (o golpe agora tem preparo: espera ele acertar)
 		h.atacar()
-		await _esperar(0.5)
+		for q in 90:
+			await get_tree().physics_frame
+			if h.golpe_acertou:
+				break
+		await _esperar(0.15)
 	_checar(c.estado == "tonto", "bater 4 vezes interrompe o poder", c.estado)
 	await _esperar(2.5)
 	# 5) poder completo: explosão + fúria
