@@ -1250,3 +1250,7 @@ Usuário lembrou: no Dark Souls CADA ARMA tem animação própria (lança é uma
   impacto. rastro_espada.gd: ligar(largura, cor, brilho).
 - NOVO teste/medir_golpe.tscn: golpe 1 acerta em ~0,35-0,40 s (dura 0,55), golpe 2 0,42 s (0,62), pesado 0,57 s (0,97); passo
   0,6-0,9 m; não rola no preparo; morto arremessado 2,47 m -> TESTE OK. teste_luta -> TESTE OK.
+
+08/12 21:00 Pediu ideias do que fazer agora. Sugeri: etapa 2 (defesa) como próximo passo do plano; Estus + fogueira/descanso estilo Souls;
+  itens rápidos vistos no vídeo do DS (dano que soma, vigor amarelo, contador de almas subindo); etapa 3 chefe; missão 1 com diálogos;
+  armas novas (precisa animações). Ainda sem retorno do teste do modo Souls (etapa 63).
