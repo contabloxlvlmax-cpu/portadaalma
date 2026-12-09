@@ -639,7 +639,7 @@ func _mirtes_alistamento() -> void:
 	hud.cena_iniciar()
 	var r: int = await hud.dialogo.falar([
 		{"q": "Anciã Mirtes", "t": "Até que enfim, dorminhoco. Achei que você ia se alistar só no ano que vem."},
-		{"q": "Thalion", "t": "Desculpa, Anciã... sonhei de novo com aquele lugar estranho. Cheio de luzes que não eram de fogo."},
+		{"q": "Thalion", "t": "Desculpa, Anciã... sonhei de novo com aquela noite. Uma lua azul, e alguém correndo comigo no colo."},
 		{"q": "Anciã Mirtes", "t": "...Sonhos são só sonhos, menino."},
 		{"q": "Anciã Mirtes", "t": "Quinze anos atrás, numa noite de lua azul, alguém deixou um cesto na porta desta Guilda. Dentro dele estava você."},
 		{"q": "Anciã Mirtes", "t": "Hoje, pela lei da Guilda, você pode fazer o juramento e virar aventureiro. Mas antes, escute bem."},

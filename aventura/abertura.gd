@@ -5,7 +5,7 @@ extends Node
 #   portão (os Selos), Morvanth forçando o portão para trazer a filha Lyra, os Selos rachando (Guerra do Véu),
 #   os Selos escondidos e o portão afundando.
 # Parte 2 (Arinar à noite): a câmera desce do céu até a porta da Guilda, onde está o cesto com o bebê.
-# Fim: "Mas o portão nunca esquece uma alma que atravessou." e o título SOULGATE.
+# Fim: "Mas alguns segredos não ficam enterrados para sempre." e o título SOULGATE.
 #
 # Tudo é feito por código (sem modelos novos, a não ser os heróis m e s do jogo para Morvanth e Lyra).
 # O tempo da abertura anda pelo relógio de verdade (fica junto com a música mesmo se o celular engasgar).
@@ -39,7 +39,7 @@ const FALAS := [
 	[77.5, 80.4, "…e enterraram o portão sob uma pequena vila."],
 	[88.0, 94.5, "Muitos anos depois, numa noite fria, alguém deixou\num bebê na porta da Guilda… e sumiu na escuridão."],
 	[95.5, 100.5, "Ninguém nunca descobriu de onde aquela criança veio."],
-	[102.0, 107.0, "Mas o portão nunca esquece uma alma que atravessou."],
+	[102.0, 107.0, "Mas alguns segredos não ficam enterrados para sempre."],
 ]
 
 var t := 0.0

@@ -93,14 +93,9 @@ s += [P("5. Thalion, o herói", "h1"),
       P("Quinze anos antes do começo do jogo, numa noite fria de lua azul, alguém deixou um cesto na porta da Guilda dos "
         "Aventureiros, com um bebê dentro, e sumiu na escuridão. Ninguém nunca descobriu de onde aquela criança veio. "
         "O bebê era <b>Thalion</b>, que cresceu na própria Guilda e dorme numa cama no mezanino."),
-      P("Thalion é um pouco atrapalhado, dorminhoco e bem-humorado, mas tem bom coração. Ele sonha com frequência com um "
-        "<i>\"lugar estranho, cheio de luzes que não eram de fogo\"</i>. A Mirtes desconversa: <i>\"Sonhos são só sonhos, menino.\"</i>"),
-      P("O segredo dele (revelado só no fim da história)", "h2"),
-      P("Thalion não nasceu em Aeldor. Ele veio pelo Soulgate quando era bebê: é uma alma <b>inteira</b> de outro mundo, "
-        "puxada pelo portão enfraquecido. Ele morreu no mundo dele e a alma atravessou o portão normalmente, mas o Selo de "
-        "Velkar (o Esquecimento) falhou, e as memórias dele ficaram apenas dormindo. Por isso ele é a chave que Morvanth "
-        "procura. <i>\"Mas o portão nunca esquece uma alma que atravessou.\"</i>"),
-      P("Qual é o mundo de origem dele ainda está em aberto: continua um mistério.", "nota"),
+      P("Thalion é um pouco atrapalhado, dorminhoco e bem-humorado, mas tem bom coração. Ele sonha com frequência com "
+        "aquela noite: <i>\"Uma lua azul, e alguém correndo comigo no colo.\"</i> A Mirtes desconversa: <i>\"Sonhos são só sonhos, menino.\"</i>"),
+      P("Quem são os pais dele e por que ele foi deixado na Guilda é o grande mistério da história (ver capítulo 14).", "nota"),
       P("Atributos iniciais (Guerreiro)", "h2"),
       tabela([["Nível", "Vitalidade", "Sintonia", "Fôlego", "Força", "Destreza", "Resistência", "Inteligência", "Fé"],
               ["4", "11", "8", "12", "13", "13", "11", "9", "9"]], [1.3 * cm] + [1.78 * cm] * 8, True),
@@ -140,7 +135,7 @@ for f in ["Entre todos os mundos existe um vazio. Os antigos o chamavam de Entre
           "…e enterraram o portão sob uma pequena vila.",
           "Muitos anos depois, numa noite fria, alguém deixou um bebê na porta da Guilda… e sumiu na escuridão.",
           "Ninguém nunca descobriu de onde aquela criança veio.",
-          "Mas o portão nunca esquece uma alma que atravessou."]:
+          "Mas alguns segredos não ficam enterrados para sempre."]:
     s.append(P(f, "cit"))
 s += [P("Fim: SOULGATE — Prólogo · O Dia do Juramento", "nota"), PageBreak()]
 
@@ -186,12 +181,30 @@ s += [P("11. O mapa do mundo (planejado)", "h1"),
       P("12. A história em três atos (rumo planejado)", "h1"),
       P("<b>Ato 1 — Arinar:</b> o prólogo, a corrupção chegando à vila e o segredo da porta selada sob Arinar.<br/>"
         "<b>Ato 2 — Luminaris:</b> a jornada pelas terras da luz atrás dos Selos escondidos.<br/>"
-        "<b>Ato 3 — Profanados:</b> as terras de Morvanth, Lyra e a verdade sobre de onde Thalion veio."),
+        "<b>Ato 3 — Profanados:</b> as terras de Morvanth, Lyra e a verdade sobre o pai de Thalion."),
       P("13. Pontos ainda em aberto", "h1"),
-      P("• O mundo de origem de Thalion (mistério).<br/>• As próximas missões do quadro.<br/>• A porta selada sob Arinar que "
+      P("• O nome do pai de Thalion e que tipo de demi-humano é o Morvanth.<br/>• As próximas missões do quadro.<br/>• A porta selada sob Arinar que "
         "brilha para Thalion (ideia guardada para o Ato 1).<br/>• Os outros heróis antigos como NPCs.")]
 
-doc = SimpleDocTemplate("/home/claude/lore/Soulgate_Lore.pdf", pagesize=A4, leftMargin=2.2 * cm, rightMargin=2.2 * cm,
+s += [PageBreak(), P("14. Ideias em desenvolvimento (propostas, ainda não decididas)", "h1"),
+      P("O pai era o Escolhido", "h2"),
+      P("O pai de Thalion era o <b>Escolhido</b>, o último campeão dos Guardiões. Na noite da lua azul em que Thalion nasceu, "
+        "os Selos estavam fracos, e Morvanth veio atrás do bebê. O pai lutou para ganhar tempo, deixou o cesto na porta da "
+        "Guilda e morreu na escuridão: morreu por causa do filho. A verdade aparece no Ato 2: <i>\"O Escolhido não falhou. "
+        "Ele escolheu você.\"</i> (Ainda falta decidir por que Morvanth queria o bebê.)"),
+      P("Morvanth, o vilão demi-humano", "h2"),
+      P("Morvanth é demi-humano. Mesmo assim chegou a sumo-sacerdote dos Luminaris, tolerado por ser poderoso. Os Luminaris "
+        "faziam expurgos contra demi-humanos, e <b>Lyra morreu num deles</b>. O motivo dele é a morte da filha, misturado com ódio. "
+        "Os Profanados passam a ser também os demi-humanos que o seguiram. Morvanth e Thalion são espelhos: os dois perderam a "
+        "família, mas um se recusou a aceitar a morte e o outro teve um pai que aceitou morrer por ele."),
+      P("Dois finais", "h2"),
+      P("Durante o jogo, os cristais de alma podem ser <b>absorvidos</b> (mais força agora, mais corrupção) ou <b>purificados</b> "
+        "na Guilda. No fim, no Soulgate, Thalion pode usar o portão para trazer o pai de volta, como Morvanth tentou com Lyra.<br/>"
+        "<b>Final bom:</b> deixa o pai descansar, fecha o portão com os Selos (talvez salvando Morvanth) e volta a Arinar como Guardião.<br/>"
+        "<b>Final corrompido:</b> força o portão e vira o novo Morvanth; a Mirtes olha para ele como olhava para Morvanth.<br/>"
+        "Com corrupção alta demais, a opção do final bom não aparece.")]
+
+doc = SimpleDocTemplate("/home/claude/soulgate-offline/referencias/Soulgate_Lore.pdf", pagesize=A4, leftMargin=2.2 * cm, rightMargin=2.2 * cm,
                         topMargin=2.2 * cm, bottomMargin=2.2 * cm, title="Soulgate — Livro da Lore", author="Soulgate")
 doc.build(s, onFirstPage=fundo, onLaterPages=fundo)
 print("ok")
