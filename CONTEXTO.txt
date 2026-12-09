@@ -1303,3 +1303,52 @@ Pedido: zerar o save (entrava com herói de nível muito alto), atributos basead
 - TESTES: NOVO teste/teste_atributos.tscn OK; teste_luta OK; teste_defesa OK; teste_chefe OK.
 - Ideias da 1ª missão enviadas (prólogo "O Dia do Juramento": Atrasado de novo -> Despensa vazia -> Preparativos da festa ->
   O Juramento). Aguardando escolha + nome do herói.
+
+==== ETAPA 66 — PRÓLOGO: "ATRASADO DE NOVO" + JAVALIS CORROMPIDOS (pedido 12:08 de 09/12) ====
+Pedido: nome do herói = THALION. Gostou da parte "Atrasado de novo". Hoje ele faz 15 ANOS e pode se alistar na Guilda dos
+Aventureiros. Mundo: o Portão das Almas foi PROFANADO, as almas dos deuses (Antigos) caíram no chão e corromperam os monstros.
+1ª missão: vai à Guilda, recebe o kit de aventureiro (1ª vez), quadro de missões com panfletos, 1ª missão fácil: derrotar
+PORCOS CORROMPIDOS nas redondezas da vila. "Liberdade total; faça o melhor". 12:11 lembrou que tenho Blender (instalei
+Blender 5.3.1 em /home/claude/blender-5.3.1-linux-x64, link /usr/local/bin/blender; skills blender-* no repo Online).
+12:32 lembrou: "A guilda já existe, o modelo dela toda já existe" -> NÃO refazer nada da Guilda; a cama de caixas que eu
+tinha feito foi TROCADA pela Bed_Twin1 do Fantasy Props MegaKit (mesmo kit da Guilda) via ferramentas/aventura/guilda.py.
+- JAVALI CORROMPIDO: modelo "Pig" do Farm Animals Pack (Quaternius, CC0, opengameart) modificado no Blender por
+  ferramentas/aventura/javali.py: pelo escuro, cascos pretos, PRESAS, olhos, crina de espinhos e CRISTAIS violeta nas costas
+  (pedaços das almas dos deuses); materiais refeitos (os originais têm 3 saídas e saíam BRANCOS no glTF); animações novas
+  "Cavar" (aviso: raspa as patas) e "Ataque" (cabeçada); 878 triângulos. -> aventura/modelos/inimigos/javali.glb
+  (Idle, Walk, WalkSlow, Run, Jump, Death, Cavar, Ataque).
+- aventura/javali.gd: pastando -> alerta -> CAVA (aviso 1,15 s: bufa, poeira, olhos/cristais acendem) -> INVESTIDA reta
+  (9,5 m/s, até 1,25 s, derruba) -> errou: DERRAPA e fica CANSADO 1,6 s (janela) | perto: CABEÇADA. Funciona com mira, aparo
+  (tonto -> contra-ataque), esquiva perfeita (desviou_perto), número de dano. Vida 230, dano 95, xp 70, ouro 9, nível 2.
+  Morte: cristal quebra (clarão + faíscas violeta + som), renasce após 45 s longe do herói. grupos "inimigos","javalis".
+- Sons novos (ferramentas/aventura/sons_prologo.py): javali_grunhido_0..2, javali_bufar, javali_guincho_0..1,
+  javali_investida, javali_morte, cristal_quebra, sino, letra, papel, carimbo, item, missao.
+- aventura/dialogo.gd (NOVO): caixa de diálogo (nome em plaquinha, texto letra por letra com "tique", toque/Espaço/E/A
+  avança, opções de resposta). hud.dialogo; hud.conversa(linhas) -> escolha.
+- heroi.gd: em_cena, cena(ligar), tocar_cena(anim, vel, ir_para_fim); atacar/rolar/aparar/pular/defender/focar ignoram em cena.
+- hud.gd: cena_iniciar/terminar (esconde controles), botão de interagir (mostrar_interacao/esconder; tecla E),
+  abateu(tipo) (conta missão), faixa_grande(título, sub, som), receber_itens(título, nomes), tela_preta, cartao_titulo,
+  QUADRO DE MISSÕES abrir_quadro(): tábua com panfletos (o atual com "Aceitar" + carimbo ACEITA; Escolta até Luminaris
+  Rank Bronze, O Uivo do Norte Rank Prata, Ervas para a Anciã Em breve = trancados). ganhar() agora salva.
+- estado.gd: nome padrão "Thalion"; marcos{} (acordou, kit); salva missao/missao_estado/missao_prog/falou_missao/abates/marcos;
+  objetivo() = mirtes|quadro|pasto|salao; aceitar_missao(), abateu(tipo), concluir_missao(), receber_kit() (Espada do
+  Aventureiro a6, Túnica da Guilda d3 h20, 3 poções). Herói novo começa com 0 poções (o kit dá 3).
+- data/missoes.json: missões = [acordar "Atrasado de Novo" (conversa com Mirtes), javalis "Javalis Corrompidos" (quadro,
+  caca, 5 javalis, 60 ouro, 300 xp)]; antigas em "missoes_antigas"; "kit_aventureiro".
+- guilda.gd: Mirtes movida para (11.75, 4.9) ao lado do quadro (quadro em (13.5, 3.95) livre); botão Falar/Ler o quadro (o
+  mais perto); CENA DE ACORDAR (só herói novo): "Quinze anos depois..." -> Thalion caído ao pé da cama (Bed_Twin1, mezanino
+  10.15, 5.15; info["cama"]) com "z z Z" -> sino -> Dutra grita -> levanta (av_levantar) -> escolha "Já tô descendo!"/"Só mais
+  cinco minutinhos..." -> faixa "Atrasado de Novo". Mirtes: alistamento (sonho com "luzes que não eram de fogo" = mistério da
+  origem; cesto na lua azul; Portão profanado, almas dos Antigos em cristais; escolha "Eu nasci pra isso!"/"E se eu não for bom
+  o bastante?"; juramento "Juro proteger Arinar e quem não pode se proteger"; kit) -> quadro -> dicas -> entrega (recompensa,
+  "Prólogo concluído — continua em breve"). Câmera atrás do ombro do Thalion na conversa.
+- guilda.py: CAMA + Bed_Twin1 (escala 0,8, REDUCAO 0,5) + colisão; info "cama"; otimizar_gltf roda com python3 do sistema.
+  Regerado com Blender 5.3: mesmos 14 nós/14 malhas/21 imagens, só +1 colisão.
+- arinar.gd: 6 javalis no PASTO DA RIBEIRA (110, 178), do outro lado da Ponte Velha a leste (25-46 m do rio); marca no mapa;
+  guia "pasto"; "mirtes"/"quadro" -> porta da Guilda. save.gd cena_de_jogo(): herói novo -> guilda.tscn (inicio Jogar e fim da
+  abertura).
+- Testes novos: teste_javali.tscn OK; teste_prologo.tscn (fluxo inteiro).
+  Ajustes finais: Thalion acorda caído DO LADO da cama (entre a cama e a mesa de leitura), câmera do lado da mesa; de pé vira
+  para a câmera. Botão do quadro x Mirtes: o mais perto. Panfletos quebram linha. Faixa grande desceu (y 250). teste_prologo
+  OK inteiro (acordar, Mirtes, kit, quadro, aceitar, pasto 6 javalis, 5 mortos -> volte, entrega 300 xp + 60 ouro, missão 2);
+  teste_luta OK; teste_javali OK. Créditos: javali = Quaternius (CC0), cama = Bed_Twin1 Fantasy Props MegaKit (CC0).

@@ -10,7 +10,7 @@
 # Coordenadas do GODOT: x = leste, z = sul, y = altura. Porta no meio da parede sul (x 16, z 21).
 # Cada parede é um nó separado (parede_n/s/l/o): o jogo esconde a parede que fica entre a câmera e o herói.
 
-import sys, os, json, math, random
+import sys, os, json, math, random, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 import bpy, bmesh
@@ -27,9 +27,10 @@ ANDAR = 3.0
 TETO = 6.1
 PORTA_X = 16.0
 MEZ = (3.0, 11.0, 3.0, 7.0, 3.0)           # x0, x1, z0, z1, altura
+CAMA = (10.15, 3.0, 5.15)                  # cama do Thalion no mezanino (Bed_Twin1 do Fantasy Props MegaKit)
 
 # peças pesadas demais para o celular: fica só esta fração dos triângulos
-kit.REDUCAO[:0] = [("Chandelier", 0.3), ("CandleStick_Stand", 0.22), ("CandleStick_Triple", 0.3), ("CandleStick", 0.5),
+kit.REDUCAO[:0] = [("Bed_Twin", 0.5), ("Chandelier", 0.3), ("CandleStick_Stand", 0.22), ("CandleStick_Triple", 0.3), ("CandleStick", 0.5),
                    ("Shelf_Small_Bottles", 0.3), ("Cabinet", 0.5), ("Bookcase", 0.6), ("WeaponStand", 0.5),
                    ("Dummy", 0.4), ("Workbench", 0.7), ("Coin_Pile", 0.2), ("Crate_Metal", 0.35), ("Sword_Bronze", 0.35),
                    ("Shield_Wooden", 0.4), ("Stair_Interior_Rails", 0.45), ("Mug", 0.6), ("Bottle_1", 0.5),
@@ -375,6 +376,9 @@ def mezanino():
     por("mezanino", "Book_Stack_1", 6.9, alt + 0.81, 4.8, 30)
     por("mezanino", "Scroll_2", 8.3, alt + 0.81, 5.15, 70)
     por("mezanino", "Barrel", 3.7, alt, 6.4)
+    # a cama do Thalion (ele cresceu na Guilda, deixado na porta quando bebê): canto leste do mezanino
+    por("mezanino", "Bed_Twin1", CAMA[0], alt, CAMA[2], 0, (0.8, 0.8, 0.8))
+    colide((CAMA[0] - 0.76, alt, CAMA[2] - 0.97), (CAMA[0] + 0.76, alt + 0.62, CAMA[2] + 0.97))
     chamas.append([7.6, alt + 1.3, 5.0, 0.5])
     luzes.append([7.6, alt + 1.5, 5.0, "#ffcf96", 0.7, 5.0, "vela"])
     # colisões: bloco embaixo (em cima dele é o piso), parapeito e a rampa da escada
@@ -700,7 +704,7 @@ def main():
                               export_animations=False, export_image_format='AUTO')
     info = {"sala": [X0, Z0, X1, Z1, TETO], "porta": [PORTA_X, Z1], "entrada": [PORTA_X, 19.6],
             "colisoes": colisoes, "cilindros": cilindros, "luzes": luzes, "janelas": janelas, "chamas": chamas,
-            "moradores": MORADORES, "desenho": desenho}
+            "moradores": MORADORES, "desenho": desenho, "cama": list(CAMA)}
     os.makedirs(DADOS, exist_ok=True)
     json.dump(info, open(os.path.join(DADOS, "guilda.json"), "w"), ensure_ascii=False)
     print("COLISOES", len(colisoes), "LUZES", len(luzes), "JANELAS", len(janelas), "CHAMAS", len(chamas))
@@ -709,5 +713,5 @@ def main():
 main()
 
 import subprocess
-subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "otimizar_gltf.py"),
+subprocess.run([shutil.which("python3") or sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "otimizar_gltf.py"),
                 os.path.join(SAIDA, "guilda.gltf")])

@@ -1,0 +1,165 @@
+extends Node
+# Teste do PRÓLOGO inteiro (save zerado):
+#   GUILDA: "Quinze anos depois..." -> Thalion caído ao lado da cama -> Dutra grita -> levanta -> fala com a Mirtes
+#   (juramento + kit) -> Quadro de Missões -> aceita "Javalis Corrompidos"
+#   VILA: Pasto da Ribeira com javalis -> derrota 5 -> "Volte à Guilda"
+#   GUILDA: entrega para a Mirtes -> recompensa -> "Prólogo concluído"
+# Fotos com env SHOTS. Robô: passa os diálogos sozinho (escolhe a 1ª opção).
+const SAVE := preload("res://aventura/save.gd")
+var falhas: Array = []
+var pasta := ""
+var cena: Node
+
+
+func _checar(ok: bool, nome: String, valor) -> void:
+	printerr("TESTE %-50s %s  (%s)" % [nome, "ok" if ok else "FALHOU", str(valor)])
+	if not ok:
+		falhas.append(nome)
+
+
+func _ready() -> void:
+	pasta = OS.get_environment("SHOTS")
+	SAVE.apagar_tudo()
+	_checar(SAVE.cena_de_jogo() == "res://aventura/guilda.tscn", "herói novo começa na Guilda", SAVE.cena_de_jogo())
+	# ---------------- 1) acordar
+	cena = load("res://aventura/guilda.tscn").instantiate()
+	add_child(cena)
+	var hud = cena.hud
+	var h = cena.heroi
+	await _esperar(1.5)
+	await _foto("01_quinze_anos_depois")
+	await _esperar_ate(func(): return hud.dialogo.ativo, 15.0)
+	await _esperar(1.2)
+	await _foto("02_dutra_grita")
+	await _passar_dialogo(hud)            # Dutra
+	await _esperar(0.7)
+	await _foto("03_levantando")
+	await _esperar_ate(func(): return hud.dialogo.ativo, 5.0)
+	await _passar_dialogo(hud)            # Thalion + escolha
+	await _esperar(0.5)
+	_checar(not h.em_cena and bool(cena.estado.marcos.get("acordou", false)), "acordou e ficou livre", cena.estado.marcos)
+	await _foto("04_atrasado_de_novo")
+	if OS.get_environment("SO_ACORDAR") != "":
+		get_tree().quit()
+		return
+	# ---------------- 2) Mirtes: juramento e kit
+	h.global_position = Vector3(cena.MIRTES_POS.x + 0.8, 0.1, cena.MIRTES_POS.y + 1.4)
+	await _esperar(0.4)
+	_checar(hud._botao_inter != null and hud._botao_inter.visible and hud._botao_inter.text == "Falar", "botão Falar aparece perto da Mirtes", hud._botao_inter.text if hud._botao_inter else "")
+	await _foto("05_botao_falar")
+	hud._botao_inter.pressed.emit()
+	await _esperar_ate(func(): return hud.dialogo.ativo, 3.0)
+	await _esperar(0.8)
+	await _foto("06_mirtes_fala")
+	await _passar_dialogo(hud, 0, "07_juramento_escolha")
+	await _esperar(0.4)
+	await _foto("08_kit_recebido")
+	await _esperar_ate(func(): return hud.dialogo.ativo, 4.0)
+	await _passar_dialogo(hud)
+	await _esperar(0.6)
+	var e = cena.estado
+	_checar(e.missao == 1 and e.equip.has("w") and int(e.pocoes[0]) == 3, "recebeu o kit e foi para a missão 2", "missao %d, arma %s, poções %d" % [e.missao, e.equip.get("w", {}).get("n", "-"), e.pocoes[0]])
+	_checar(e.objetivo() == "quadro", "objetivo agora é o quadro", e.objetivo())
+	# ---------------- 3) Quadro de Missões
+	h.global_position = Vector3(cena.QUADRO_POS.x, 0.1, cena.QUADRO_POS.y + 0.5)
+	await _esperar(0.4)
+	_checar(hud._botao_inter.visible and hud._botao_inter.text == "Ler o quadro", "botão Ler o quadro aparece", hud._botao_inter.text)
+	hud._botao_inter.pressed.emit()
+	await _esperar(0.6)
+	await _foto("09_quadro_de_missoes")
+	var aceitar: Button = null
+	for b in hud._quadro.find_children("*", "Button", true, false):
+		if (b as Button).text.strip_edges() == "Aceitar":
+			aceitar = b
+	_checar(aceitar != null, "panfleto tem botão Aceitar", aceitar)
+	if aceitar:
+		aceitar.pressed.emit()
+		await _esperar(0.35)
+		await _foto("10_carimbo_aceita")
+		await _esperar(1.3)
+	_checar(e.falou_missao and e.objetivo() == "pasto", "missão aceita: objetivo é o pasto", e.objetivo())
+	await _foto("11_missao_aceita")
+	# ---------------- 4) Pasto da Ribeira
+	cena.queue_free()
+	await _esperar(0.3)
+	cena = load("res://aventura/arinar.tscn").instantiate()
+	add_child(cena)
+	await _esperar(1.0)
+	h = cena.heroi
+	hud = cena.hud
+	e = cena.estado
+	_checar(e.objetivo() == "pasto" and e.falou_missao, "na vila a missão continua (save)", e.texto_objetivo())
+	var js: Array = get_tree().get_nodes_in_group("javalis")
+	_checar(js.size() >= 5, "javalis no pasto", js.size())
+	var j0 = js[0]
+	h.global_position = j0.global_position + Vector3(-6.0, 1.0, -5.0)
+	h.rumo = h._yaw_para(j0.global_position)
+	h.visual.rotation.y = h.rumo
+	cena.camera.atras_do_heroi()
+	await _esperar(3.0)
+	await _foto("12_pasto_javali")
+	var n := 0
+	for j in js:
+		if n >= 5:
+			break
+		j.receber_dano(9999.0, h, 2)
+		n += 1
+		await _esperar(0.3)
+	await _esperar(0.6)
+	await _foto("13_objetivo_cumprido")
+	_checar(e.missao_estado == 1 and e.objetivo() == "mirtes", "5 javalis: volte à Guilda", e.texto_objetivo())
+	# ---------------- 5) entrega
+	cena.queue_free()
+	await _esperar(0.3)
+	cena = load("res://aventura/guilda.tscn").instantiate()
+	add_child(cena)
+	await _esperar(1.0)
+	h = cena.heroi
+	hud = cena.hud
+	e = cena.estado
+	var ouro0: int = e.ouro
+	h.global_position = Vector3(cena.MIRTES_POS.x + 0.8, 0.1, cena.MIRTES_POS.y + 1.4)
+	await _esperar(0.4)
+	hud._botao_inter.pressed.emit()
+	await _esperar_ate(func(): return hud.dialogo.ativo, 3.0)
+	await _passar_dialogo(hud)
+	await _esperar(0.7)
+	await _foto("14_prologo_concluido")
+	_checar(e.missao == 2 and e.ouro == ouro0 + 60, "entregou: recompensa e prólogo concluído", "missão %d, ouro %d" % [e.missao, e.ouro])
+	SAVE.apagar_tudo()
+	printerr("TESTE ", "OK" if falhas.is_empty() else "FALHOU " + str(falhas))
+	get_tree().quit()
+
+
+# passa o diálogo inteiro sozinho (escolhe 'escolha' quando houver opções); tira 'foto_op' na hora da escolha
+func _passar_dialogo(hud, escolha := 0, foto_op := "") -> void:
+	var d = hud.dialogo
+	var n := 0
+	while d.ativo and n < 200:
+		n += 1
+		if d._esperando_opcao:
+			if foto_op != "":
+				await _foto(foto_op)
+				foto_op = ""
+			d._escolher(escolha)
+		else:
+			d._avancar()
+		await _esperar(0.12)
+
+
+func _esperar(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _esperar_ate(cond: Callable, maximo: float) -> void:
+	var t := 0.0
+	while t < maximo and not cond.call():
+		await get_tree().create_timer(0.1).timeout
+		t += 0.1
+
+
+func _foto(nome: String) -> void:
+	if pasta == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [pasta, nome])

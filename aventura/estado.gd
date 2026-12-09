@@ -9,7 +9,7 @@ const SAVE := preload("res://aventura/save.gd")
 signal mudou
 
 var slot := 0
-var nome := "Herói"
+var nome := "Thalion"
 var classe_id := "g"
 var faccao := "lum"
 var nivel := 4                 # nível de alma (como no Dark Souls: o Guerreiro começa no 4)
@@ -18,7 +18,7 @@ var pontos := 0                  # pontos ganhos ao subir de nível, ainda não 
 var folego_max := 95.0
 var xp := 0
 var ouro := 0
-var pocoes: Array = [3, 0]   # [vida, mana]; herói novo começa com 3 poções de vida
+var pocoes: Array = [0, 0]   # [vida, mana]; o kit da Mirtes dá 3 de vida
 var missao := 0
 var missao_estado := 0
 var missao_prog := 0
@@ -27,6 +27,7 @@ var mochila: Array = []
 var equip: Dictionary = {}
 var cartas: Dictionary = {}
 var abates: Dictionary = {}
+var marcos: Dictionary = {}     # o que já aconteceu na história ("acordou", "kit", ...)
 var tem_cavalo := false
 var tem_save := false
 # calculados
@@ -99,7 +100,8 @@ func carregar() -> void:
 	var cf: ConfigFile = SAVE.ler(slot)
 	if cf != null:
 		tem_save = true
-		nome = str(cf.get_value("heroi", "nome", "Herói"))
+		nome = str(cf.get_value("heroi", "nome", "Thalion"))
+		marcos = cf.get_value("heroi", "marcos", {})
 		classe_id = str(cf.get_value("heroi", "classe", "g"))
 		faccao = str(cf.get_value("heroi", "faccao", "lum"))
 		nivel = int(cf.get_value("heroi", "nivel", 4))
@@ -188,33 +190,96 @@ func missao_atual() -> Dictionary:
 	return {}
 
 
-# para onde o guia da missão leva: "guilda", "ferraria", "campo", "salao" ou "" (nada a fazer)
+# para onde o guia da missão leva: "mirtes", "quadro", "pasto", "salao" ou "" (nada a fazer)
 func objetivo() -> String:
 	var m := missao_atual()
 	if m.is_empty():
 		return ""
-	if not falou_missao or missao_estado >= 1:
-		return "guilda"
+	if str(m.get("tipo", "")) == "conversa" or missao_estado >= 1:
+		return "mirtes"
+	if bool(m.get("quadro", false)) and not falou_missao:
+		return "quadro"
 	match str(m.get("tipo", "")):
-		"kit":
-			return "ferraria"
+		"caca":
+			return "pasto"
 		"boss":
 			return "salao"
-	return "campo"
+	return "mirtes"
 
 
 func texto_objetivo() -> String:
 	var m := missao_atual()
 	if m.is_empty():
-		return "Todas as missões cumpridas"
-	if not falou_missao:
-		return "Fale com a Guilda para receber a missão"
+		return "Prólogo concluído — novas missões em breve"
+	if str(m.get("tipo", "")) == "conversa":
+		return "Fale com a Anciã Mirtes na Guilda"
+	if bool(m.get("quadro", false)) and not falou_missao:
+		return "Escolha uma missão no Quadro de Missões"
 	if missao_estado >= 1:
-		return "Volte à Guilda para entregar"
+		return "Volte à Guilda e fale com a Mirtes"
 	var alvo := str(m.get("alvo", ""))
 	if alvo != "":
 		return "%s: %d/%d" % [alvo, missao_prog, int(m.get("qtd", 1))]
 	return str(m.get("local", ""))
+
+
+# aceitou a missão no Quadro de Missões
+func aceitar_missao() -> void:
+	falou_missao = true
+	missao_prog = 0
+	missao_estado = 0
+	salvar()
+	mudou.emit()
+
+
+# um inimigo morreu: conta para a missão. Devolve o texto do progresso ("" se não conta)
+func abateu(tipo: String) -> String:
+	abates[tipo] = int(abates.get(tipo, 0)) + 1
+	var m := missao_atual()
+	var txt := ""
+	if falou_missao and missao_estado == 0 and str(m.get("alvo_tipo", "")) == tipo:
+		missao_prog = mini(missao_prog + 1, int(m.get("qtd", 1)))
+		txt = "%s: %d/%d" % [str(m.get("alvo", "")), missao_prog, int(m.get("qtd", 1))]
+		if missao_prog >= int(m.get("qtd", 1)):
+			missao_estado = 1
+	salvar()
+	mudou.emit()
+	return txt
+
+
+# entregou a missão: passa para a próxima (a recompensa é dada pela tela: hud.ganhar)
+func concluir_missao() -> Dictionary:
+	var m := missao_atual()
+	missao += 1
+	falou_missao = false
+	missao_prog = 0
+	missao_estado = 0
+	salvar()
+	mudou.emit()
+	return m
+
+
+# o kit de aventureiro que a Mirtes entrega no dia do alistamento
+func receber_kit() -> Array:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+	var k: Dictionary = d.get("kit_aventureiro", {})
+	var nomes: Array = []
+	for it in k.get("itens", []):
+		var i: Dictionary = (it as Dictionary).duplicate()
+		i["r"] = 0
+		i["l"] = 1
+		i["u"] = 0
+		equip[str(i["s"])] = i
+		nomes.append(str(i["n"]))
+	var np := int(k.get("pocoes", 3))
+	pocoes[0] = int(pocoes[0]) + np
+	nomes.append("%d Poções de Vida" % np)
+	marcos["kit"] = true
+	calcular()
+	hp = hp_max
+	salvar()
+	mudou.emit()
+	return nomes
 
 
 func equipar(i: int) -> void:
@@ -270,7 +335,8 @@ func salvar() -> void:
 		cf.set_value("heroi", "nome", nome)
 		cf.set_value("heroi", "classe", classe_id)
 		cf.set_value("heroi", "faccao", faccao)
-	for k in ["nivel", "xp", "ouro", "pocoes", "mochila", "equip", "atributos", "pontos"]:
+	for k in ["nivel", "xp", "ouro", "pocoes", "mochila", "equip", "atributos", "pontos",
+			"missao", "missao_estado", "missao_prog", "falou_missao", "abates", "marcos"]:
 		cf.set_value("heroi", k, get(k))
 	SAVE.gravar(slot, cf)
 	tem_save = true

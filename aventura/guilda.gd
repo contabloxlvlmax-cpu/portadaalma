@@ -29,6 +29,12 @@ var saindo := false
 var t := 0.0
 var tex_brilho: Texture2D
 var guia: Node3D
+var mirtes: Node3D                  # a Anciã Mirtes (fala com o herói, dá o kit e as missões)
+var _anim_mirtes: AnimationPlayer
+var _em_conversa := false
+const MIRTES_POS := Vector2(11.75, 4.9)     # ao lado do Quadro de Missões (o quadro fica livre para ler)
+const QUADRO_POS := Vector2(13.5, 3.95)     # na frente do quadro
+var CAMA_POS := Vector3(10.15, 3.0, 5.15)    # cama do Thalion no mezanino (vem de guilda.json, peça do kit)
 
 
 func _ready() -> void:
@@ -43,6 +49,8 @@ func _ready() -> void:
 	corpo_paredes.collision_mask = 0
 	add_child(corpo_paredes)
 	var t0 := Time.get_ticks_msec()
+	if info.has("cama"):
+		CAMA_POS = Vector3(float(info["cama"][0]), float(info["cama"][1]), float(info["cama"][2]))
 	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia"]:
 		call(etapa)
 		if OS.is_debug_build():
@@ -343,8 +351,13 @@ func _moradores() -> void:
 		_cores_vertice(no)
 		var x := float(d["x"])
 		var z := float(d["z"])
-		no.position = Vector3(x, float(d.get("y", 0.0)), z)
 		var olha: Array = d["olha"]
+		if str(d["id"]) == "mirtes":
+			x = MIRTES_POS.x
+			z = MIRTES_POS.y
+			olha = [15.5, 12.0]
+			mirtes = no
+		no.position = Vector3(x, float(d.get("y", 0.0)), z)
 		no.rotation.y = atan2(float(olha[0]) - x, float(olha[1]) - z)
 		var aps := no.find_children("*", "AnimationPlayer", true, false)
 		if aps.size() > 0:
@@ -353,6 +366,10 @@ func _moradores() -> void:
 				ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 				ap.play("idle")
 				ap.seek(randf() * ap.get_animation("idle").length, true)
+			if no == mirtes:
+				_anim_mirtes = ap
+				if ap.has_animation("talk"):
+					ap.get_animation("talk").loop_mode = Animation.LOOP_LINEAR
 		var rotulo := Label3D.new()
 		rotulo.text = str(d["nome"])
 		rotulo.font = fonte
@@ -481,6 +498,9 @@ func _guia() -> void:
 		if not saindo:
 			hud.mostrar_aviso("Você chegou!" if ok else "O caminho travou: mexa um pouco e toque de novo"))
 	hud.ao_tocar_missao = guiar_missao
+	if _prologo_precisa_acordar():
+		_prologo_acordar.call_deferred()
+		return
 	if Engine.has_meta("guia_continuar"):
 		Engine.remove_meta("guia_continuar")
 		get_tree().create_timer(0.5).timeout.connect(guiar_missao)
@@ -498,13 +518,15 @@ func guiar_missao() -> void:
 		hud.abrir_menu("missao")
 		return
 	var ok := false
-	if obj == "guilda":
-		# a missão é aqui dentro: vai até a Anciã Mirtes (quadro de missões)
-		for d in info["moradores"]:
-			if str(d["id"]) == "mirtes":
-				ok = guia.ir(Vector3(float(d["x"]), 0.0, float(d["z"]) + 1.4), "Anciã Mirtes")
+	if obj == "mirtes" or obj == "guilda":
+		# a missão é aqui dentro: vai até a Anciã Mirtes
+		ok = guia.ir(Vector3(MIRTES_POS.x + 0.6, 0.0, MIRTES_POS.y + 1.3), "Anciã Mirtes")
 		if ok:
 			hud.mostrar_aviso("Indo até: Anciã Mirtes")
+	elif obj == "quadro":
+		ok = guia.ir(Vector3(QUADRO_POS.x, 0.0, QUADRO_POS.y + 0.4), "Quadro de Missões")
+		if ok:
+			hud.mostrar_aviso("Indo até: Quadro de Missões")
 	else:
 		# a missão é lá fora: vai até a porta (e continua na vila)
 		var porta: Array = info["porta"]
@@ -515,7 +537,176 @@ func guiar_missao() -> void:
 		hud.mostrar_aviso("Não achei um caminho daqui")
 
 
+# ================================================================ PRÓLOGO
+func _prologo_precisa_acordar() -> bool:
+	return estado != null and estado.missao == 0 and not bool(estado.marcos.get("acordou", false))
+
+
+# "ATRASADO DE NOVO": Thalion caiu da cama com o grito da Dutra, no dia em que faz 15 anos
+func _prologo_acordar() -> void:
+	hud.cena_iniciar()
+	hud.tela_preta(true)
+	# caído no chão do lado da cama (entre a cama e a mesa de leitura); a câmera olha do lado da mesa
+	heroi.global_position = CAMA_POS + Vector3(-1.15, 0.08, -0.45)
+	heroi.ponto_inicio = heroi.global_position
+	heroi.rumo = PI
+	heroi.visual.rotation.y = heroi.rumo
+	heroi.tocar_cena("av_derrubado", 1.0, true)
+	camera.yaw = -PI * 0.5 - 0.3
+	camera.pitch = -0.55
+	var zzz := Label3D.new()
+	zzz.text = "z z Z"
+	zzz.font_size = 64
+	zzz.outline_size = 12
+	zzz.pixel_size = 0.004
+	zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	zzz.modulate = Color(0.85, 0.9, 1.0)
+	zzz.position = heroi.global_position + Vector3(0.2, 0.9, 0)
+	add_child(zzz)
+	var tz := zzz.create_tween().set_loops()
+	tz.tween_property(zzz, "position:y", zzz.position.y + 0.25, 1.2).set_trans(Tween.TRANS_SINE)
+	tz.tween_property(zzz, "position:y", zzz.position.y, 1.2).set_trans(Tween.TRANS_SINE)
+	await hud.cartao_titulo("Quinze anos depois...", "Guilda dos Aventureiros de Arinar — a manhã do alistamento")
+	await hud.tela_preta(false, 1.4)
+	await get_tree().create_timer(0.5).timeout
+	hud._tocar_som_ui("sino", -8.0)
+	await get_tree().create_timer(1.0).timeout
+	await hud.dialogo.falar([
+		{"q": "Dutra (lá embaixo)", "t": "THALION!!! O sol já está lá no alto!"},
+		{"q": "Dutra (lá embaixo)", "t": "Hoje você faz quinze anos, menino... é o dia do alistamento! E você aí, roncando!"},
+	])
+	tz.kill()
+	zzz.queue_free()
+	heroi.tocar_cena("av_levantar", 1.0)
+	await get_tree().create_timer(1.6).timeout
+	heroi.anim_cena = ""
+	heroi.rumo = -PI * 0.5 + 0.3          # de pé, vira para a câmera
+	var r: int = await hud.dialogo.falar([
+		{"q": "Thalion", "t": "Hã...? Ai, ai... caí da cama de novo."},
+		{"q": "Thalion", "t": "Espera... quinze anos. Hoje eu posso me alistar na Guilda!"},
+		{"q": "Dutra (lá embaixo)", "t": "A Anciã Mirtes já perguntou de você três vezes! Desce logo, antes que ela mude de ideia!"},
+		{"q": "Thalion", "t": "...", "op": ["Já tô descendo!", "Só mais cinco minutinhos..."]},
+	])
+	if r == 1:
+		await hud.dialogo.falar([
+			{"q": "Dutra (lá embaixo)", "t": "THALION!!!"},
+			{"q": "Thalion", "t": "Tá bom, tá bom! Já vou!"},
+		])
+	hud.cena_terminar()
+	estado.marcos["acordou"] = true
+	estado.salvar()
+	hud.faixa_grande("Atrasado de Novo", "Desça do mezanino e fale com a Anciã Mirtes", "")
+	get_tree().create_timer(3.6).timeout.connect(func(): hud.mostrar_aviso("Dica: toque no quadro da missão (canto de cima) e o herói vai sozinho"))
+
+
+# conversa com a Mirtes: depende de em que parte do prólogo o herói está
+func _falar_mirtes() -> void:
+	if _em_conversa:
+		return
+	_em_conversa = true
+	guia.parar()
+	# os dois se olham; ela "fala" (animação talk)
+	var para_ela := mirtes.global_position - heroi.global_position
+	heroi.rumo = atan2(para_ela.x, para_ela.z)
+	mirtes.rotation.y = atan2(-para_ela.x, -para_ela.z)
+	# câmera atrás do ombro do Thalion: a Mirtes aparece de frente
+	camera.yaw = heroi.rumo + PI + 0.45
+	camera.pitch = -0.2
+	if _anim_mirtes and _anim_mirtes.has_animation("talk"):
+		_anim_mirtes.play("talk", 0.3)
+	var m: Dictionary = estado.missao_atual()
+	var id := str(m.get("id", ""))
+	if id == "acordar":
+		await _mirtes_alistamento()
+	elif id == "javalis" and not estado.falou_missao:
+		await hud.conversa([{"q": "Anciã Mirtes", "t": "O Quadro de Missões fica bem aqui do meu lado. Escolha um trabalho de novato. Comece pequeno."}])
+	elif id == "javalis" and estado.missao_estado == 0:
+		await hud.conversa([
+			{"q": "Anciã Mirtes", "t": "Os javalis ficam no Pasto da Ribeira: atravesse a Ponte Velha, ao sul da vila, e siga para o leste."},
+			{"q": "Anciã Mirtes", "t": "E lembre: javali raspando a pata no chão vai investir. Saia da frente e bata enquanto ele estiver cansado."},
+		])
+	elif id == "javalis":
+		await _mirtes_entrega_javalis()
+	else:
+		await hud.conversa([{"q": "Anciã Mirtes", "t": "Descanse, Thalion. Logo vai ter mais trabalho no quadro."}])
+	if _anim_mirtes and _anim_mirtes.has_animation("idle"):
+		_anim_mirtes.play("idle", 0.4)
+	mirtes.rotation.y = atan2(15.5 - MIRTES_POS.x, 12.0 - MIRTES_POS.y)
+	_em_conversa = false
+
+
+func _mirtes_alistamento() -> void:
+	hud.cena_iniciar()
+	var r: int = await hud.dialogo.falar([
+		{"q": "Anciã Mirtes", "t": "Até que enfim, dorminhoco. Achei que você ia se alistar só no ano que vem."},
+		{"q": "Thalion", "t": "Desculpa, Anciã... sonhei de novo com aquele lugar estranho. Cheio de luzes que não eram de fogo."},
+		{"q": "Anciã Mirtes", "t": "...Sonhos são só sonhos, menino."},
+		{"q": "Anciã Mirtes", "t": "Quinze anos atrás, numa noite de lua azul, alguém deixou um cesto na porta desta Guilda. Dentro dele estava você."},
+		{"q": "Anciã Mirtes", "t": "Hoje, pela lei da Guilda, você pode fazer o juramento e virar aventureiro. Mas antes, escute bem."},
+		{"q": "Anciã Mirtes", "t": "Desde que o Portão das Almas foi profanado, as almas dos Antigos se partiram e caíram sobre Aeldor como pedaços de cristal."},
+		{"q": "Anciã Mirtes", "t": "Tudo que toca esses cristais se corrompe. Bichos mansos viram feras... e a cada lua elas chegam mais perto da vila."},
+		{"q": "Anciã Mirtes", "t": "Ainda quer isso? Depois do juramento, não tem volta.", "op": ["Eu nasci pra isso!", "E se eu não for bom o bastante?"]},
+	])
+	var resposta := "Hah! Essa coragem toda ainda vai te meter em encrenca. Ótimo." if r == 0 \
+		else "Ninguém é, no primeiro dia. O que importa é voltar inteiro para tentar de novo."
+	await hud.dialogo.falar([
+		{"q": "Anciã Mirtes", "t": resposta},
+		{"q": "Anciã Mirtes", "t": "Então repita comigo: \"Juro proteger Arinar e quem não pode se proteger.\""},
+		{"q": "Thalion", "t": "Juro proteger Arinar e quem não pode se proteger!"},
+		{"q": "Anciã Mirtes", "t": "Bem-vindo à Guilda dos Aventureiros, Thalion."},
+	])
+	var itens: Array = estado.receber_kit()
+	hud.receber_itens("Kit de Aventureiro", itens)
+	await get_tree().create_timer(1.2).timeout
+	await hud.dialogo.falar([
+		{"q": "Anciã Mirtes", "t": "É o kit de todo novato: uma espada, a túnica da Guilda e três poções. Cuide bem deles."},
+		{"q": "Anciã Mirtes", "t": "Agora vá até o Quadro de Missões, aqui do meu lado, e escolha seu primeiro trabalho."},
+	])
+	estado.concluir_missao()
+	hud.cena_terminar()
+	hud._atualizar_textos()
+	hud.faixa_grande("Você agora é um Aventureiro!", "Escolha uma missão no Quadro de Missões", "missao")
+
+
+func _mirtes_entrega_javalis() -> void:
+	var m: Dictionary = estado.missao_atual()
+	hud.cena_iniciar()
+	await hud.dialogo.falar([
+		{"q": "Anciã Mirtes", "t": "Voltou inteiro! E com cheiro de javali."},
+		{"q": "Thalion", "t": "Eles tinham cristais roxos nas costas, Anciã. Quando morriam, o cristal quebrava e subia uma luz."},
+		{"q": "Anciã Mirtes", "t": "...Pedaços de alma. Então já chegaram no Pasto da Ribeira."},
+		{"q": "Anciã Mirtes", "t": "Bom trabalho, Thalion. Aqui está a sua recompensa. Descanse: amanhã o quadro vai ter mais trabalho para você."},
+	])
+	hud.ganhar(int(m.get("xp", 0)), int(m.get("ouro", 0)))
+	estado.concluir_missao()
+	hud.cena_terminar()
+	hud._atualizar_textos()
+	hud.faixa_grande("Prólogo concluído", "Missão cumprida: %s — continua em breve..." % str(m.get("nome", "")), "missao")
+
+
+func _ler_quadro() -> void:
+	guia.parar()
+	hud.abrir_quadro()
+
+
+# mostra o botão "Falar"/"Ler o quadro" quando o herói chega perto
+func _interacoes() -> void:
+	if hud == null or heroi == null or _em_conversa or hud.dialogo.ativo or heroi.em_cena:
+		return
+	var h := Vector2(heroi.global_position.x, heroi.global_position.z)
+	var dm := h.distance_to(MIRTES_POS) if mirtes else 99.0
+	var dq := h.distance_to(QUADRO_POS)
+	# o que estiver mais perto (a Mirtes fica do lado do quadro)
+	if heroi.global_position.y < 1.0 and dq < 1.9 and dq < dm:
+		hud.mostrar_interacao("Ler o quadro", _ler_quadro)
+	elif heroi.global_position.y < 1.0 and dm < 2.3:
+		hud.mostrar_interacao("Falar", _falar_mirtes)
+	else:
+		hud.esconder_interacao()
+
+
 func _process(delta: float) -> void:
+	_interacoes()
 	t += delta
 	# chamas tremendo
 	for p in piscam:

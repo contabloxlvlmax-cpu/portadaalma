@@ -1,6 +1,45 @@
 {
  "missoes": [
   {
+   "id": "acordar",
+   "nome": "Atrasado de Novo",
+   "tipo": "conversa",
+   "quem": "mirtes",
+   "qtd": 1,
+   "ouro": 0,
+   "xp": 0,
+   "texto": "Hoje você faz quinze anos e finalmente pode se alistar na Guilda dos Aventureiros... mas dormiu demais. Desça do mezanino e fale com a Anciã Mirtes antes que ela desista de você.",
+   "local": "Guilda dos Aventureiros — Anciã Mirtes, perto do Quadro de Missões"
+  },
+  {
+   "id": "javalis",
+   "nome": "Javalis Corrompidos",
+   "tipo": "caca",
+   "alvo_tipo": "javali",
+   "alvo": "Javalis Corrompidos",
+   "qtd": 5,
+   "ouro": 60,
+   "xp": 300,
+   "quadro": true,
+   "texto": "PROCURA-SE: javalis com cristais nas costas estão destruindo as hortas perto do Pasto da Ribeira e já feriram um pastor. Derrote 5 deles. Dica da Guilda: quando o javali raspa a pata no chão, ele vai investir. Saia da frente e bata enquanto ele estiver cansado.",
+   "local": "Pasto da Ribeira — atravesse a Ponte Velha, ao sul da vila, e siga para o leste"
+  }
+ ],
+ "kit": {
+  "fala": "Toma, guerreiro. Espada de ferro simples e uma túnica de pano grosso. Não é bonita, mas aguenta o tranco e deixa você leve pra correr atrás de orc.",
+  "itens": [
+   "Espada Básica (+6 ataque)",
+   "Túnica de Pano Reforçada (+1 ataque, +2 defesa, +10 vida, +3% velocidade)",
+   "3 Poções de Vida e 3 de Mana"
+  ],
+  "atk": 7,
+  "df": 2,
+  "hp": 10,
+  "vel": 0.03,
+  "pocoes": 3
+ },
+ "missoes_antigas": [
+  {
    "nome": "Um Começo Humilde",
    "tipo": "kit",
    "qtd": 1,
@@ -55,17 +94,25 @@
    "alvo": "Grumbak"
   }
  ],
- "kit": {
-  "fala": "Toma, guerreiro. Espada de ferro simples e uma túnica de pano grosso. Não é bonita, mas aguenta o tranco e deixa você leve pra correr atrás de orc.",
+ "kit_aventureiro": {
   "itens": [
-   "Espada Básica (+6 ataque)",
-   "Túnica de Pano Reforçada (+1 ataque, +2 defesa, +10 vida, +3% velocidade)",
-   "3 Poções de Vida e 3 de Mana"
+   {
+    "s": "w",
+    "n": "Espada do Aventureiro",
+    "a": 6,
+    "d": 0,
+    "h": 0,
+    "v": 0
+   },
+   {
+    "s": "a",
+    "n": "Túnica da Guilda",
+    "a": 0,
+    "d": 3,
+    "h": 20,
+    "v": 0
+   }
   ],
-  "atk": 7,
-  "df": 2,
-  "hp": 10,
-  "vel": 0.03,
   "pocoes": 3
  }
 }

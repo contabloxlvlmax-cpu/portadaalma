@@ -118,7 +118,7 @@ func _tela() -> void:
 	if cf != null:
 		heroi = "%s  ·  nível %d" % [str(cf.get_value("heroi", "nome", "Herói")), int(cf.get_value("heroi", "nivel", 4))]
 	caixa.add_child(_rotulo(heroi, 22, Color(0.85, 0.88, 1.0), fonte_fina))
-	for par in [["Jogar", "res://aventura/arinar.tscn"], ["Ver a abertura", "res://aventura/abertura.tscn"]]:
+	for par in [["Jogar", SAVE.cena_de_jogo()], ["Ver a abertura", "res://aventura/abertura.tscn"]]:
 		var linha := CenterContainer.new()
 		var cena: String = par[1]
 		linha.add_child(_botao(par[0], func(): get_tree().change_scene_to_file(cena)))

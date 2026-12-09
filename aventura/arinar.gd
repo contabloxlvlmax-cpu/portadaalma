@@ -1211,11 +1211,19 @@ func _process(delta: float) -> void:
 
 
 # Cavaleiros Sombrios no campo de treino, do outro lado da Ponte Velha (para treinar escudo, aparar e foco)
+const PASTO := Vector2(110.0, 178.0)     # Pasto da Ribeira: javalis corrompidos (missão do prólogo)
+const JAVALIS := [[100.0, 172.0], [108.0, 167.0], [119.0, 174.0], [103.0, 185.0], [115.0, 187.0], [124.0, 181.0]]
+
 func _inimigos() -> void:
 	for p in plano["inimigos"]:
 		var e := preload("res://aventura/inimigo.gd").new()
 		e.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))
 		add_child(e)
+	# javalis corrompidos no Pasto da Ribeira (do outro lado da Ponte Velha, a leste)
+	for p in JAVALIS:
+		var j := preload("res://aventura/javali.gd").new()
+		j.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))
+		add_child(j)
 
 
 func _hud() -> void:
@@ -1228,7 +1236,7 @@ func _hud() -> void:
 	hud.mapa = "res://aventura/texturas/arinar_mapa.jpg"
 	hud.mapa_origem = ORIGEM
 	hud.mapa_tam = TAM
-	hud.marcas_mapa = plano["marcas"]
+	hud.marcas_mapa = plano["marcas"] + [["Pasto da Ribeira", PASTO.x, PASTO.y]]
 	hud.mapa_regiao = [-50.0, -92.0, 285.0]
 	hud.mapa_texto = "A seta mostra onde você está.\nA vila fica no morro: a Guilda lá no alto, a praça da fonte no meio e o rio lá embaixo, com a Ponte Velha e o campo de treino do outro lado.\nO portal do Salão do Uivo fica no fim da trilha do norte, depois do Mirante."
 	add_child(hud)
@@ -1273,7 +1281,9 @@ func guiar_missao() -> void:
 		"":
 			hud.abrir_menu("missao")
 			return
-		"guilda", "ferraria":
+		"guilda", "ferraria", "mirtes", "quadro":
+			if obj in ["mirtes", "quadro"]:
+				obj = "guilda"
 			for p in info["portas"]:
 				if str(p["casa"]) == obj:
 					var ac: Array = p.get("acesso", [float(p["x"]) + float(p["nx"]) * 4.0, float(p["z"]) + float(p["nz"]) * 4.0])
@@ -1283,6 +1293,9 @@ func guiar_missao() -> void:
 					if obj == "ferraria":
 						reto = Vector3(float(p["x"]), float(p["y"]), float(p["z"]))
 			nome = "Guilda dos Aventureiros" if obj == "guilda" else "Ferraria do Tomás"
+		"pasto":
+			para = Vector3(PASTO.x - 8.0, 0.0, PASTO.y - 8.0)
+			nome = "Pasto da Ribeira"
 		"salao":
 			var dp := Vector3(portal[3], 0, portal[4])
 			para = Vector3(portal[0], 0, portal[2]) - dp * 4.0

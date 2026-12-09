@@ -1117,4 +1117,4 @@ func _terminar() -> void:
 	var tw := create_tween()
 	tw.tween_property(preto, "color:a", 1.0, 0.6)
 	tw.parallel().tween_property(musica, "volume_db", -40.0, 0.6)
-	tw.tween_callback(func(): get_tree().change_scene_to_file("res://aventura/arinar.tscn"))
+	tw.tween_callback(func(): get_tree().change_scene_to_file(preload("res://aventura/save.gd").cena_de_jogo()))

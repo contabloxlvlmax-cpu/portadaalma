@@ -31,6 +31,8 @@ const ESCALAR := 2.7
 var entrada := Vector2.ZERO      # joystick: x = direita, y = frente (comprimento 0..1)
 var dir_teste = null             # usado pelos testes: direção direto no mundo
 var dir_auto = null              # guia da missão: anda sozinho (o joystick tem prioridade)
+var em_cena := false             # diálogo/cena: parado, não obedece aos botões (cena() liga/desliga)
+var anim_cena := ""              # animação que a cena mandou tocar ("" = parado)
 var cam_yaw := 0.0
 var estado := "livre"            # livre, rolando, parkour
 var agachado := false
@@ -302,10 +304,14 @@ func _montar_escudo() -> void:
 
 # ---------------------------------------------------------------- comandos
 func pular() -> void:
+	if em_cena:
+		return
 	pedir_pulo = true
 
 
 func rolar(guardar := true) -> bool:
+	if em_cena:
+		return false
 	# rolar também cancela um golpe (para desviar no meio da luta) e a recuperação da aparada
 	# como no Dark Souls o golpe NÃO se cancela: só dá para rolar depois que a lâmina acertou
 	if (estado != "livre" and not (estado == "atacando" and _golpe_depois_do_impacto()) and not (estado == "aparando" and t_estado > JANELA_APARAR[1])) or not is_on_floor():
@@ -339,6 +345,8 @@ func rolar(guardar := true) -> bool:
 
 
 func atacar(guardar := true) -> bool:
+	if em_cena:
+		return false
 	if estado == "atacando":
 		if _pos_golpe() > AJ.COMBO_ENCADEAR_A_PARTIR:
 			pedir_golpe = true
@@ -515,6 +523,16 @@ func _direcao() -> Vector3:
 # ---------------------------------------------------------------- física
 func _physics_process(delta: float) -> void:
 	t_estado += delta
+	if em_cena:
+		# cena/diálogo: fica onde está (só a gravidade), tocando a animação que a cena pediu
+		velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
+		velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVIDADE * delta
+		move_and_slide()
+		if tem_av and anim_cena == "":
+			_tocar_av("av_parado", 1.0, 0.25)
+		visual.rotation.y = lerp_angle(visual.rotation.y, rumo, clampf(delta * 8.0, 0.0, 1.0))
+		return
 	_atualizar_vigor(delta)
 	_atualizar_camada(delta)
 	_rodar_buffer(delta)
@@ -852,6 +870,27 @@ func _chao_estreito() -> bool:
 
 
 # ---------------------------------------------------------------- sons e poeira
+# liga/desliga o modo cena (diálogos, acordar...). Ao ligar, solta tudo que estava apertado.
+func cena(ligar: bool) -> void:
+	em_cena = ligar
+	anim_cena = ""
+	entrada = Vector2.ZERO
+	dir_auto = null
+	segurando_escudo = false
+	pedir_golpe = false
+	if ligar and estado in ["atacando", "rolando", "aparando"]:
+		estado = "livre"
+
+
+# a cena manda tocar uma animação do herói (ex.: "av_levantar"); vel 0 = congela no primeiro quadro
+func tocar_cena(nome: String, vel := 1.0, ir_para_fim := false) -> void:
+	anim_cena = nome
+	if not tem_av or anim == null:
+		return
+	_tocar_av(nome, vel, 0.05)
+	anim.seek(anim.current_animation_length * 0.999 if ir_para_fim else 0.0, true)
+
+
 func tocar_som(nome: String, vol := -10.0) -> void:
 	if not _sons.has(nome):
 		return
@@ -920,10 +959,14 @@ func _m(h: float) -> String:
 # ================================================================ LUTA
 # ---------------------------------------------------------------- comandos
 func defender(sim: bool) -> void:
+	if em_cena:
+		return
 	defendendo = sim
 
 
 func aparar(guardar := true) -> bool:
+	if em_cena:
+		return false
 	if not is_on_floor() or escudo == null:
 		return false
 	if estado != "livre" and not (estado == "atacando" and _golpe_depois_do_impacto()):
@@ -946,6 +989,8 @@ func aparar(guardar := true) -> bool:
 
 # focar: mira o inimigo mais perto na frente da câmera; de novo, solta
 func focar() -> bool:
+	if em_cena:
+		return false
 	if foco != null:
 		_soltar_foco()
 		return false

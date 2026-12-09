@@ -74,3 +74,14 @@ static func gravar(slot: int, cf: ConfigFile) -> void:
 	conf.load("user://config.cfg")
 	conf.set_value("aventura", "slot", slot)
 	conf.save("user://config.cfg")
+
+
+# para onde o "Jogar" leva: herói novo (ainda não acordou no prólogo) começa na Guilda; os outros, na vila
+static func cena_de_jogo() -> String:
+	var cf := ler(escolher_slot())
+	if cf == null:
+		return "res://aventura/guilda.tscn"
+	var marcos = cf.get_value("heroi", "marcos", {})
+	if int(cf.get_value("heroi", "missao", 0)) == 0 and not bool((marcos as Dictionary).get("acordou", false)):
+		return "res://aventura/guilda.tscn"
+	return "res://aventura/arinar.tscn"

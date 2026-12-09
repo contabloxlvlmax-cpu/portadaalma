@@ -24,6 +24,7 @@ var camera: Node3D
 var estado: RefCounted
 var ciclo: Node
 var controles: Control
+var dialogo: CanvasLayer             # caixa de diálogo (aventura/dialogo.gd)
 var aviso: Label
 var letreiro: Control
 var letreiro_txt: Label
@@ -82,6 +83,8 @@ func montar(h: CharacterBody3D, cam: Node3D, ciclo_: Node = null, lugar := "") -
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("recompensa")
 	heroi = h
+	dialogo = preload("res://aventura/dialogo.gd").new()
+	add_child(dialogo)
 	camera = cam
 	ciclo = ciclo_
 	fonte_titulo = FontVariation.new()
@@ -1745,6 +1748,7 @@ func ganhar(xp: int, ouro: int) -> void:
 		mostrar_aviso("+%d XP   +%d de ouro" % [xp, ouro])
 	if estado.has_signal("mudou"):
 		estado.mudou.emit()
+	estado.salvar()
 
 
 # barra do inimigo no alto: o focado, ou o último que apanhou (por alguns segundos)
@@ -1810,3 +1814,425 @@ func _botao(nome: String) -> void:
 		else:
 			abrir_menu()
 	botao.emit(nome)
+
+
+# ================================================================ PRÓLOGO: cenas, diálogo, interação, quadro de missões
+# Cena (diálogo/cutscene): o herói fica parado, os botões somem. cena_iniciar() / cena_terminar().
+func cena_iniciar() -> void:
+	if heroi and heroi.has_method("cena"):
+		heroi.cena(true)
+	if controles:
+		if controles.has_method("soltar_tudo"):
+			controles.soltar_tudo()
+		controles.visible = false
+		controles.set_process_input(false)
+	esconder_interacao()
+
+
+func cena_terminar() -> void:
+	if heroi and heroi.has_method("cena"):
+		heroi.cena(false)
+	if controles:
+		controles.visible = true
+		controles.set_process_input(true)
+
+
+# conversa completa: entra em cena, mostra as falas, sai. Devolve a última escolha.
+func conversa(linhas: Array) -> int:
+	cena_iniciar()
+	var r: int = await dialogo.falar(linhas)
+	cena_terminar()
+	return r
+
+
+# ---------------------------------------------------------------- botão de interagir ("Falar", "Ler o quadro")
+var _botao_inter: Button
+var _acao_inter: Callable
+var _texto_inter := ""
+
+func mostrar_interacao(texto: String, acao: Callable) -> void:
+	if dialogo and dialogo.ativo:
+		return
+	if _botao_inter == null:
+		_botao_inter = Button.new()
+		_botao_inter.focus_mode = Control.FOCUS_NONE
+		_botao_inter.add_theme_font_override("font", fonte_titulo)
+		_botao_inter.add_theme_font_size_override("font_size", 28)
+		_botao_inter.add_theme_color_override("font_color", Color(1.0, 0.9, 0.65))
+		for nome_st in ["normal", "hover", "pressed"]:
+			var st := StyleBoxFlat.new()
+			st.bg_color = {"normal": Color(0.12, 0.08, 0.05, 0.88), "hover": Color(0.25, 0.16, 0.08, 0.92), "pressed": Color(0.42, 0.27, 0.1, 0.95)}[nome_st]
+			st.border_color = OURO
+			st.set_border_width_all(3)
+			st.set_corner_radius_all(16)
+			st.content_margin_left = 64
+			st.content_margin_right = 26
+			_botao_inter.add_theme_stylebox_override(nome_st, st)
+		_botao_inter.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_botao_inter.offset_left = -170
+		_botao_inter.offset_right = 170
+		_botao_inter.offset_top = -250
+		_botao_inter.offset_bottom = -176
+		var ic := _img("icone_falar")
+		ic.position = Vector2(16, 17)
+		ic.size = Vector2(40, 40)
+		ic.modulate = OURO
+		_botao_inter.add_child(ic)
+		_botao_inter.pressed.connect(func():
+			if _acao_inter.is_valid():
+				esconder_interacao()
+				_acao_inter.call())
+		add_child(_botao_inter)
+	if _texto_inter != texto or not _botao_inter.visible:
+		_texto_inter = texto
+		_botao_inter.text = texto
+		_botao_inter.visible = true
+		_botao_inter.pivot_offset = Vector2(170, 37)
+		_botao_inter.scale = Vector2(0.8, 0.8)
+		create_tween().tween_property(_botao_inter, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_acao_inter = acao
+
+
+func esconder_interacao() -> void:
+	if _botao_inter:
+		_botao_inter.visible = false
+	_texto_inter = ""
+
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_E and _botao_inter and _botao_inter.visible \
+			and not (dialogo and dialogo.ativo) and _acao_inter.is_valid():
+		esconder_interacao()
+		_acao_inter.call()
+		get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- inimigo morto: conta para a missão
+func abateu(tipo: String) -> void:
+	if estado == null or not estado.has_method("abateu"):
+		return
+	var antes: int = estado.missao_estado
+	var txt: String = estado.abateu(tipo)
+	if txt == "":
+		return
+	if estado.missao_estado >= 1 and antes == 0:
+		faixa_grande("Objetivo cumprido!", "Volte à Guilda e fale com a Anciã Mirtes", "missao")
+	else:
+		mostrar_aviso(txt)
+
+
+# ---------------------------------------------------------------- faixa grande no meio da tela (missão aceita/cumprida)
+func faixa_grande(titulo: String, sub := "", som := "") -> void:
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	c.offset_left = -520
+	c.offset_right = 520
+	c.offset_top = 250
+	c.offset_bottom = 400
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.05, 0.03, 0.02, 0.72)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(fundo)
+	for y in [0.0, 146.0]:
+		var linha := ColorRect.new()
+		linha.color = OURO
+		linha.position = Vector2(0, y)
+		linha.size = Vector2(1040, 3)
+		c.add_child(linha)
+	var t := _rotulo(titulo, 48, Color(1.0, 0.86, 0.5), true, 8)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.position = Vector2(0, 18)
+	t.size = Vector2(1040, 64)
+	c.add_child(t)
+	if sub != "":
+		var s2 := _rotulo(sub, 26, MARFIM, false, 6)
+		s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		s2.position = Vector2(0, 88)
+		s2.size = Vector2(1040, 40)
+		c.add_child(s2)
+	if som != "":
+		_tocar_som_ui(som)
+	c.pivot_offset = Vector2(520, 75)
+	c.scale = Vector2(1.0, 0.0)
+	var tw := c.create_tween()
+	tw.tween_property(c, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.6)
+	tw.tween_property(c, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(c.queue_free)
+
+
+var _som_ui: AudioStreamPlayer
+
+func _tocar_som_ui(nome: String, vol := -6.0) -> void:
+	var c := "res://aventura/sons/%s.wav" % nome
+	if not ResourceLoader.exists(c):
+		return
+	if _som_ui == null:
+		_som_ui = AudioStreamPlayer.new()
+		_som_ui.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_som_ui)
+	_som_ui.stream = load(c)
+	_som_ui.volume_db = vol
+	_som_ui.play()
+
+
+# ---------------------------------------------------------------- itens recebidos (kit da Mirtes)
+func receber_itens(titulo: String, nomes: Array) -> void:
+	var c := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.06, 0.04, 0.93)
+	st.border_color = OURO
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(14)
+	st.content_margin_left = 34
+	st.content_margin_right = 34
+	st.content_margin_top = 18
+	st.content_margin_bottom = 20
+	c.add_theme_stylebox_override("panel", st)
+	c.set_anchors_preset(Control.PRESET_CENTER)
+	c.offset_left = -300
+	c.offset_right = 300
+	c.offset_top = -170
+	c.offset_bottom = 60
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	c.add_child(v)
+	var t := _rotulo(titulo, 34, Color(1.0, 0.86, 0.5), true, 6)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	for n in nomes:
+		var l := _rotulo("+  " + str(n), 26, MARFIM, false, 4)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	add_child(c)
+	_tocar_som_ui("item", -4.0)
+	c.pivot_offset = Vector2(300, 115)
+	c.scale = Vector2(0.6, 0.6)
+	c.modulate.a = 0.0
+	var tw := c.create_tween()
+	tw.tween_property(c, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(c, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(2.8)
+	tw.tween_property(c, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(c.queue_free)
+
+
+# ---------------------------------------------------------------- cartão de título em tela preta ("Quinze anos depois...")
+var _preto: ColorRect
+
+func tela_preta(ligar: bool, dur := 0.0) -> void:
+	if _preto == null:
+		_preto = ColorRect.new()
+		_preto.color = Color.BLACK
+		_preto.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_preto.z_index = 50
+		add_child(_preto)
+	_preto.visible = true
+	if dur <= 0.0:
+		_preto.modulate.a = 1.0 if ligar else 0.0
+		_preto.visible = ligar
+		return
+	var tw := _preto.create_tween()
+	tw.tween_property(_preto, "modulate:a", 1.0 if ligar else 0.0, dur)
+	if not ligar:
+		tw.tween_callback(func(): _preto.visible = false)
+	await tw.finished
+
+
+func cartao_titulo(titulo: String, sub := "", dur := 3.2) -> void:
+	tela_preta(true)
+	var t := _rotulo(titulo, 56, Color(1.0, 0.88, 0.6), true, 0)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.set_anchors_preset(Control.PRESET_CENTER)
+	t.offset_left = -700
+	t.offset_right = 700
+	t.offset_top = -70
+	t.offset_bottom = 0
+	t.z_index = 51
+	t.modulate.a = 0.0
+	add_child(t)
+	var s2 := _rotulo(sub, 28, Color(0.85, 0.82, 0.75), false, 0)
+	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s2.set_anchors_preset(Control.PRESET_CENTER)
+	s2.offset_left = -700
+	s2.offset_right = 700
+	s2.offset_top = 10
+	s2.offset_bottom = 60
+	s2.z_index = 51
+	s2.modulate.a = 0.0
+	add_child(s2)
+	var tw := create_tween()
+	tw.tween_property(t, "modulate:a", 1.0, 0.9)
+	tw.tween_property(s2, "modulate:a", 1.0, 0.7)
+	tw.tween_interval(dur)
+	tw.tween_property(t, "modulate:a", 0.0, 0.6)
+	tw.parallel().tween_property(s2, "modulate:a", 0.0, 0.6)
+	await tw.finished
+	t.queue_free()
+	s2.queue_free()
+
+
+# ---------------------------------------------------------------- QUADRO DE MISSÕES (panfletos)
+# A missão atual que precisa ser escolhida no quadro aparece como panfleto que dá para aceitar;
+# outros panfletos ficam pregados mas trancados (rank mais alto / em breve), para o quadro parecer vivo.
+var _quadro: Control
+const PANFLETOS_FUTUROS := [
+	["Escolta até Luminaris", "Uma caravana de mercadores precisa de proteção pela Estrada Velha.", "Rank Bronze"],
+	["O Uivo do Norte", "Algo enorme uiva no Salão depois do Mirante. Ninguém que subiu voltou igual.", "Rank Prata"],
+	["Ervas para a Anciã", "A Mirtes precisa de folhas de Lunária que só brotam na margem do rio.", "Em breve"],
+]
+
+func abrir_quadro(ao_aceitar: Callable = Callable()) -> void:
+	if _quadro != null:
+		return
+	cena_iniciar()
+	_tocar_som_ui("papel", -4.0)
+	_quadro = Control.new()
+	_quadro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_quadro.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_quadro)
+	var escuro := ColorRect.new()
+	escuro.color = Color(0, 0, 0, 0.6)
+	escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_quadro.add_child(escuro)
+	# a madeira do quadro
+	var tabua := Panel.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.33, 0.21, 0.12)
+	st.border_color = Color(0.2, 0.12, 0.06)
+	st.set_border_width_all(14)
+	st.set_corner_radius_all(8)
+	st.shadow_color = Color(0, 0, 0, 0.6)
+	st.shadow_size = 18
+	tabua.add_theme_stylebox_override("panel", st)
+	tabua.set_anchors_preset(Control.PRESET_CENTER)
+	tabua.offset_left = -620
+	tabua.offset_right = 620
+	tabua.offset_top = -330
+	tabua.offset_bottom = 330
+	_quadro.add_child(tabua)
+	var tit := _rotulo("Quadro de Missões", 40, Color(1.0, 0.86, 0.55), true, 8)
+	tit.position = Vector2(0, 22)
+	tit.size = Vector2(1240, 56)
+	tit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tabua.add_child(tit)
+	var fechar := _botao_texto("Fechar", "icone_fechar", func(): _fechar_quadro(), 54)
+	fechar.position = Vector2(1240 - 210, 16)
+	fechar.custom_minimum_size = Vector2(190, 54)
+	tabua.add_child(fechar)
+	var m: Dictionary = estado.missao_atual() if estado else {}
+	var disponivel: bool = estado != null and bool(m.get("quadro", false)) and not estado.falou_missao
+	var aceita: bool = estado != null and bool(m.get("quadro", false)) and estado.falou_missao
+	var x0 := 40.0
+	var lista: Array = []
+	if bool(m.get("quadro", false)):
+		lista.append([str(m.get("nome", "")), str(m.get("texto", "")), "Novato", "atual"])
+	for f in PANFLETOS_FUTUROS:
+		lista.append([f[0], f[1], f[2], "trancado"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in lista.size():
+		var f: Array = lista[i]
+		var atual: bool = f[3] == "atual"
+		var papel := Panel.new()
+		var sp := StyleBoxFlat.new()
+		sp.bg_color = Color(0.93, 0.86, 0.7) if atual else Color(0.72, 0.66, 0.55)
+		sp.border_color = Color(0.55, 0.42, 0.25)
+		sp.set_border_width_all(2)
+		sp.shadow_color = Color(0, 0, 0, 0.45)
+		sp.shadow_size = 8
+		sp.shadow_offset = Vector2(4, 6)
+		papel.add_theme_stylebox_override("panel", sp)
+		var larg := 330.0 if atual else 250.0
+		papel.size = Vector2(larg, 470 if atual else 360)
+		papel.position = Vector2(x0, 100 + rng.randf_range(0, 40))
+		papel.pivot_offset = papel.size * 0.5
+		papel.rotation = deg_to_rad(rng.randf_range(-3.5, 3.5))
+		x0 += larg + 34.0
+		tabua.add_child(papel)
+		# prego
+		var prego := ColorRect.new()
+		prego.color = Color(0.25, 0.25, 0.28)
+		prego.size = Vector2(14, 14)
+		prego.position = Vector2(larg * 0.5 - 7, 8)
+		papel.add_child(prego)
+		var cab := _rotulo("PROCURA-SE" if atual else f[2], 22 if atual else 18, Color(0.55, 0.12, 0.08) if atual else Color(0.35, 0.3, 0.25), true, 0)
+		cab.position = Vector2(0, 30)
+		cab.size = Vector2(larg, 30)
+		cab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		papel.add_child(cab)
+		var nome := _rotulo(f[0], 26 if atual else 21, Color(0.18, 0.1, 0.05), true, 0)
+		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nome.custom_minimum_size = Vector2(larg - 28, 0)
+		nome.position = Vector2(14, 64)
+		nome.size = Vector2(larg - 28, 70)
+		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		papel.add_child(nome)
+		var txt := _rotulo(f[1], 17 if atual else 17, Color(0.22, 0.16, 0.1), false, 0)
+		txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		txt.custom_minimum_size = Vector2(larg - 36, 0)
+		txt.position = Vector2(18, 128 if atual else 130)
+		txt.size = Vector2(larg - 36, 220)
+		papel.add_child(txt)
+		if atual:
+			var rec := _rotulo("Recompensa: %d de ouro · %d XP" % [int(m.get("ouro", 0)), int(m.get("xp", 0))], 18, Color(0.45, 0.25, 0.05), true, 0)
+			rec.position = Vector2(10, 352)
+			rec.size = Vector2(larg - 20, 26)
+			rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			papel.add_child(rec)
+			if disponivel:
+				var b := _botao_texto("Aceitar", "icone_continuar", func():
+					estado.aceitar_missao()
+					_tocar_som_ui("carimbo", -2.0)
+					_carimbo(papel, "ACEITA")
+					get_tree().create_timer(1.1).timeout.connect(func():
+						_fechar_quadro()
+						faixa_grande("Missão aceita: " + str(m.get("nome", "")), str(m.get("local", "")), "")
+						if ao_aceitar.is_valid():
+							ao_aceitar.call()), 54)
+				b.position = Vector2(larg * 0.5 - 100, 392)
+				b.custom_minimum_size = Vector2(200, 54)
+				papel.add_child(b)
+			elif aceita:
+				_carimbo(papel, "ACEITA", false)
+		else:
+			var cad := _img("icone_cadeado")
+			cad.size = Vector2(46, 46)
+			cad.position = Vector2(larg * 0.5 - 23, 300)
+			cad.modulate = Color(0.3, 0.25, 0.2, 0.8)
+			papel.add_child(cad)
+	if lista.size() == len(PANFLETOS_FUTUROS):
+		var aviso_q := _rotulo("Nenhum trabalho novo para você hoje.", 22, MARFIM, false, 4)
+		aviso_q.position = Vector2(0, 600)
+		aviso_q.size = Vector2(1240, 30)
+		aviso_q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tabua.add_child(aviso_q)
+
+
+func _carimbo(papel: Control, texto: String, animar := true) -> void:
+	var c := _rotulo(texto, 54, Color(0.75, 0.1, 0.08, 0.85), true, 0)
+	c.size = Vector2(papel.size.x, 80)
+	c.position = Vector2(0, papel.size.y * 0.42)
+	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.pivot_offset = Vector2(papel.size.x * 0.5, 40)
+	c.rotation = deg_to_rad(-14)
+	papel.add_child(c)
+	if animar:
+		c.scale = Vector2(2.2, 2.2)
+		c.modulate.a = 0.0
+		var tw := c.create_tween()
+		tw.tween_property(c, "scale", Vector2.ONE, 0.16).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(c, "modulate:a", 1.0, 0.1)
+
+
+func _fechar_quadro() -> void:
+	if _quadro:
+		_quadro.queue_free()
+		_quadro = null
+	cena_terminar()
+	_atualizar_textos()
