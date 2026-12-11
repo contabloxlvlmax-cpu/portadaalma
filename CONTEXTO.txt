@@ -1389,3 +1389,17 @@ tinha feito foi TROCADA pela Bed_Twin1 do Fantasy Props MegaKit (mesmo kit da Gu
 - ETAPA 68: tela "Carregando..." no botão Jogar (inicio.gd: _carregar com ResourceLoader.load_threaded_request,
   barra, "Montando o mundo...", 2 quadros antes do change_scene_to_packed). Antes a tela ficava parada e parecia travada.
   teste/teste_carregar.gd (rodar com -s e INICIO_SEM_ABERTURA=1) OK.
+
+==== 11/12 16:21 — ETAPA 69: MODELO NOVO DO THALION (imagem do usuário) ====
+- Hugging Face (Hunyuan3D/TRELLIS) bloqueou: cota anônima ZeroGPU esgotada. Usuário não quis token -> modelado À MÃO no Blender.
+- ferramentas/aventura/thalion/: thalion.py (gera tudo: tronco/jaqueta oliva, camisa escura, peitoral de metal em V,
+  ombreira no ombro esquerdo, alça diagonal, cinto+fivela+bolsinha, mangas bufantes, mãos, calça, botas altas, cabeça
+  anime com rosto em textura, cabelo castanho em mechas + franja), rosto.py (desenha rosto.png com cairo),
+  retrato.py (retrato do HUD), referencia.jpg (imagem do usuário).
+  Comando: blender -b --factory-startup -P thalion.py -- modelos/guardiao.glb SAIDA.glb rosto.png
+- Usa o MESMO esqueleto "Heroi" (25 ossos) e as ações do guardiao.glb -> todas as animações av_* (g.glb) funcionam.
+  Pesos por distância ao osso, limitados por peça. Cores no vértice guardadas em sRGB (o jogo usa vertex_color_is_srgb).
+  8168 triângulos. Espada "espada" mantida.
+- data/classes.json: Guerreiro "modelo" = res://modelos/thalion.glb (o antigo guardiao.glb continua lá para voltar).
+- ui/hud/rosto_g.png = retrato novo (o antigo está no git).
+- teste/vitrine_thalion.tscn (env POSES="av/av_correr,0.25,40;...") e teste/foto_heroi.gd (-s, env YAW, DIST). teste_luta OK.
