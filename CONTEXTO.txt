@@ -1375,3 +1375,17 @@ tinha feito foi TROCADA pela Bed_Twin1 do Fantasy Props MegaKit (mesmo kit da Gu
   Botões: onda que se espalha no toque; ícone de atacar/rolar/aparar fica avermelhado sem fôlego (custos do AJ).
 - Sons novos (ferramentas/aventura/sons_gamefeel.py): passo_madeira_0..3, derrapar, coracao, nivel.
 - NOVO teste/teste_gamefeel.tscn OK (inclina 9°, FOV 62->66,9, derrapa, borda 0,48 / some, nível +1 ponto, botões). teste_luta OK.
+
+==== 11/12 — CONTA DO GITHUB SUSPENSA (10:34) ====
+- push/fetch dão 403 "Your account was suspended". Usuário orientado a pedir revisão em support.github.com.
+- Enquanto isso: entregar o jogo por ZIP. Soulgate_celular.zip = git ls-files (sem export_presets.cfg).
+  No celular (Termux): echo "deb https://packages-cf.termux.dev/apt/termux-main stable main" > $PREFIX/etc/apt/sources.list
+  && apt update && apt install -y unzip  (o espelho chinês do pkg falhou), depois
+  unzip -o ~/storage/downloads/Soulgate_celular.zip -d ~/storage/shared/Documents/soulgate-aventura
+  NÃO importar o zip pelo Godot do celular (travou).
+- O celular estava numa versão de ANTES de 30/11 (atualizar falhava sem ele perceber). O zip trouxe tudo de uma vez:
+  usuário estranhou o morro (etapa 52, pedido dele), pedras grandes, subida até o Salão, aba de opções "bugada".
+  Ofereci voltar a vila reta mantendo o resto; pedi prints das pedras e das opções. Aguardando.
+- ETAPA 68: tela "Carregando..." no botão Jogar (inicio.gd: _carregar com ResourceLoader.load_threaded_request,
+  barra, "Montando o mundo...", 2 quadros antes do change_scene_to_packed). Antes a tela ficava parada e parecia travada.
+  teste/teste_carregar.gd (rodar com -s e INICIO_SEM_ABERTURA=1) OK.

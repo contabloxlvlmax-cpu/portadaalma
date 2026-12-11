@@ -9,6 +9,12 @@ var cam: Camera3D
 var fonte: FontVariation
 var fonte_fina: FontVariation
 var t := 0.0
+# tela de carregamento (a vila é grande: no celular leva alguns segundos e antes parecia travado)
+var _indo := ""
+var _barra: ProgressBar
+var _aviso: Label
+var _t_carga := 0.0
+var _pintou := 0
 
 
 func _ready() -> void:
@@ -121,7 +127,7 @@ func _tela() -> void:
 	for par in [["Jogar", SAVE.cena_de_jogo()], ["Ver a abertura", "res://aventura/abertura.tscn"]]:
 		var linha := CenterContainer.new()
 		var cena: String = par[1]
-		linha.add_child(_botao(par[0], func(): get_tree().change_scene_to_file(cena)))
+		linha.add_child(_botao(par[0], func(): _carregar(cena)))
 		caixa.add_child(linha)
 	# NOVO JOGO: apaga o herói e começa do zero (precisa tocar 2 vezes)
 	if cf != null:
@@ -142,7 +148,68 @@ func _tela() -> void:
 		caixa.add_child(linha)
 
 
+func _carregar(cena: String) -> void:
+	if _indo != "":
+		return
+	_indo = cena
+	var ui := CanvasLayer.new()
+	ui.layer = 50
+	add_child(ui)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.02, 0.015, 0.01, 1.0)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui.add_child(fundo)
+	var caixa := VBoxContainer.new()
+	caixa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caixa.alignment = BoxContainer.ALIGNMENT_CENTER
+	caixa.add_theme_constant_override("separation", 18)
+	fundo.add_child(caixa)
+	caixa.add_child(_rotulo("Carregando...", 34, Color(0.95, 0.86, 0.66), fonte))
+	var centro := CenterContainer.new()
+	_barra = ProgressBar.new()
+	_barra.custom_minimum_size = Vector2(420, 14)
+	_barra.show_percentage = false
+	var cheio := StyleBoxFlat.new()
+	cheio.bg_color = Color(1.0, 0.78, 0.4)
+	cheio.set_corner_radius_all(7)
+	var vazio := StyleBoxFlat.new()
+	vazio.bg_color = Color(1, 1, 1, 0.12)
+	vazio.set_corner_radius_all(7)
+	_barra.add_theme_stylebox_override("fill", cheio)
+	_barra.add_theme_stylebox_override("background", vazio)
+	centro.add_child(_barra)
+	caixa.add_child(centro)
+	_aviso = _rotulo("A primeira vez depois de atualizar demora mais.", 20, Color(0.8, 0.8, 0.85), fonte_fina)
+	caixa.add_child(_aviso)
+	ResourceLoader.load_threaded_request(cena)
+
+
+func _seguir_carga(delta: float) -> void:
+	_t_carga += delta
+	var prog := []
+	var st := ResourceLoader.load_threaded_get_status(_indo, prog)
+	if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		_barra.value = lerpf(_barra.value, float(prog[0]) * 85.0, minf(delta * 6.0, 1.0))
+		return
+	if st != ResourceLoader.THREAD_LOAD_LOADED:
+		# deu errado em outra thread: carrega do jeito antigo
+		get_tree().change_scene_to_file(_indo)
+		set_process(false)
+		return
+	# carregou: mostra "Montando o mundo" e espera 2 quadros para a tela aparecer antes do trabalho pesado
+	_barra.value = 92.0
+	_aviso.text = "Montando o mundo..."
+	_pintou += 1
+	if _pintou < 3:
+		return
+	set_process(false)
+	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(_indo))
+
+
 func _process(delta: float) -> void:
+	if _indo != "":
+		_seguir_carga(delta)
 	if cam == null:
 		return
 	t += delta
