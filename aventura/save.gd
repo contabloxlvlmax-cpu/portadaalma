@@ -32,7 +32,10 @@ static func migrar() -> void:
 # apaga o herói (botão "Novo jogo" da tela inicial)
 static func apagar_tudo() -> void:
 	for sl in slots():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo(sl)))
+		for fim in ["", ".bak", ".tmp"]:
+			var f: String = ProjectSettings.globalize_path(arquivo(sl)) + fim
+			if FileAccess.file_exists(f):
+				DirAccess.remove_absolute(f)
 	var conf := ConfigFile.new()
 	conf.load("user://config.cfg")
 	if conf.has_section_key("aventura", "slot"):
@@ -60,16 +63,37 @@ static func escolher_slot() -> int:
 	return melhor
 
 
+# 11/12/2026: save à prova de falha (skill save-systems). Grava num arquivo .tmp, guarda o save anterior
+# como .bak e só então troca. Se o celular fechar o jogo no meio da gravação, o save antigo continua inteiro;
+# se o principal estiver estragado, lê o .bak.
 static func ler(slot: int) -> ConfigFile:
 	var cf := ConfigFile.new()
-	if cf.load(arquivo(slot)) != OK:
-		return null
-	return cf
+	if cf.load(arquivo(slot)) == OK and cf.has_section("heroi"):
+		return cf
+	var bak := ConfigFile.new()
+	if bak.load(arquivo(slot) + ".bak") == OK and bak.has_section("heroi"):
+		push_warning("save p%d estragado: usando a cópia de segurança" % slot)
+		return bak
+	return null
 
 
 static func gravar(slot: int, cf: ConfigFile) -> void:
 	DirAccess.make_dir_recursive_absolute(PASTA)
-	cf.save(arquivo(slot))
+	var final := ProjectSettings.globalize_path(arquivo(slot))
+	var tmp := final + ".tmp"
+	if cf.save(tmp) != OK:
+		push_warning("não deu para gravar o save")
+		return
+	var conferir := ConfigFile.new()
+	if conferir.load(tmp) != OK or not conferir.has_section("heroi"):
+		DirAccess.remove_absolute(tmp)
+		push_warning("save gravado veio estragado: mantive o anterior")
+		return
+	if FileAccess.file_exists(final):
+		if FileAccess.file_exists(final + ".bak"):
+			DirAccess.remove_absolute(final + ".bak")
+		DirAccess.rename_absolute(final, final + ".bak")
+	DirAccess.rename_absolute(tmp, final)
 	var conf := ConfigFile.new()
 	conf.load("user://config.cfg")
 	conf.set_value("aventura", "slot", slot)

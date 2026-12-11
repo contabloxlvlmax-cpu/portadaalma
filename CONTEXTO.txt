@@ -1403,3 +1403,16 @@ tinha feito foi TROCADA pela Bed_Twin1 do Fantasy Props MegaKit (mesmo kit da Gu
 - data/classes.json: Guerreiro "modelo" = res://modelos/thalion.glb (o antigo guardiao.glb continua lá para voltar).
 - ui/hud/rosto_g.png = retrato novo (o antigo está no git).
 - teste/vitrine_thalion.tscn (env POSES="av/av_correr,0.25,40;...") e teste/foto_heroi.gd (-s, env YAW, DIST). teste_luta OK.
+
+==== 11/12 19:33 — SKILLS DO gamedev-skills/awesome-gamedev-agent-skills (Apache 2.0) ====
+- Instaladas 26 em .claude/skills/: godot-3d-essentials, godot-animation, godot-audio, godot-gdscript,
+  godot-gdscript-headless-testing, godot-nodes-scenes, godot-physics, godot-resources, godot-shaders,
+  godot-signals-groups, godot-ui-control, godot-export, godot-multiplayer, game-feel, game-ai,
+  ai-behavior-trees-utility-ai, audio-design, camera-systems, game-ui-ux, input-systems, level-design,
+  performance-optimization, save-systems, dialogue-systems, shader-programming, rpg. (Unity/Unreal/Roblox/etc. não.)
+- Aplicado já (skill save-systems): save à prova de falha em save.gd — grava .tmp, confere, guarda o anterior
+  como .bak e troca; ler() cai no .bak se o principal estiver estragado; apagar_tudo apaga .bak/.tmp.
+  teste/teste_save.gd (-s) OK; teste_gamefeel OK. Hit-stop já aguentava golpes seguidos (lista _tempos).
+- Ideias das skills ainda não feitas: opção "tremor 0-100%" e "menos clarões" (acessibilidade, game-feel);
+  música que muda com a situação + abaixar a música quando toca efeito (audio-design); IA dos inimigos por
+  pontuação/utilidade (game-ai); medir gargalo de FPS no celular (performance-optimization).
