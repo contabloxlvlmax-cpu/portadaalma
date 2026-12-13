@@ -31,6 +31,7 @@ var tex_brilho: Texture2D
 var guia: Node3D
 var mirtes: Node3D                  # a Anciã Mirtes (fala com o herói, dá o kit e as missões)
 var _anim_mirtes: AnimationPlayer
+var missoes: Node
 var _em_conversa := false
 const MIRTES_POS := Vector2(11.75, 4.9)     # ao lado do Quadro de Missões (o quadro fica livre para ler)
 const QUADRO_POS := Vector2(13.5, 3.95)     # na frente do quadro
@@ -51,7 +52,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	if info.has("cama"):
 		CAMA_POS = Vector3(float(info["cama"][0]), float(info["cama"][1]), float(info["cama"][2]))
-	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia"]:
+	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia", "_missoes"]:
 		call(etapa)
 		if OS.is_debug_build():
 			print("guilda: %s %d ms" % [etapa, Time.get_ticks_msec() - t0])
@@ -457,6 +458,17 @@ func _hud() -> void:
 
 
 # ---------------------------------------------------------------- guia da missão (tocar no quadro da missão)
+func _missoes() -> void:
+	missoes = preload("res://aventura/missoes.gd").new()
+	missoes.hud = hud
+	missoes.estado = estado
+	missoes.heroi = heroi
+	missoes.camera = camera
+	if mirtes:
+		missoes.npcs = {"Anciã Mirtes": mirtes}
+	add_child(missoes)
+
+
 func _guia() -> void:
 	guia = preload("res://aventura/guia.gd").new()
 	guia.heroi = heroi
@@ -619,17 +631,13 @@ func _falar_mirtes() -> void:
 	var id := str(m.get("id", ""))
 	if id == "acordar":
 		await _mirtes_alistamento()
-	elif id == "javalis" and not estado.falou_missao:
-		await hud.conversa([{"q": "Anciã Mirtes", "t": "O Quadro de Missões fica bem aqui do meu lado. Escolha um trabalho de novato. Comece pequeno."}])
-	elif id == "javalis" and estado.missao_estado == 0:
-		await hud.conversa([
-			{"q": "Anciã Mirtes", "t": "Os javalis ficam no Pasto da Ribeira: atravesse a Ponte Velha, ao sul da vila, e siga para o leste."},
-			{"q": "Anciã Mirtes", "t": "E lembre: javali raspando a pata no chão vai investir. Saia da frente e bata enquanto ele estiver cansado."},
-		])
-	elif id == "javalis":
-		await _mirtes_entrega_javalis()
-	else:
-		await hud.conversa([{"q": "Anciã Mirtes", "t": "Descanse, Thalion. Logo vai ter mais trabalho no quadro."}])
+	elif estado.precisa_quadro():
+		await hud.conversa([{"q": "Anciã Mirtes", "t": "O Quadro de Missões fica bem aqui do meu lado. Tem trabalho novo pregado nele."}])
+	elif not await missoes.conversar_com("Anciã Mirtes"):
+		var fala := "Descanse, Thalion. Logo vai ter mais trabalho no quadro."
+		if not m.is_empty():
+			fala = "Ainda tem trabalho esperando por você lá fora: " + estado.texto_objetivo() + "."
+		await hud.conversa([{"q": "Anciã Mirtes", "t": fala}])
 	if _anim_mirtes and _anim_mirtes.has_animation("idle"):
 		_anim_mirtes.play("idle", 0.4)
 	mirtes.rotation.y = atan2(15.5 - MIRTES_POS.x, 12.0 - MIRTES_POS.y)
@@ -667,22 +675,6 @@ func _mirtes_alistamento() -> void:
 	hud.cena_terminar()
 	hud._atualizar_textos()
 	hud.faixa_grande("Você agora é um Aventureiro!", "Escolha uma missão no Quadro de Missões", "missao")
-
-
-func _mirtes_entrega_javalis() -> void:
-	var m: Dictionary = estado.missao_atual()
-	hud.cena_iniciar()
-	await hud.dialogo.falar([
-		{"q": "Anciã Mirtes", "t": "Voltou inteiro! E com cheiro de javali."},
-		{"q": "Thalion", "t": "Eles tinham cristais roxos nas costas, Anciã. Quando morriam, o cristal quebrava e subia uma luz."},
-		{"q": "Anciã Mirtes", "t": "...Pedaços de alma. Então já chegaram no Pasto da Ribeira."},
-		{"q": "Anciã Mirtes", "t": "Bom trabalho, Thalion. Aqui está a sua recompensa. Descanse: amanhã o quadro vai ter mais trabalho para você."},
-	])
-	hud.ganhar(int(m.get("xp", 0)), int(m.get("ouro", 0)))
-	estado.concluir_missao()
-	hud.cena_terminar()
-	hud._atualizar_textos()
-	hud.faixa_grande("Prólogo concluído", "Missão cumprida: %s — continua em breve..." % str(m.get("nome", "")), "missao")
 
 
 func _ler_quadro() -> void:

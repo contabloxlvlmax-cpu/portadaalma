@@ -190,37 +190,60 @@ func missao_atual() -> Dictionary:
 	return {}
 
 
-# para onde o guia da missão leva: "mirtes", "quadro", "pasto", "salao" ou "" (nada a fazer)
+# ---------------------------------------------------------------- MISSÕES (13/12/2026: 10 missões em passos)
+# Cada missão tem "passos" (falar, ir, coletar, caca, evento). missao_estado = índice do passo atual,
+# missao_prog = contador do passo (abates, aparos, fragmentos). Missão de quadro precisa ser aceita antes.
+func passo_atual() -> Dictionary:
+	var m := missao_atual()
+	var ps: Array = m.get("passos", [])
+	if missao_estado >= 0 and missao_estado < ps.size():
+		return ps[missao_estado]
+	return {}
+
+
+func precisa_quadro() -> bool:
+	return bool(missao_atual().get("quadro", false)) and not falou_missao
+
+
+# para onde o guia leva: "mirtes", "quadro", "npc:<nome>", "lugar:<nome>" ou "" (nada a fazer)
 func objetivo() -> String:
 	var m := missao_atual()
 	if m.is_empty():
 		return ""
-	if str(m.get("tipo", "")) == "conversa" or missao_estado >= 1:
-		return "mirtes"
-	if bool(m.get("quadro", false)) and not falou_missao:
+	if precisa_quadro():
 		return "quadro"
-	match str(m.get("tipo", "")):
-		"caca":
-			return "pasto"
-		"boss":
-			return "salao"
-	return "mirtes"
+	var p := passo_atual()
+	match str(p.get("tipo", "")):
+		"falar":
+			var q := str(p.get("quem", ""))
+			return "mirtes" if q == "Anciã Mirtes" else "npc:" + q
+		"ir", "coletar", "caca", "evento":
+			var l := str(p.get("lugar", ""))
+			if l == "Salão do Uivo":
+				return "salao"
+			return "lugar:" + l
+	return ""
 
 
 func texto_objetivo() -> String:
 	var m := missao_atual()
 	if m.is_empty():
-		return "Prólogo concluído — novas missões em breve"
-	if str(m.get("tipo", "")) == "conversa":
-		return "Fale com a Anciã Mirtes na Guilda"
-	if bool(m.get("quadro", false)) and not falou_missao:
+		return "Capítulo 1 concluído — o Portão das Almas espera..."
+	if precisa_quadro():
 		return "Escolha uma missão no Quadro de Missões"
-	if missao_estado >= 1:
-		return "Volte à Guilda e fale com a Mirtes"
-	var alvo := str(m.get("alvo", ""))
-	if alvo != "":
-		return "%s: %d/%d" % [alvo, missao_prog, int(m.get("qtd", 1))]
-	return str(m.get("local", ""))
+	var p := passo_atual()
+	var o := str(p.get("obj", ""))
+	match str(p.get("tipo", "")):
+		"caca":
+			if o == "":
+				o = str(p.get("alvo", "")) + ": %d/%d"
+			if "%d" in o:
+				return o % [missao_prog, int(p.get("qtd", 1))]
+			return o
+		"coletar", "evento":
+			if "%d" in o:
+				return o % [missao_prog, int(p.get("qtd", 1))]
+	return o if o != "" else str(m.get("local", ""))
 
 
 # aceitou a missão no Quadro de Missões
@@ -232,28 +255,89 @@ func aceitar_missao() -> void:
 	mudou.emit()
 
 
+# passa para o próximo passo. Devolve true se a missão acabou (a recompensa é dada pela tela: hud.concluir_missao)
+func avancar_passo() -> bool:
+	missao_estado += 1
+	missao_prog = 0
+	var fim := passo_atual().is_empty()
+	salvar()
+	mudou.emit()
+	return fim
+
+
+# soma 1 no contador do passo (abates, aparos, fragmentos). Devolve o texto do progresso ("" se não conta)
+func _contar() -> String:
+	var p := passo_atual()
+	missao_prog = mini(missao_prog + 1, int(p.get("qtd", 1)))
+	var txt := texto_objetivo()
+	if missao_prog >= int(p.get("qtd", 1)):
+		missao_estado += 1
+		missao_prog = 0
+	return txt
+
+
+func _passo_vale(tipo: String) -> bool:
+	return not missao_atual().is_empty() and not precisa_quadro() and str(passo_atual().get("tipo", "")) == tipo
+
+
 # um inimigo morreu: conta para a missão. Devolve o texto do progresso ("" se não conta)
 func abateu(tipo: String) -> String:
 	abates[tipo] = int(abates.get(tipo, 0)) + 1
-	var m := missao_atual()
 	var txt := ""
-	if falou_missao and missao_estado == 0 and str(m.get("alvo_tipo", "")) == tipo:
-		missao_prog = mini(missao_prog + 1, int(m.get("qtd", 1)))
-		txt = "%s: %d/%d" % [str(m.get("alvo", "")), missao_prog, int(m.get("qtd", 1))]
-		if missao_prog >= int(m.get("qtd", 1)):
-			missao_estado = 1
+	if _passo_vale("caca") and str(passo_atual().get("alvo_tipo", "")) == tipo:
+		txt = _contar()
 	salvar()
 	mudou.emit()
 	return txt
 
 
-# entregou a missão: passa para a próxima (a recompensa é dada pela tela: hud.ganhar)
+# algo que o herói fez (por enquanto: "aparo"). Devolve o texto do progresso ("" se não conta)
+func evento(nome: String) -> String:
+	if not (_passo_vale("evento") and str(passo_atual().get("evento", "")) == nome):
+		return ""
+	var txt := _contar()
+	salvar()
+	mudou.emit()
+	return txt
+
+
+# fragmentos já pegos no passo "coletar" (índices dos pontos)
+func coletados() -> Array:
+	return marcos.get("col_" + str(missao_atual().get("id", "")), [])
+
+
+func coletou(i: int) -> String:
+	if not _passo_vale("coletar"):
+		return ""
+	var lista: Array = coletados().duplicate()
+	if i in lista:
+		return ""
+	lista.append(i)
+	marcos["col_" + str(missao_atual().get("id", ""))] = lista
+	var txt := _contar()
+	salvar()
+	mudou.emit()
+	return txt
+
+
+# entregou a missão: dá os itens/poções dela e passa para a próxima. Devolve a missão entregue
 func concluir_missao() -> Dictionary:
 	var m := missao_atual()
+	for it in m.get("itens", []):
+		var i: Dictionary = (it as Dictionary).duplicate()
+		i["r"] = int(i.get("r", 1))
+		i["l"] = int(i.get("l", 1))
+		i["u"] = 0
+		var s := str(i["s"])
+		if equip.get(s) != null:
+			mochila.append(equip[s])
+		equip[s] = i
+	pocoes[0] = int(pocoes[0]) + int(m.get("pocoes", 0))
 	missao += 1
 	falou_missao = false
 	missao_prog = 0
 	missao_estado = 0
+	calcular()
 	salvar()
 	mudou.emit()
 	return m

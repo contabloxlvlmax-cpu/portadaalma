@@ -1416,3 +1416,26 @@ tinha feito foi TROCADA pela Bed_Twin1 do Fantasy Props MegaKit (mesmo kit da Gu
 - Ideias das skills ainda não feitas: opção "tremor 0-100%" e "menos clarões" (acessibilidade, game-feel);
   música que muda com a situação + abaixar a música quando toca efeito (audio-design); IA dos inimigos por
   pontuação/utilidade (game-ai); medir gargalo de FPS no celular (performance-optimization).
+
+==== 13/12 09:00 — ETAPA 70: CAPÍTULO 1 — AS 10 PRIMEIRAS MISSÕES ====
+Pedido: "faça todas as missões iniciais, o começo, as 10 primeiras". Roteiro mandado ao usuário antes de programar.
+1 Atrasado de Novo (juramento) · 2 Javalis Corrompidos (quadro, 5 javalis) · 3 O Pastor Ferido (Doutor Cardo -> Tonho no Moinho)
+4 Luz Roxa no Pasto (4 fragmentos de cristal no pasto -> Mestre Edgar) · 5 Lição do Guarda (Roderic; aparar 3 golpes; Elmo de Couro)
+6 Sombras no Campo de Treino (quadro, 3 Cavaleiros Sombrios; brasão da Guarda do Portão) · 7 O Que a Nina Viu (Nina -> Mirante: lua azul
+gravada na pedra -> Vó Zefa) · 8 A Noite da Lua Azul (história da Zefa; Meio Pingente da Lua Azul, slot r) · 9 Aço para o Norte
+(Ferraria: Espada de Aço do Tomás; Mirtes confessa que pegou o cesto; +3 poções) · 10 O Uivo do Salão (Vorhal: "o menino da lua azul...
+Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM NOME (decisão do usuário pendente).
+- data/missoes.json: cada missão tem "passos": falar(quem, fala, ganha?, script?) | ir(lugar, raio, fala) | coletar(pontos, qtd, fala_inicio)
+  | caca(alvo_tipo, qtd, dica, fala_fim) | evento(evento, qtd). Missão: itens (equip direto), pocoes, quadro, fim.
+- estado.gd: missao_estado = ÍNDICE DO PASSO (compatível com saves antigos). passo_atual, precisa_quadro, objetivo() ->
+  "mirtes" | "quadro" | "npc:<nome>" | "lugar:<nome>" | "salao"; avancar_passo, abateu, evento("aparo"), coletou(i), coletados(),
+  concluir_missao (dá itens/poções).
+- NOVO aventura/missoes.gd (motor, vai na vila e na guilda): conversar_com(nome), quer_falar(nome), "!" dourado em cima de quem procurar,
+  passos "ir" por distância, cristais roxos brilhando (pegar encostando), concluir() = xp/ouro/itens + faixa + próxima missão.
+- arinar.gd: npcs por nome, _lugar_pos (marcas + Pasto + porta da Ferraria), _missoes, _conversas (botão "Falar com X" / "Falar"
+  com fala curta PAPO de cada morador), guiar_missao entende npc:/lugar:.
+- guilda.gd: Mirtes usa missoes.conversar_com; _mirtes_entrega_javalis removida. salao.gd: _ultimas_palavras (conta "chefe" + fala_fim).
+- heroi.gd: aparo bem-sucedido -> call_group("recompensa","evento","aparo"). inimigo.gd: morte -> abateu("cavaleiro").
+- hud.gd: abateu/evento genéricos (_contou); PANFLETOS_FUTUROS trocados (tirei "O Uivo do Norte", agora é a missão 10).
+- Testes: teste/teste_missoes.gd (-s; joga 2..10 na vila) OK; FASE=guilda (Mirtes entrega javalis) OK; teste_guia_missoes (9/9) OK;
+  teste_vorhal_fala OK; teste_prologo OK (atualizado p/ "lugar:Pasto da Ribeira"); teste_luta OK.

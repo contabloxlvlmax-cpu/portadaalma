@@ -1210,6 +1210,7 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 		Efeitos.clarao_tela(Color(1.0, 0.97, 0.88), AJ.APARO_CLARAO_TELA, 0.25)
 		aparou_agora = true
 		_acao("Aparou!")
+		get_tree().call_group("recompensa", "evento", "aparo")   # conta para a missão "Lição do Guarda"
 		return "aparado"
 	if segurando_escudo and estado == "livre" and de_frente:
 		# fôlego gasto no escudo: proporcional ao golpe comparado com a vida (não depende da escala dos números)

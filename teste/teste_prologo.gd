@@ -77,7 +77,7 @@ func _ready() -> void:
 		await _esperar(0.35)
 		await _foto("10_carimbo_aceita")
 		await _esperar(1.3)
-	_checar(e.falou_missao and e.objetivo() == "pasto", "missão aceita: objetivo é o pasto", e.objetivo())
+	_checar(e.falou_missao and e.objetivo() == "lugar:Pasto da Ribeira", "missão aceita: objetivo é o pasto", e.objetivo())
 	await _foto("11_missao_aceita")
 	# ---------------- 4) Pasto da Ribeira
 	cena.queue_free()
@@ -88,7 +88,7 @@ func _ready() -> void:
 	h = cena.heroi
 	hud = cena.hud
 	e = cena.estado
-	_checar(e.objetivo() == "pasto" and e.falou_missao, "na vila a missão continua (save)", e.texto_objetivo())
+	_checar(e.objetivo() == "lugar:Pasto da Ribeira" and e.falou_missao, "na vila a missão continua (save)", e.texto_objetivo())
 	var js: Array = get_tree().get_nodes_in_group("javalis")
 	_checar(js.size() >= 5, "javalis no pasto", js.size())
 	var j0 = js[0]

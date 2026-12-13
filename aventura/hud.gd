@@ -1978,11 +1978,23 @@ func abateu(tipo: String) -> void:
 	if estado == null or not estado.has_method("abateu"):
 		return
 	var antes: int = estado.missao_estado
-	var txt: String = estado.abateu(tipo)
+	_contou(estado.abateu(tipo), antes)
+
+
+# algo que o herói fez e que pode contar para a missão (ex.: "aparo")
+func evento(nome: String) -> void:
+	if estado == null or not estado.has_method("evento"):
+		return
+	var antes: int = estado.missao_estado
+	_contou(estado.evento(nome), antes)
+
+
+func _contou(txt: String, antes: int) -> void:
 	if txt == "":
 		return
-	if estado.missao_estado >= 1 and antes == 0:
-		faixa_grande("Objetivo cumprido!", "Volte à Guilda e fale com a Anciã Mirtes", "missao")
+	_atualizar_textos()
+	if estado.missao_estado != antes:
+		faixa_grande("Objetivo cumprido!", estado.texto_objetivo(), "missao")
 	else:
 		mostrar_aviso(txt)
 
@@ -2149,8 +2161,8 @@ func cartao_titulo(titulo: String, sub := "", dur := 3.2) -> void:
 var _quadro: Control
 const PANFLETOS_FUTUROS := [
 	["Escolta até Luminaris", "Uma caravana de mercadores precisa de proteção pela Estrada Velha.", "Rank Bronze"],
-	["O Uivo do Norte", "Algo enorme uiva no Salão depois do Mirante. Ninguém que subiu voltou igual.", "Rank Prata"],
 	["Ervas para a Anciã", "A Mirtes precisa de folhas de Lunária que só brotam na margem do rio.", "Em breve"],
+	["O Portão das Almas", "Ninguém volta do Portão. Ninguém deveria ir.", "Proibido"],
 ]
 
 func abrir_quadro(ao_aceitar: Callable = Callable()) -> void:

@@ -385,6 +385,7 @@ func _morrer(_de: Node3D) -> void:
 	_tocar("av_morrer", 1.0, 0.08, true)
 	morreu.emit(self)
 	get_tree().call_group("recompensa", "ganhar", xp, ouro)
+	get_tree().call_group("recompensa", "abateu", "cavaleiro")
 
 
 func _renascer() -> void:

@@ -369,6 +369,7 @@ func _entrada_do_chefe() -> void:
 
 
 func _chefe_morreu(_c: Node3D) -> void:
+	_ultimas_palavras()
 	var tw := create_tween()
 	tw.tween_interval(1.0)
 	tw.tween_property(musica, "volume_db", -40.0, 4.0)
@@ -381,6 +382,20 @@ func _chefe_morreu(_c: Node3D) -> void:
 	tw2.tween_callback(func():
 		nevoa.visible = false
 		nevoa_corpo.collision_layer = 0)
+
+
+# missão "O Uivo do Salão": conta o chefe e mostra as últimas palavras do Vorhal
+func _ultimas_palavras() -> void:
+	if estado == null or estado.precisa_quadro():
+		return
+	var p: Dictionary = estado.passo_atual()
+	var vale: bool = str(p.get("tipo", "")) == "caca" and str(p.get("alvo_tipo", "")) == "chefe"
+	var fala: Array = p.get("fala_fim", [])
+	hud.abateu("chefe")
+	if vale and not fala.is_empty():
+		await get_tree().create_timer(3.0).timeout
+		await hud.conversa(fala)
+		hud.faixa_grande("Volte para Arinar", "Conte tudo à Anciã Mirtes, na Guilda", "missao")
 
 
 func _heroi_morreu() -> void:

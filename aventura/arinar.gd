@@ -53,6 +53,8 @@ var portal: Array = []               # [x, y, z, dx, dz] (dx, dz = sentido para 
 var portal_lado := -1.0
 var troncos_nav: Array = []          # troncos das árvores (o guia desvia)
 var guia: Node3D                     # guia da missão (aventura/guia.gd)
+var npcs: Dictionary = {}             # moradores por nome (missões e conversas)
+var missoes: Node                    # motor das missões (aventura/missoes.gd)
 var cinema := false                  # abertura narrada: só a vila (sem herói, HUD, moradores e inimigos)
 
 
@@ -79,10 +81,10 @@ func _ready() -> void:
 	corpo_estatico = StaticBody3D.new()
 	add_child(corpo_estatico)
 	var t := Time.get_ticks_msec()
-	for etapa in ["_terreno", "_vila", "_agua", "_rio", "_portal", "_natureza", "_grama", "_moradores", "_heroi", "_inimigos", "_ciclo", "_hud", "_guia"]:
+	for etapa in ["_terreno", "_vila", "_agua", "_rio", "_portal", "_natureza", "_grama", "_moradores", "_heroi", "_inimigos", "_ciclo", "_hud", "_guia", "_missoes"]:
 		if OS.get_environment("SEM").contains(etapa.substr(1)):
 			continue
-		if cinema and etapa in ["_moradores", "_heroi", "_inimigos", "_hud", "_guia"]:
+		if cinema and etapa in ["_moradores", "_heroi", "_inimigos", "_hud", "_guia", "_missoes"]:
 			continue
 		call(etapa)
 		if OS.is_debug_build():
@@ -963,6 +965,7 @@ func _moradores() -> void:
 			lugar = [float(plano["praca"][0]) + rng.randf_range(-6, 6), float(plano["praca"][1]) + 9.0, 0.0, float(plano["praca"][0]), float(plano["praca"][1])]
 		var x := float(lugar[0])
 		var z := float(lugar[1])
+		npcs[str(d["nome"])] = no
 		no.position = Vector3(x, altura(x, z), z)
 		no.rotation.y = atan2(float(lugar[3]) - x, float(lugar[4]) - z)
 		pontos_moradores.append([Vector2(x, z), Color(1.0, 0.86, 0.35)])
@@ -1178,6 +1181,7 @@ func _process(delta: float) -> void:
 	if entrando or heroi == null or hud == null:
 		return
 	var h := heroi.global_position
+	_conversas(h)
 	# atravessar a névoa do portal: vai para o Salão do Uivo
 	if not portal.is_empty():
 		var rp := h - Vector3(portal[0], portal[1], portal[2])
@@ -1297,6 +1301,25 @@ func guiar_missao() -> void:
 		"pasto":
 			para = Vector3(PASTO.x - 8.0, 0.0, PASTO.y - 8.0)
 			nome = "Pasto da Ribeira"
+		_ when obj.begins_with("npc:"):
+			nome = obj.substr(4)
+			var no: Node3D = npcs.get(nome)
+			if no == null:
+				_mostrar_aviso("%s não está por aqui" % nome)
+				return
+			var frente := Vector3(sin(no.rotation.y), 0, cos(no.rotation.y))
+			para = no.global_position + frente * 1.6
+		_ when obj.begins_with("lugar:"):
+			nome = obj.substr(6)
+			var lp = _lugar_pos(nome)
+			if lp == null:
+				_mostrar_aviso("Não sei onde fica: " + nome)
+				return
+			para = lp
+			if nome == "Pasto da Ribeira":
+				para = Vector3(PASTO.x - 8.0, 0.0, PASTO.y - 8.0)
+			elif nome == "Campo de treino":
+				para = lp + Vector3(0, 0, -12.0)
 		"salao":
 			var dp := Vector3(portal[3], 0, portal[4])
 			para = Vector3(portal[0], 0, portal[2]) - dp * 4.0
@@ -1311,6 +1334,77 @@ func guiar_missao() -> void:
 		_mostrar_aviso("Indo até: " + nome)
 	else:
 		_mostrar_aviso("Não achei um caminho daqui")
+
+
+# ---------------------------------------------------------------- missões: lugares, motor e conversas com os moradores
+func _lugar_pos(nome: String):
+	if nome == "Pasto da Ribeira":
+		return Vector3(PASTO.x, altura(PASTO.x, PASTO.y), PASTO.y)
+	if nome == "Ferraria":
+		for p in info["portas"]:
+			if str(p["casa"]) == "ferraria":
+				return Vector3(float(p["x"]), float(p["y"]), float(p["z"]))
+	for mk in plano["marcas"]:
+		if str(mk[0]) == nome:
+			return Vector3(float(mk[1]), altura(float(mk[1]), float(mk[2])), float(mk[2]))
+	return null
+
+
+func _missoes() -> void:
+	missoes = preload("res://aventura/missoes.gd").new()
+	missoes.hud = hud
+	missoes.estado = estado
+	missoes.heroi = heroi
+	missoes.camera = camera
+	missoes.npcs = npcs
+	missoes.pos_lugar = _lugar_pos
+	missoes.altura = altura
+	add_child(missoes)
+
+
+# o que cada morador diz quando não tem missão com ele
+const PAPO := {
+	"Guarda Roderic": "Fica de olho na estrada do norte, novato. Ultimamente ela anda quieta demais.",
+	"Mestre Edgar": "Livros, garoto. A resposta para quase tudo está em algum livro. O problema é achar qual.",
+	"Clone Orlan": "Eu não sou o Orlan. Ou sou? Às vezes nem eu sei.",
+	"Doutor Cardo": "Se machucou? Não? Então não me faça perder tempo. Brincadeira... Volte inteiro, viu?",
+	"Anita": "Dizem que quem bebe da fonte da praça na lua cheia nunca mais se perde. Eu me perco todo dia.",
+	"Dalva, a Feirante": "Maçã fresquinha, menino! Aventureiro precisa de força. E de troco, de preferência.",
+	"Anselmo, o Padeiro": "Pão quente toda manhã! Se sentir cheiro de queimado, foi o Bóris que me distraiu.",
+	"Ilma, a Tecelã": "Esse pano vermelho? Tingido com flor do Mirante. Lindo, não é?",
+	"Bóris, o Queijeiro": "Queijo bom é queijo com cheiro forte. Igual javali.",
+	"Dona Carlota": "No meu tempo, aventureiro usava capa. Hoje em dia é cada moda...",
+	"Tonho, o Lavrador": "As pás do moinho não param nunca. Igual minha coluna de dor.",
+	"Nina": "Quando eu crescer vou ser aventureira igual a você! Só que melhor.",
+	"Vó Zefa": "Senta um pouquinho, menino. Essa vila já viu muita coisa...",
+}
+var _falando_com := ""
+
+func _conversas(h: Vector3) -> void:
+	if missoes == null or missoes.ocupado or hud.dialogo.ativo or heroi.em_cena:
+		return
+	var perto := ""
+	var dist := 2.4
+	for nome in npcs:
+		var d: float = Vector2(h.x, h.z).distance_to(Vector2(npcs[nome].global_position.x, npcs[nome].global_position.z))
+		if d < dist:
+			dist = d
+			perto = nome
+	if perto == "":
+		if _falando_com != "":
+			hud.esconder_interacao()
+			_falando_com = ""
+		return
+	_falando_com = perto
+	var curto: String = perto.split(",")[0]
+	if missoes.quer_falar(perto):
+		hud.mostrar_interacao("Falar com " + curto, func(): missoes.conversar_com(perto))
+	else:
+		hud.mostrar_interacao("Falar", func():
+			missoes.ocupado = true
+			missoes._encarar(npcs[perto])
+			await hud.conversa([{"q": perto, "t": str(PAPO.get(perto, "..."))}])
+			missoes.ocupado = false)
 
 
 func _mostrar_aviso(t: String) -> void:
