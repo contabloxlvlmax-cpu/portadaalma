@@ -1511,3 +1511,14 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
   Menu Opções: botão "Som" -> aba "som" com 3 barras (HSlider estilizado) + Voltar. Removido estado.alternar_som/"Som: desligado".
 - Testes: teste_missoes (agora aceita com quem dá e aperta Pegar) OK; FASE=guilda (Mirtes fica com "?") OK; teste_menu_som (rolou 128,
   botão não disparou, volume salvo) OK; foto_cristal OK; teste_prologo OK. Rodar testes longos em 640x360 (mais rápido).
+
+== EFEITOS SONOROS NOVOS (ElevenLabs, dez/2026) ==
+- TODOS os 71 efeitos de aventura/sons/*.wav foram trocados por sons gerados no ElevenLabs
+  (modelo eleven_text_to_sound_v3, flow p99K09zzKLWCjYoyzcZl, 50 créditos cada; plano grátis = uso pessoal + créditos ao ElevenLabs).
+- Estilo dos prompts: um som só, curto, perto do microfone, estilo Zelda. Ex.: "One footstep on thick grass, soft crunch...".
+- Passos separados por chão: passo_terra_0..3 (grama), passo_pedra_0..3, passo_madeira_0..3 (o jogo já escolhe pelo chão).
+- Ferramentas em /home/claude/sfx_eleven (fora do repo): raw/ (mp3 baixados), antigos/ (wav velhos de backup),
+  baixar.sh (baixa os preview_url), preparar.py (corta no ataque, tira cauda, fade, normaliza -1 dB, wav mono 44.1k),
+  lote1..6.txt (nome id duração [livre]).
+- Sons de chefe/abertura mantêm a mesma duração dos antigos (as cenas foram cronometradas neles).
+- Músicas (.ogg) não foram mexidas.
