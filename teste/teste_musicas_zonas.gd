@@ -34,7 +34,7 @@ func _process(d: float) -> bool:
 		1:
 			if t_fase > 5.5:
 				log.append(["campo (missão 2)", c.zona, _v(c, "vila"), _v(c, "campo"), c.cavaleiros.size()])
-				c.estado.missao = 4
+				c.estado.missao = 3   # "Treino de Aparo" (ordem nova das missões)
 				c.estado.missao_estado = 1
 				fase = 2; t_fase = 0.0
 		2:

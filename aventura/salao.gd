@@ -19,7 +19,6 @@ var env: Environment
 var nevoa: MeshInstance3D
 var nevoa_corpo: StaticBody3D
 var musica: AudioStreamPlayer
-var vento: AudioStreamPlayer
 var dados_classes: Dictionary = {}
 var classes: Array = []
 var classe_i := 0
@@ -321,16 +320,11 @@ func _sons() -> void:
 		w.loop_end = int(w.get_length() * w.mix_rate)
 		musica.stream = w
 	add_child(musica)
-	vento = AudioStreamPlayer.new()
-	vento.volume_db = -16.0
-	if ResourceLoader.exists("res://aventura/sons/vento.wav"):
-		var v: AudioStreamWAV = load("res://aventura/sons/vento.wav")
-		v.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		v.loop_end = int(v.get_length() * v.mix_rate)
-		vento.stream = v
-	add_child(vento)
-	if vento.stream:
-		vento.play()
+	# som ambiente (13/12/2026): vento escuro e gotas pingando no salão de pedra (ambiente.gd)
+	var amb: Node = preload("res://aventura/ambiente.gd").new()
+	amb.add_to_group("ambiente_cena")
+	add_child(amb)
+	amb.camada("salao", -12.0, 1.0)
 
 
 func _luta_comecou() -> void:

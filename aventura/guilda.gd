@@ -52,7 +52,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	if info.has("cama"):
 		CAMA_POS = Vector3(float(info["cama"][0]), float(info["cama"][1]), float(info["cama"][2]))
-	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia", "_missoes"]:
+	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia", "_missoes", "_som_ambiente"]:
 		call(etapa)
 		if OS.is_debug_build():
 			print("guilda: %s %d ms" % [etapa, Time.get_ticks_msec() - t0])
@@ -762,3 +762,11 @@ func _textura_brilho() -> Texture2D:
 			var a := clampf(1.0 - d, 0.0, 1.0)
 			img.set_pixel(x, y, Color(1, 1, 1, a * a))
 	return ImageTexture.create_from_image(img)
+
+
+# som ambiente (13/12/2026): lareira estalando e madeira rangendo (ambiente.gd)
+func _som_ambiente() -> void:
+	var amb: Node = preload("res://aventura/ambiente.gd").new()
+	amb.add_to_group("ambiente_cena")
+	add_child(amb)
+	amb.camada("guilda", -13.0, 1.0)

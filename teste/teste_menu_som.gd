@@ -6,6 +6,7 @@ var f := 0
 var fase := 0
 var t_fase := 0
 var apertou := false
+var _p0 := Vector2.ZERO
 var res := {}
 func _initialize() -> void:
 	SAVE.apagar_tudo()
@@ -50,11 +51,15 @@ func _process(_d: float) -> bool:
 					var p0: Vector2 = b.get_global_rect().get_center()
 					res["alto_conteudo"] = hud.conteudo.size.y
 					res["alto_vista"] = hud.rolagem_menu.size.y
+					_p0 = p0
 					_toque(p0, true)
-					for k in 8:
-						_arrasta(p0 - Vector2(0, 12 * (k + 1)), Vector2(0, -12))
-					_toque(p0 - Vector2(0, 96), false)
-			if t_fase == 20:
+			# um passo de arrasto por quadro, como um dedo de verdade
+			if t_fase > 10 and t_fase <= 18:
+				var k := t_fase - 10
+				_arrasta(_p0 - Vector2(0, 12 * k), Vector2(0, -12))
+			if t_fase == 19:
+				_toque(_p0 - Vector2(0, 96), false)
+			if t_fase == 22:
 				res["rolou"] = hud.rolagem_menu.scroll_vertical
 				res["botao_disparou"] = apertou
 				hud.aba_atual = "som"

@@ -1005,8 +1005,19 @@ func _rolagem_em(p: Vector2) -> ScrollContainer:
 	return melhor
 
 
+var _engolir_ate := 0       # até quando (ms) os "soltar" do dedo são engolidos depois de um arrasto
+
 func _input(ev: InputEvent) -> void:
-	if menu == null or not menu.visible or caixa_menu == null or ev.device == 4242:
+	if menu == null or not menu.visible or caixa_menu == null:
+		return
+	# soltar o dedo depois de arrastar: o botão embaixo do dedo NÃO recebe o "soltar", então não dispara.
+	# (antes um "soltar" falso era enviado, mas o Godot o transformava em fim de toque e a rolagem travava)
+	var soltou: bool = (ev is InputEventScreenTouch and not ev.pressed) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed)
+	if soltou and (_arrastando or Time.get_ticks_msec() < _engolir_ate):
+		if _arrastando:
+			_engolir_ate = Time.get_ticks_msec() + 150   # pega também o "soltar" duplicado (toque + mouse emulado)
+		_arrastando = false
+		get_viewport().set_input_as_handled()
 		return
 	var toque: bool = ev is InputEventScreenDrag or ev is InputEventScreenTouch
 	var mouse_real: bool = (ev is InputEventMouseMotion or ev is InputEventMouseButton) and ev.device != InputEvent.DEVICE_ID_EMULATION
@@ -1025,22 +1036,9 @@ func _input(ev: InputEvent) -> void:
 			var sc := _rolagem_em(ev.position)
 			if sc == null:
 				return
-			if not _arrastando:
-				_arrastando = true
-				# solta o botão que estava embaixo do dedo "fora dele": assim ele não dispara
-				var solta := InputEventMouseButton.new()
-				solta.button_index = MOUSE_BUTTON_LEFT
-				solta.pressed = false
-				solta.device = 4242          # marca: o próprio _input deixa passar
-				solta.position = Vector2(-9999, -9999)
-				solta.global_position = solta.position
-				Input.parse_input_event(solta)
+			_arrastando = true
 			sc.scroll_vertical -= int(ev.relative.y)
 			get_viewport().set_input_as_handled()
-		return
-	if _arrastando and ((ev is InputEventScreenTouch and not ev.pressed) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed)):
-		_arrastando = false
-		get_viewport().set_input_as_handled()
 
 
 func abrir_menu(aba := "") -> void:
@@ -1857,7 +1855,7 @@ func _aba_som() -> void:
 	var t := _rotulo("Som", 34, MARFIM, true, 0)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	for par in [["geral", "Volume geral"], ["musica", "Música"], ["efeitos", "Efeitos (golpes, passos, vozes)"]]:
+	for par in [["geral", "Volume geral"], ["musica", "Música"], ["efeitos", "Efeitos (golpes, passos, vozes)"], ["ambiente", "Ambiente (pássaros, vento, rio)"]]:
 		var tipo: String = par[0]
 		var linha := VBoxContainer.new()
 		linha.add_theme_constant_override("separation", 6)
@@ -1906,7 +1904,7 @@ func _aba_som() -> void:
 		barra.value_changed.connect(func(x: float):
 			Efeitos.mudar_volume(tipo, int(x))
 			valor.text = "%d%%" % int(x)
-			if tipo != "musica":
+			if tipo == "geral" or tipo == "efeitos":
 				_tocar_som_ui("item", -8.0))
 		linha.add_child(barra)
 		v.add_child(linha)
@@ -2032,6 +2030,8 @@ func ir_para(cena: String) -> void:
 	# a música do lugar some junto com a tela
 	for m in get_tree().get_nodes_in_group("musica_cena"):
 		tw.parallel().tween_property(m, "volume_db", -40.0, 0.35)
+	for a in get_tree().get_nodes_in_group("ambiente_cena"):
+		a.calar(0.35)
 	tw.tween_callback(func(): cortina.get_node("texto").visible = true)
 	tw.tween_interval(0.05)
 	tw.tween_callback(func(): get_tree().change_scene_to_file(cena))

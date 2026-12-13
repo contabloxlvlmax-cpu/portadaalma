@@ -110,6 +110,7 @@ var _t_zona := 0.0
 var _pronta := false
 
 func _musica(depois_da_fanfarra: bool) -> void:
+	_criar_ambiente()
 	for z in ["vila", "campo"]:
 		var mp := AudioStreamPlayer.new()
 		var st: AudioStream = load("res://aventura/sons/musica_%s.ogg" % z)
@@ -183,6 +184,38 @@ func _atualizar_musica(h: Vector3, delta: float) -> void:
 		return
 	_t_zona = 0.5
 	_trocar_musica(_zona_aqui(h, zona))
+
+
+# som ambiente (13/12/2026, ElevenLabs): pássaros e galinhas na vila, vento e insetos no campo, grilos e coruja
+# à noite, e o rio fica mais alto quando o herói chega perto da água. Tudo sobe/desce devagar (ambiente.gd).
+var amb: Node
+var _t_amb := 0.0
+
+func _criar_ambiente() -> void:
+	amb = preload("res://aventura/ambiente.gd").new()
+	amb.add_to_group("ambiente_cena")
+	add_child(amb)
+	amb.camada("vila", -15.0)
+	amb.camada("campo", -14.0)
+	amb.camada("noite", -16.0)
+	amb.camada("rio", -11.0)
+	_atualizar_ambiente(heroi.global_position, 1.0)
+
+
+func _atualizar_ambiente(h: Vector3, delta: float) -> void:
+	if amb == null:
+		return
+	_t_amb -= delta
+	if _t_amb > 0.0:
+		return
+	_t_amb = 0.25
+	var noite: float = ciclo.noite_fator() if ciclo != null else 0.0
+	var z := zona if zona != "" else _zona_aqui(h, "")
+	var perto_rio := absf(_lado_rio(h.x, h.z))
+	amb.alvo("vila", (1.0 - noite) if z == "vila" else 0.0)
+	amb.alvo("campo", (1.0 - noite * 0.7) if z == "campo" else 0.0)
+	amb.alvo("noite", noite)
+	amb.alvo("rio", clampf(1.0 - (perto_rio - 4.0) / 30.0, 0.0, 1.0))
 
 
 # primeira vez que sai da Guilda: título grande "Vila de Arinar" com fanfarra
@@ -1391,6 +1424,7 @@ func _process(delta: float) -> void:
 	_conversas(h)
 	_tutorial_javali(h)
 	_atualizar_musica(h, delta)
+	_atualizar_ambiente(h, delta)
 	_atualizar_cavaleiros(delta)
 	# atravessar a névoa do portal: vai para o Salão do Uivo
 	if not portal.is_empty():

@@ -387,11 +387,11 @@ func _textura_brilho() -> Texture2D:
 
 # ================================================================ SOM (13/12/2026): canais Música e Efeitos + volumes salvos
 # Todo som novo do jogo cai sozinho no canal certo: música (grupo "musica_cena" ou arquivo musica_*) ou efeitos.
-const SONS_PADRAO := {"geral": 100, "musica": 80, "efeitos": 100}
+const SONS_PADRAO := {"geral": 100, "musica": 80, "efeitos": 100, "ambiente": 80}
 var volumes := {}
 
 func _montar_som() -> void:
-	for nome in ["Musica", "Efeitos"]:
+	for nome in ["Musica", "Efeitos", "Ambiente"]:
 		if AudioServer.get_bus_index(nome) < 0:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
@@ -414,11 +414,12 @@ func _som_novo(n: Node) -> void:
 		return
 	var st: AudioStream = n.stream
 	var e_musica: bool = n.is_in_group("musica_cena") or (st != null and st.resource_path.get_file().begins_with("musica"))
-	n.bus = "Musica" if e_musica else "Efeitos"
+	var e_amb: bool = st != null and st.resource_path.get_file().begins_with("amb_")
+	n.bus = "Musica" if e_musica else ("Ambiente" if e_amb else "Efeitos")
 
 
 func _aplicar_volume(tipo: String) -> void:
-	var i := AudioServer.get_bus_index({"geral": "Master", "musica": "Musica", "efeitos": "Efeitos"}[tipo])
+	var i := AudioServer.get_bus_index({"geral": "Master", "musica": "Musica", "efeitos": "Efeitos", "ambiente": "Ambiente"}[tipo])
 	if i < 0:
 		return
 	var v: float = clampf(float(volumes.get(tipo, 100)) / 100.0, 0.0, 1.0)

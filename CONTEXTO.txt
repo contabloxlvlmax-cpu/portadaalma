@@ -1522,3 +1522,15 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
   lote1..6.txt (nome id duração [livre]).
 - Sons de chefe/abertura mantêm a mesma duração dos antigos (as cenas foram cronometradas neles).
 - Músicas (.ogg) não foram mexidas.
+
+== SOM AMBIENTE (13/12/2026, ElevenLabs com loop ligado, 20 s, ~200 créditos cada) ==
+- aventura/ambiente.gd: camadas de som em loop (amb_<nome>.ogg), cada uma com alvo 0..1 que sobe/desce suave.
+  Canal (bus) "Ambiente" + barra "Ambiente" no menu Som (padrão 80%). Grupo "ambiente_cena": hud.ir_para cala ao sair.
+- Arinar: vila (pássaros/galinhas) do lado de cá do rio, campo (vento/insetos) depois da ponte, noite (grilos/coruja)
+  pelo ciclo.noite_fator(), rio sobe perto da água (distância de _lado_rio, cheio até 4 m, some a 34 m).
+- Guilda: amb_guilda (lareira). Salão do Uivo: amb_salao (vento escuro + gotas), no lugar do antigo vento.wav.
+- Preparo: /home/claude/sfx_eleven/preparar_amb.py (emenda o fim no começo com 1 s de mistura = loop sem estalo,
+  volume médio -20 dBFS, ogg q4). Prompts no flow p99K09zzKLWCjYoyzcZl (nós amb_*).
+- Teste: teste/teste_ambiente.gd (vila, beira do rio, campo, noite) e teste/teste_cenas_amb.gd (guilda e salão).
+- CORRIGIDO: rolagem do menu com o dedo travava depois de 12 px (o "soltar" falso virava fim de toque no Godot).
+  Agora o "soltar" depois de arrastar é engolido (o botão não dispara). teste_menu_som arrasta 1 passo por quadro.
