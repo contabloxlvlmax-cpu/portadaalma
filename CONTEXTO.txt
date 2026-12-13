@@ -1470,3 +1470,11 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
   hud._aquecer(): a cortina "Carregando..." só abre quando o jogo está liso (8 quadros < 45 ms, mín 0,6 s, máx 6 s) e a câmera dá
   uma volta escondida (camera.giro_extra) para o celular preparar shaders/texturas antes (antes: engasgos e coisas aparecendo andando).
   Pedras de barranco: escala 1.0-1.8 (eram até 3.2 = "pedras gigantes"), inc > 0.62, máx 170. (GERAR a grama de novo se mudar a natureza!)
+
+==== 13/12 16:36 — MÚSICA DO MENU (feita pelo usuário no Gemini) ====
+- aventura/sons/musica_menu.ogg: tirada do vídeo que ele mandou (gemini_generated_video), cortado o silêncio inicial (1,3 s),
+  fade no fim, volume normalizado a -16 LUFS (vinha -11). 96,6 s, ogg q6, ~2 MB.
+- inicio.gd _musica(): loop, entra de -30 a -4 dB em 2 s; ao apertar Jogar (_carregar) cai para -40 em 1,2 s.
+  teste/teste_musica_menu.gd (-s, INICIO_SEM_ABERTURA=1) OK; teste_carregar OK.
+- ATENÇÃO: ao retomar a sessão o "origin" volta sozinho para a conta antiga. Antes de push: git remote set-url origin
+  https://github.com/contabloxlvlmax-cpu/portadaalma.git

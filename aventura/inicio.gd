@@ -15,6 +15,8 @@ var _barra: ProgressBar
 var _aviso: Label
 var _t_carga := 0.0
 var _pintou := 0
+# música do menu (feita pelo usuário no Gemini, 13/12/2026): entra suave, repete, some ao entrar no jogo
+var musica: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -27,6 +29,19 @@ func _ready() -> void:
 	_fontes()
 	_ceu()
 	_tela()
+	_musica()
+
+
+func _musica() -> void:
+	musica = AudioStreamPlayer.new()
+	var st: AudioStream = load("res://aventura/sons/musica_menu.ogg")
+	if st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	musica.stream = st
+	musica.volume_db = -30.0
+	add_child(musica)
+	musica.play()
+	create_tween().tween_property(musica, "volume_db", -4.0, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _fontes() -> void:
@@ -152,6 +167,8 @@ func _carregar(cena: String) -> void:
 	if _indo != "":
 		return
 	_indo = cena
+	if musica:
+		create_tween().tween_property(musica, "volume_db", -40.0, 1.2)
 	var ui := CanvasLayer.new()
 	ui.layer = 50
 	add_child(ui)
