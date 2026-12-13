@@ -1478,3 +1478,16 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
   teste/teste_musica_menu.gd (-s, INICIO_SEM_ABERTURA=1) OK; teste_carregar OK.
 - ATENÇÃO: ao retomar a sessão o "origin" volta sozinho para a conta antiga. Antes de push: git remote set-url origin
   https://github.com/contabloxlvlmax-cpu/portadaalma.git
+
+==== 13/12 16:49-17:52 — MÚSICAS DA VILA E DO CAMPO + CAVALEIROS SÓ NAS MISSÕES ====
+- Usuário vai mandar várias músicas (Gemini). Regras dele: cortar SÓ o silêncio do começo (não mexer no meio nem no fim),
+  todas recomeçam sozinhas quando acabam (loop), transição suave (uma abaixa, a outra vem).
+- aventura/sons/musica_vila.ogg (177 s) = lado da vila do rio; musica_campo.ogg (177,9 s) = depois da Ponte Velha (campo/pasto).
+  loudnorm -17 LUFS, ogg q5.
+- arinar.gd: _musica() cria as duas (grupo "musica_cena"), _lado_rio(x,z) = distância com sinal até plano["rio"]
+  (positivo = vila), _zona_aqui com folga de 5 m (em cima da ponte não troca), _trocar_musica: velha abaixa em 4 s, nova sobe em
+  3,5 s começando 1,2 s depois; a velha fica pausada (continua de onde parou). Volume -9 dB. Primeira chegada espera a fanfarra 5,5 s.
+  hud.ir_para abaixa todo o grupo "musica_cena" junto com a tela.
+- Cavaleiros Sombrios ("NPCs de teste" do campo de treino, palavras do usuário): não ficam mais fixos. _atualizar_cavaleiros:
+  aparecem só nas missões "aparo" e "cavaleiros" (MISSOES_CAVALEIROS) e somem depois (só quando o herói está a > 45 m).
+- teste/teste_musicas_zonas.gd (-s) OK.

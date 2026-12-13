@@ -95,6 +95,93 @@ func _ready() -> void:
 		_achar_porta_guilda()
 	elif hud and hud.pular_letreiro:
 		_chegada.call_deferred()
+	if not cinema:
+		_musica.call_deferred(hud != null and hud.pular_letreiro)
+
+
+# músicas feitas pelo usuário no Gemini (13/12/2026): "vila" do lado de cá do rio, "campo" depois da Ponte Velha
+# (onde ficam os monstros). Trocam com mistura suave ao atravessar o rio; cada uma continua de onde parou e
+# recomeça sozinha quando acaba. Na primeira chegada a da vila espera a fanfarra do título "Vila de Arinar".
+const MUSICA_VOL := -9.0
+var musicas := {}            # zona -> AudioStreamPlayer
+var musica: AudioStreamPlayer
+var zona := ""
+var _t_zona := 0.0
+var _pronta := false
+
+func _musica(depois_da_fanfarra: bool) -> void:
+	for z in ["vila", "campo"]:
+		var mp := AudioStreamPlayer.new()
+		var st: AudioStream = load("res://aventura/sons/musica_%s.ogg" % z)
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = true
+		mp.stream = st
+		mp.volume_db = -40.0
+		mp.add_to_group("musica_cena")
+		add_child(mp)
+		musicas[z] = mp
+	if depois_da_fanfarra:
+		await get_tree().create_timer(5.5).timeout
+	_pronta = true
+	_trocar_musica(_zona_aqui(heroi.global_position, ""))
+
+
+# lado do rio: distância com sinal até a linha do rio (positivo = lado da vila, negativo = depois da ponte)
+func _lado_rio(x: float, z: float) -> float:
+	var rio: Array = plano["rio"]
+	var melhor := 1e9
+	var sinal := 1.0
+	for i in rio.size() - 1:
+		var ax := float(rio[i][0])
+		var az := float(rio[i][1])
+		var dx := float(rio[i + 1][0]) - ax
+		var dz := float(rio[i + 1][1]) - az
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0.0, 1.0)
+		var d := Vector2(x - (ax + dx * t), z - (az + dz * t)).length()
+		if d < melhor:
+			melhor = d
+			sinal = 1.0 if dx * (z - az) - dz * (x - ax) > 0.0 else -1.0
+	return melhor * sinal
+
+
+func _zona_aqui(h: Vector3, atual: String) -> String:
+	var lado := _lado_rio(h.x, h.z)
+	if lado < -5.0:
+		return "campo"
+	if lado > 5.0:
+		return "vila"
+	return atual if atual != "" else ("vila" if lado >= 0.0 else "campo")   # em cima da ponte: não fica trocando
+
+
+func _trocar_musica(nova: String) -> void:
+	if nova == zona:
+		return
+	var velha := zona
+	zona = nova
+	musica = musicas[nova]
+	if not musica.playing:
+		musica.play()
+	musica.stream_paused = false
+	# mistura suave: a que estava tocando vai abaixando devagar (4 s) e a nova começa a subir 1,2 s depois (3,5 s)
+	var tw := create_tween()
+	if velha != "":
+		var mv: AudioStreamPlayer = musicas[velha]
+		musica.volume_db = -40.0
+		tw.tween_property(mv, "volume_db", -40.0, 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(musica, "volume_db", MUSICA_VOL, 3.5).set_delay(1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func(): if zona != velha: mv.stream_paused = true)
+	else:
+		tw.tween_property(musica, "volume_db", MUSICA_VOL, 3.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _atualizar_musica(h: Vector3, delta: float) -> void:
+	if not _pronta:
+		return
+	_t_zona -= delta
+	if _t_zona > 0.0:
+		return
+	_t_zona = 0.5
+	_trocar_musica(_zona_aqui(h, zona))
 
 
 # primeira vez que sai da Guilda: título grande "Vila de Arinar" com fanfarra
@@ -1302,6 +1389,8 @@ func _process(delta: float) -> void:
 	var h := heroi.global_position
 	_conversas(h)
 	_tutorial_javali(h)
+	_atualizar_musica(h, delta)
+	_atualizar_cavaleiros(delta)
 	# atravessar a névoa do portal: vai para o Salão do Uivo
 	if not portal.is_empty():
 		var rp := h - Vector3(portal[0], portal[1], portal[2])
@@ -1335,21 +1424,47 @@ func _process(delta: float) -> void:
 		hud.ir_para("res://aventura/guilda.tscn")
 
 
-# Cavaleiros Sombrios no campo de treino, do outro lado da Ponte Velha (para treinar escudo, aparar e foco)
 const PASTO := Vector2(110.0, 178.0)     # Pasto da Ribeira: javalis corrompidos (missão do prólogo)
 const JAVALIS := [[100.0, 172.0], [108.0, 167.0], [119.0, 174.0], [103.0, 185.0], [115.0, 187.0], [124.0, 181.0]]
 
+# 13/12: os Cavaleiros Sombrios eram "NPCs de teste" fixos no campo de treino. Agora só aparecem nas missões
+# que precisam deles ("Lição do Guarda" e "Sombras no Campo de Treino") e somem depois.
+const MISSOES_CAVALEIROS := ["aparo", "cavaleiros"]
+var cavaleiros: Array = []
+var _t_cav := 0.0
+
 func _inimigos() -> void:
-	for p in plano["inimigos"]:
-		var e := preload("res://aventura/inimigo.gd").new()
-		e.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))
-		add_child(e)
+	_atualizar_cavaleiros(1.0)
 	# javalis corrompidos no Pasto da Ribeira (do outro lado da Ponte Velha, a leste)
 	for p in JAVALIS:
 		var j := preload("res://aventura/javali.gd").new()
 		j.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))
 		add_child(j)
 		javalis.append(j)
+
+
+func _atualizar_cavaleiros(delta: float) -> void:
+	_t_cav -= delta
+	if _t_cav > 0.0:
+		return
+	_t_cav = 1.0
+	var precisa: bool = estado != null and str(estado.missao_atual().get("id", "")) in MISSOES_CAVALEIROS
+	if precisa and cavaleiros.is_empty():
+		for p in plano["inimigos"]:
+			var e := preload("res://aventura/inimigo.gd").new()
+			e.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))
+			add_child(e)
+			cavaleiros.append(e)
+	elif not precisa and not cavaleiros.is_empty():
+		# só some longe do herói (não desaparece na cara dele)
+		var h := heroi.global_position if heroi else Vector3.ZERO
+		for e in cavaleiros:
+			if is_instance_valid(e) and h.distance_to(e.global_position) < 45.0:
+				return
+		for e in cavaleiros:
+			if is_instance_valid(e):
+				e.queue_free()
+		cavaleiros.clear()
 
 
 func _hud() -> void:

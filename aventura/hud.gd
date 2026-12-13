@@ -1893,6 +1893,9 @@ func ir_para(cena: String) -> void:
 	cortina.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
 	tw.tween_property(cortina, "color:a", 1.0, 0.35)
+	# a música do lugar some junto com a tela
+	for m in get_tree().get_nodes_in_group("musica_cena"):
+		tw.parallel().tween_property(m, "volume_db", -40.0, 0.35)
 	tw.tween_callback(func(): cortina.get_node("texto").visible = true)
 	tw.tween_interval(0.05)
 	tw.tween_callback(func(): get_tree().change_scene_to_file(cena))
