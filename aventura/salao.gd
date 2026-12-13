@@ -309,6 +309,7 @@ func _hud() -> void:
 func _sons() -> void:
 	musica = AudioStreamPlayer.new()
 	musica.volume_db = -6.0
+	musica.bus = "Musica"
 	if ResourceLoader.exists("res://aventura/sons/musica_chefe.ogg"):
 		var o: AudioStreamOggVorbis = load("res://aventura/sons/musica_chefe.ogg")
 		o.loop = true

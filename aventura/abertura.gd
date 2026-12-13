@@ -1015,6 +1015,7 @@ func _montar_sons() -> void:
 	if ResourceLoader.exists("res://aventura/sons/musica_abertura.ogg"):
 		musica.stream = load("res://aventura/sons/musica_abertura.ogg")
 	musica.volume_db = -2.0
+	musica.bus = "Musica"
 	add_child(musica)
 	for nome in ["selo", "racha", "estouro", "voa", "titulo"]:
 		var cam_som := "res://aventura/sons/abertura_%s.wav" % nome

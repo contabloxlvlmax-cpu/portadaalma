@@ -20,6 +20,7 @@ var _marca: Label3D             # "!" em cima de quem você tem que procurar
 var _marca_de: Node3D
 var _cristais: Array = []       # [indice, Node3D]
 var _passo_cristais := ""
+var _pegar_de: Array = []      # cristal com o botão "Pegar" na tela
 var _t := 0.0
 
 
@@ -40,17 +41,42 @@ func _process(delta: float) -> void:
 			_chegou(p)
 			return
 	if tipo == "coletar":
+		var perto: Array = []
 		for c in _cristais:
 			var no: Node3D = c[1]
-			if is_instance_valid(no) and no.visible and h.distance_to(no.global_position) < 1.4:
-				_pegar(c)
-				return
+			if is_instance_valid(no) and no.visible and h.distance_to(no.global_position) < 2.0:
+				perto = c
+				break
+		if not perto.is_empty() and _pegar_de != perto:
+			_pegar_de = perto
+			hud.mostrar_interacao("Pegar", func(): _pegar(perto))
+		elif perto.is_empty() and not _pegar_de.is_empty():
+			_pegar_de = []
+			hud.esconder_interacao()
+	elif not _pegar_de.is_empty():
+		_pegar_de = []
+		hud.esconder_interacao()
 
 
 # ---------------------------------------------------------------- conversa com um morador. Devolve true se era da missão
 func conversar_com(nome: String) -> bool:
 	if ocupado or estado == null:
 		return false
+	# quem dá a próxima missão (está com a "?" amarela): conta o pedido e a missão começa
+	if estado.precisa_quadro() and estado.quem_da() == nome:
+		var m: Dictionary = estado.missao_atual()
+		ocupado = true
+		_encarar(npcs.get(nome))
+		hud.cena_iniciar()
+		await hud.dialogo.falar(m.get("inicio", []))
+		estado.aceitar_missao()
+		hud._atualizar_textos()
+		if hud.has_method("_tocar_som_ui"):
+			hud._tocar_som_ui("missao", -4.0)
+		hud.faixa_grande("Nova missão: " + str(m.get("nome", "")), estado.texto_objetivo(), "missao")
+		hud.cena_terminar()
+		ocupado = false
+		return true
 	var p: Dictionary = estado.passo_atual() if not estado.precisa_quadro() else {}
 	var tipo := str(p.get("tipo", ""))
 	if tipo == "falar" and str(p.get("quem", "")) == nome and not p.has("script"):
@@ -78,8 +104,10 @@ func conversar_com(nome: String) -> bool:
 
 # é com esse morador que a missão quer que você fale?
 func quer_falar(nome: String) -> bool:
-	if estado == null or estado.precisa_quadro():
+	if estado == null:
 		return false
+	if estado.precisa_quadro():
+		return estado.quem_da() == nome
 	var p: Dictionary = estado.passo_atual()
 	if str(p.get("tipo", "")) == "falar" and str(p.get("quem", "")) == nome:
 		return true
@@ -134,9 +162,8 @@ func concluir() -> void:
 		await get_tree().create_timer(1.0).timeout
 		hud.cartao_titulo("Fim do Capítulo 1", "O Portão das Almas espera por Thalion...", 5.0)
 		return
-	var prox: Dictionary = estado.missao_atual()
-	var sub: String = "Nova missão: %s — %s" % [str(prox.get("nome", "")), estado.texto_objetivo()] if not prox.is_empty() else ""
-	hud.faixa_grande("Missão cumprida: " + str(m.get("nome", "")), sub, "missao")
+	# a próxima missão NÃO começa sozinha: quem dá fica com a "?" amarela
+	hud.faixa_grande("Missão cumprida: " + str(m.get("nome", "")), estado.texto_objetivo(), "missao")
 
 
 # ---------------------------------------------------------------- olhar um para o outro (câmera atrás do ombro do Thalion)
@@ -154,22 +181,26 @@ func _encarar(npc) -> void:
 # ---------------------------------------------------------------- "!" dourado em cima de quem procurar
 func _atualizar_marca() -> void:
 	var alvo: Node3D = null
-	if not estado.precisa_quadro():
+	var sinal := "!"
+	if estado.precisa_quadro():
+		alvo = npcs.get(estado.quem_da())
+		sinal = "?"
+	else:
 		var p: Dictionary = estado.passo_atual()
-		if str(p.get("tipo", "")) == "falar":
+		if str(p.get("tipo", "")) == "falar" and not p.has("script"):
 			alvo = npcs.get(str(p.get("quem", "")))
-	if alvo != _marca_de:
+	if alvo != _marca_de or (_marca and _marca.text != sinal):
 		if _marca and is_instance_valid(_marca):
 			_marca.queue_free()
 		_marca = null
 		_marca_de = alvo
 		if alvo:
 			_marca = Label3D.new()
-			_marca.text = "!"
-			_marca.font_size = 120
-			_marca.outline_size = 22
-			_marca.modulate = Color(1.0, 0.82, 0.25)
-			_marca.outline_modulate = Color(0.25, 0.12, 0.0)
+			_marca.text = sinal
+			_marca.font_size = 130
+			_marca.outline_size = 24
+			_marca.modulate = Color(1.0, 0.85, 0.2)
+			_marca.outline_modulate = Color(0.3, 0.15, 0.0)
 			_marca.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			_marca.no_depth_test = false
 			_marca.pixel_size = 0.005
@@ -208,8 +239,8 @@ func _atualizar_cristais(delta: float) -> void:
 	for c in _cristais:
 		var no: Node3D = c[1]
 		if is_instance_valid(no) and no.visible:
-			no.get_child(0).rotation.y += delta * 1.2
-			no.get_child(0).position.y = 0.45 + sin(_t * 2.0 + float(c[0])) * 0.08
+			var mt: StandardMaterial3D = no.get_child(0).get_meta("mat")
+			mt.emission_energy_multiplier = 0.7 + 0.6 * (0.5 + 0.5 * sin(_t * 2.2 + float(c[0])))
 	# a primeira vez que chega perto dos fragmentos, o Thalion comenta
 	if chave != "" and not _falou_inicio and not ocupado and p.has("fala_inicio") and heroi and not heroi.em_cena \
 			and _t - _desde_cristais > 4.0:
@@ -227,58 +258,83 @@ var _desde_cristais := 0.0
 
 func _cristal() -> Node3D:
 	var raiz := Node3D.new()
-	var pivo := Node3D.new()
+	var pivo := Node3D.new()      # filho 0: pulsa (o _atualizar_cristais mexe nele)
 	raiz.add_child(pivo)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.25, 0.85)
+	mat.albedo_color = Color(0.32, 0.12, 0.62)
 	mat.emission_enabled = true
-	mat.emission = Color(0.7, 0.35, 1.0)
-	mat.emission_energy_multiplier = 2.2
-	mat.roughness = 0.2
-	for k in 3:
-		var mi := MeshInstance3D.new()
-		var pm := PrismMesh.new()
-		pm.size = Vector3(0.14, 0.42 - k * 0.1, 0.14)
-		mi.mesh = pm
-		mi.material_override = mat
-		mi.position = Vector3((k - 1) * 0.09, -k * 0.04, (k % 2) * 0.06)
-		mi.rotation = Vector3(0.0, k * 0.9, (k - 1) * 0.35)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		pivo.add_child(mi)
+	mat.emission = Color(0.5, 0.22, 0.95)
+	mat.emission_energy_multiplier = 1.0
+	mat.roughness = 0.15
+	mat.metallic_specular = 0.9
+	mat.rim_enabled = true
+	mat.rim = 0.6
+	pivo.set_meta("mat", mat)
+	# pontas de cristal de 6 lados, inclinadas para fora, de tamanhos diferentes
+	var pontas := [[0.0, 0.0, 0.5, 0.07, 0.0, 0.0], [0.09, 0.03, 0.34, 0.05, 0.35, 0.4], [-0.08, 0.05, 0.3, 0.05, -0.4, 0.3],
+		[0.02, -0.09, 0.26, 0.045, 0.1, -0.45], [-0.05, -0.06, 0.18, 0.035, -0.3, -0.5]]
+	for pt in pontas:
+		var corpo := CylinderMesh.new()
+		corpo.radial_segments = 6
+		corpo.rings = 1
+		corpo.height = float(pt[2]) * 0.72
+		corpo.top_radius = float(pt[3])
+		corpo.bottom_radius = float(pt[3]) * 0.85
+		var ponta := CylinderMesh.new()
+		ponta.radial_segments = 6
+		ponta.rings = 1
+		ponta.height = float(pt[2]) * 0.28
+		ponta.top_radius = 0.0
+		ponta.bottom_radius = float(pt[3])
+		var no := Node3D.new()
+		no.position = Vector3(float(pt[0]), -0.04, float(pt[1]))
+		no.rotation = Vector3(float(pt[5]), 0.0, float(pt[4]))
+		pivo.add_child(no)
+		for parte in [[corpo, corpo.height * 0.5], [ponta, corpo.height + ponta.height * 0.5]]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = parte[0]
+			mi.material_override = mat
+			mi.position.y = float(parte[1])
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			no.add_child(mi)
+	# brilho redondo e suave no chão
+	var chao := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.6, 1.6)
+	q.orientation = PlaneMesh.FACE_Y
+	chao.mesh = q
+	var mc := StandardMaterial3D.new()
+	mc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mc.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.45, 0.15, 0.85, 0.35))
+	gr.set_color(1, Color(0.45, 0.15, 0.85, 0.0))
+	g.gradient = gr
+	mc.albedo_texture = g
+	chao.material_override = mc
+	chao.position.y = 0.03
+	chao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(chao)
 	var luz := OmniLight3D.new()
-	luz.light_color = Color(0.7, 0.4, 1.0)
-	luz.light_energy = 1.6
-	luz.omni_range = 4.0
-	luz.position = Vector3(0, 0.5, 0)
+	luz.light_color = Color(0.55, 0.25, 1.0)
+	luz.light_energy = 0.8
+	luz.omni_range = 3.0
+	luz.position = Vector3(0, 0.45, 0)
 	raiz.add_child(luz)
-	var pt := CPUParticles3D.new()
-	pt.amount = 10
-	pt.lifetime = 1.6
-	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	pt.emission_sphere_radius = 0.3
-	pt.direction = Vector3.UP
-	pt.spread = 20
-	pt.gravity = Vector3(0, 0.6, 0)
-	pt.initial_velocity_min = 0.1
-	pt.initial_velocity_max = 0.3
-	pt.scale_amount_min = 0.04
-	pt.scale_amount_max = 0.08
-	var pm2 := QuadMesh.new()
-	pm2.size = Vector2(1, 1)
-	var mp := StandardMaterial3D.new()
-	mp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mp.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mp.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mp.albedo_color = Color(0.85, 0.6, 1.0, 0.8)
-	pm2.material = mp
-	pt.mesh = pm2
-	pt.position = Vector3(0, 0.4, 0)
-	pt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	raiz.add_child(pt)
 	return raiz
 
 
 func _pegar(c: Array) -> void:
+	if ocupado or not is_instance_valid(c[1]):
+		return
+	_pegar_de = []
+	hud.esconder_interacao()
+	heroi.rumo = atan2((c[1] as Node3D).global_position.x - heroi.global_position.x, (c[1] as Node3D).global_position.z - heroi.global_position.z)
 	var no: Node3D = c[1]
 	var pos := no.global_position
 	no.visible = false

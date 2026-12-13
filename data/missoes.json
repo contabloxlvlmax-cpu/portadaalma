@@ -61,15 +61,7 @@
       },
       {
        "q": "Anciã Mirtes",
-       "t": "Bom trabalho. Aqui está a sua recompensa."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Mas ouvi dizer que o Tonho, o lavrador do Moinho, levou uma chifrada de um desses bichos ontem."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Passe no Doutor Cardo, na praça, pegue um remédio e leve para ele. Aventureiro também cuida de gente."
+       "t": "Bom trabalho, novato. Aqui está a sua recompensa."
       }
      ]
     }
@@ -130,9 +122,130 @@
       },
       {
        "q": "Tonho, o Lavrador",
-       "t": "Se você é aventureiro mesmo, vá lá dar uma olhada. Toma uns trocados pelo remédio."
+       "t": "Conta isso pra Mirtes, ela vai saber o que fazer. E toma uns trocados pelo remédio."
       }
      ]
+    }
+   ],
+   "dado_por": "Anciã Mirtes",
+   "inicio": [
+    {
+     "q": "Anciã Mirtes",
+     "t": "Ah, Thalion, ainda bem que você está aqui. Fiquei sabendo de uma coisa."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "O Tonho, o lavrador do Moinho, levou uma chifrada de um desses javalis ontem. E o teimoso não quer descer pra se tratar."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Passe no Doutor Cardo, na praça, pegue um remédio e leve para ele. Aventureiro também cuida de gente."
+    }
+   ]
+  },
+  {
+   "id": "aparo",
+   "nome": "Treino de Aparo",
+   "ouro": 40,
+   "xp": 500,
+   "texto": "A Mirtes acha que você ainda é muito ruim de briga. O Guarda Roderic vai te ensinar a aparar golpes.",
+   "local": "Frente da Guilda (Guarda Roderic) e o Campo de treino, depois da Ponte Velha",
+   "itens": [
+    {
+     "s": "h",
+     "n": "Elmo de Couro do Guarda",
+     "a": 0,
+     "d": 4,
+     "h": 15,
+     "v": 0
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "falar",
+     "quem": "Guarda Roderic",
+     "obj": "Fale com o Guarda Roderic na frente da Guilda",
+     "fala": [
+      {
+       "q": "Guarda Roderic",
+       "t": "A Mirtes mandou você? Hmpf. Então presta atenção, porque eu só explico uma vez."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas aparar... aparar vira a luta."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Aperte o botão de aparar no último instante antes do golpe acertar. Nem antes, nem depois."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Se der certo, o inimigo fica tonto e aberto. Aí você bate com tudo."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "No Campo de treino, do outro lado da Ponte Velha, apareceram uns cavaleiros de armadura preta. Ótimos professores."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Apare três golpes deles e volte aqui. Vivo, de preferência."
+      }
+     ]
+    },
+    {
+     "tipo": "evento",
+     "evento": "aparo",
+     "qtd": 3,
+     "lugar": "Campo de treino",
+     "obj": "Apare golpes no Campo de treino: %d/%d",
+     "dica": [
+      {
+       "q": "Guarda Roderic",
+       "t": "Aparar no último instante, novato! Campo de treino, do outro lado da Ponte Velha."
+      }
+     ]
+    },
+    {
+     "tipo": "falar",
+     "quem": "Guarda Roderic",
+     "obj": "Volte ao Guarda Roderic",
+     "fala": [
+      {
+       "q": "Guarda Roderic",
+       "t": "Eu vi daqui de cima. Três aparos! E nem perdeu um braço."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Tome. Esse elmo era meu quando eu tinha a sua idade. Tem um amassado de clava aqui do lado. Longa história."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Agora sim você parece um aventureiro. Vá contar pra Mirtes."
+      }
+     ]
+    }
+   ],
+   "dado_por": "Anciã Mirtes",
+   "inicio": [
+    {
+     "q": "Thalion",
+     "t": "Anciã, o Tonho viu uma luz roxa saindo do chão no pasto. Eu quero ir ver o que é!"
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Calma lá, herói. Eu vi você brigando com aqueles javalis pela janela."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Você ainda é muito ruim de briga, Thalion. Fica batendo de olho fechado e reza pro bicho errar."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Antes de sair correndo atrás de luz misteriosa, você precisa treinar um pouco."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Vá falar com o Guarda Roderic, aqui na frente da Guilda. Ele vai te ensinar a aparar golpes."
     }
    ]
   },
@@ -206,96 +319,24 @@
       },
       {
        "q": "Mestre Edgar",
-       "t": "Não me olhe com essa cara de herói. Você mal sabe segurar uma espada."
-      },
-      {
-       "q": "Mestre Edgar",
-       "t": "Procure o Guarda Roderic, aqui na frente da Guilda. Se alguém pode ensinar você a não morrer, é ele."
+       "t": "Vou estudar isso. Enquanto isso, fique de olho no Quadro de Missões. Coisa ruim costuma chegar em grupo."
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "aparo",
-   "nome": "Lição do Guarda",
-   "ouro": 40,
-   "xp": 500,
-   "texto": "O Guarda Roderic vai ensinar você a aparar golpes: a técnica que separa os novatos dos aventureiros.",
-   "local": "Frente da Guilda (Guarda Roderic) e o Campo de treino, depois da Ponte Velha",
-   "itens": [
-    {
-     "s": "h",
-     "n": "Elmo de Couro do Guarda",
-     "a": 0,
-     "d": 4,
-     "h": 15,
-     "v": 0
     }
    ],
-   "passos": [
+   "dado_por": "Anciã Mirtes",
+   "inicio": [
     {
-     "tipo": "falar",
-     "quem": "Guarda Roderic",
-     "obj": "Fale com o Guarda Roderic na frente da Guilda",
-     "fala": [
-      {
-       "q": "Guarda Roderic",
-       "t": "O Edgar mandou você? Hmpf. Então presta atenção, porque eu só explico uma vez."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas aparar... aparar vira a luta."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Aperte o botão de aparar no último instante antes do golpe acertar. Nem antes, nem depois."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Se der certo, o inimigo fica tonto e aberto. Aí você bate com tudo."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "No Campo de treino, do outro lado da Ponte Velha, apareceram uns cavaleiros de armadura preta. Ótimos professores."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Apare três golpes deles e volte aqui. Vivo, de preferência."
-      }
-     ]
+     "q": "Anciã Mirtes",
+     "t": "O Roderic me contou: três aparos seguidos. Hm. Nada mal."
     },
     {
-     "tipo": "evento",
-     "evento": "aparo",
-     "qtd": 3,
-     "lugar": "Campo de treino",
-     "obj": "Apare golpes no Campo de treino: %d/%d",
-     "dica": [
-      {
-       "q": "Guarda Roderic",
-       "t": "Aparar no último instante, novato! Campo de treino, do outro lado da Ponte Velha."
-      }
-     ]
+     "q": "Anciã Mirtes",
+     "t": "Agora sim. Lembra da luz roxa que o Tonho viu no Pasto da Ribeira?"
     },
     {
-     "tipo": "falar",
-     "quem": "Guarda Roderic",
-     "obj": "Volte ao Guarda Roderic",
-     "fala": [
-      {
-       "q": "Guarda Roderic",
-       "t": "Eu vi daqui de cima. Três aparos! E nem perdeu um braço."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Tome. Esse elmo era meu quando eu tinha a sua idade. Tem um amassado de clava aqui do lado. Longa história."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "E agora que sabe aparar, vá ver o Quadro de Missões. Aqueles cavaleiros não podem ficar ali do lado da vila."
-      }
-     ]
+     "q": "Anciã Mirtes",
+     "t": "Vá lá dar uma olhada. Mas olhe com os olhos, não com as mãos."
     }
    ]
   },
@@ -344,7 +385,7 @@
       },
       {
        "q": "Anciã Mirtes",
-       "t": "Aqui está a sua recompensa. Ah, e a pequena Nina esteve aqui procurando você. Disse que viu uma coisa na Ribeira e que só conta para o \"aventureiro novo\"."
+       "t": "Aqui está a sua recompensa."
       }
      ]
     }
@@ -424,9 +465,20 @@
       },
       {
        "q": "Vó Zefa",
-       "t": "...Senta aqui, menino. Faz quinze anos que eu espero alguém me perguntar isso."
+       "t": "...Ah, menino. Então chegou a hora."
       }
      ]
+    }
+   ],
+   "dado_por": "Anciã Mirtes",
+   "inicio": [
+    {
+     "q": "Anciã Mirtes",
+     "t": "Ah, antes que eu me esqueça: a pequena Nina esteve aqui procurando você."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Disse que viu uma coisa na Ribeira e que só conta para o \"aventureiro novo\". Vá lá ver o que ela quer."
     }
    ]
   },
@@ -494,6 +546,17 @@
        "t": "Ele voltou para enfrentar o que estava atrás de nós... Para que eu pudesse ficar."
       }
      ]
+    }
+   ],
+   "dado_por": "Vó Zefa",
+   "inicio": [
+    {
+     "q": "Vó Zefa",
+     "t": "Senta aqui do meu lado, Thalion. Faz quinze anos que eu espero alguém me perguntar isso."
+    },
+    {
+     "q": "Vó Zefa",
+     "t": "Me dá um minutinho pra lembrar direito... e aí eu te conto tudo."
     }
    ]
   },
@@ -564,13 +627,20 @@
       },
       {
        "q": "Anciã Mirtes",
-       "t": "Lá em cima vive Vorhal, o Cavaleiro Uivante. Foi ele que uivou naquela noite. Tenho certeza."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Se vai, leve estas poções. E volte. Isso não é um pedido, é uma ordem da Guilda."
+       "t": "Leve estas poções. Mas antes de subir, me escute com atenção."
       }
      ]
+    }
+   ],
+   "dado_por": "Vó Zefa",
+   "inicio": [
+    {
+     "q": "Vó Zefa",
+     "t": "Eu conheço esse olhar. Você vai atrás dos uivos, não vai?"
+    },
+    {
+     "q": "Vó Zefa",
+     "t": "Então não vai com essa espadinha de novato. Passe na Ferraria do Tomás. Ele me deve um favor."
     }
    ]
   },
@@ -645,6 +715,21 @@
        "t": "E... estou orgulhosa de você. Não conta para ninguém que eu disse isso."
       }
      ]
+    }
+   ],
+   "dado_por": "Anciã Mirtes",
+   "inicio": [
+    {
+     "q": "Anciã Mirtes",
+     "t": "Lá em cima vive Vorhal, o Cavaleiro Uivante. Foi ele que uivou naquela noite. Tenho certeza."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "O portal do Salão fica no fim da trilha do norte, depois do Mirante. Aparar, rolar, e paciência."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "E volte. Isso não é um pedido, é uma ordem da Guilda."
     }
    ]
   }
@@ -725,5 +810,17 @@
    }
   ],
   "pocoes": 3
- }
+ },
+ "ordem_antiga": [
+  "acordar",
+  "javalis",
+  "pastor",
+  "luz_roxa",
+  "aparo",
+  "cavaleiros",
+  "nina",
+  "lua_azul",
+  "aco",
+  "vorhal"
+ ]
 }

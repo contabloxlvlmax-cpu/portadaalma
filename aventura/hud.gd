@@ -975,8 +975,72 @@ func _criar_menu() -> void:
 	caixa.offset_top = 112
 	caixa.offset_bottom = -18
 	menu.add_child(caixa)
+	# 13/12: todas as abas ficam dentro de uma área que rola (antes não dava para descer no celular)
+	rolagem_menu = ScrollContainer.new()
+	rolagem_menu.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem_menu.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	caixa.add_child(rolagem_menu)
 	conteudo = MarginContainer.new()
-	caixa.add_child(conteudo)
+	conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	conteudo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem_menu.add_child(conteudo)
+	caixa_menu = caixa
+
+
+# arrastar o dedo no painel rola a aba (mesmo começando em cima de um botão). Se arrastou, o botão
+# que estava embaixo do dedo não é apertado.
+var rolagem_menu: ScrollContainer
+var caixa_menu: Control
+var _arrasto := 0.0
+var _arrastando := false
+
+func _rolagem_em(p: Vector2) -> ScrollContainer:
+	var melhor: ScrollContainer = null
+	for sc in caixa_menu.find_children("*", "ScrollContainer", true, false):
+		var c := sc as ScrollContainer
+		if c.is_visible_in_tree() and c.get_global_rect().has_point(p):
+			var filho := c.get_child(0) as Control if c.get_child_count() > 0 else null
+			if filho and filho.size.y > c.size.y + 2.0:
+				melhor = c     # o mais de dentro que consegue rolar
+	return melhor
+
+
+func _input(ev: InputEvent) -> void:
+	if menu == null or not menu.visible or caixa_menu == null or ev.device == 4242:
+		return
+	var toque: bool = ev is InputEventScreenDrag or ev is InputEventScreenTouch
+	var mouse_real: bool = (ev is InputEventMouseMotion or ev is InputEventMouseButton) and ev.device != InputEvent.DEVICE_ID_EMULATION
+	if not (toque or mouse_real):
+		return
+	if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed):
+		_arrasto = 0.0
+		_arrastando = false
+		return
+	var arrastou: bool = ev is InputEventScreenDrag or (ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0)
+	if arrastou:
+		if not caixa_menu.get_global_rect().has_point(ev.position):
+			return
+		_arrasto += absf(ev.relative.y)
+		if _arrasto > 14.0:
+			var sc := _rolagem_em(ev.position)
+			if sc == null:
+				return
+			if not _arrastando:
+				_arrastando = true
+				# solta o botão que estava embaixo do dedo "fora dele": assim ele não dispara
+				var solta := InputEventMouseButton.new()
+				solta.button_index = MOUSE_BUTTON_LEFT
+				solta.pressed = false
+				solta.device = 4242          # marca: o próprio _input deixa passar
+				solta.position = Vector2(-9999, -9999)
+				solta.global_position = solta.position
+				Input.parse_input_event(solta)
+			sc.scroll_vertical -= int(ev.relative.y)
+			get_viewport().set_input_as_handled()
+		return
+	if _arrastando and ((ev is InputEventScreenTouch and not ev.pressed) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed)):
+		_arrastando = false
+		get_viewport().set_input_as_handled()
 
 
 func abrir_menu(aba := "") -> void:
@@ -1061,6 +1125,8 @@ func _montar_abas() -> void:
 func _mostrar_aba() -> void:
 	for c in conteudo.get_children():
 		c.queue_free()
+	if rolagem_menu:
+		rolagem_menu.scroll_vertical = 0
 	match aba_atual:
 		"mochila": _aba_mochila()
 		"equipamento": _aba_equipamento()
@@ -1070,6 +1136,7 @@ func _mostrar_aba() -> void:
 		"bestiario": _aba_bestiario()
 		"controle": _aba_controle()
 		"pc": _aba_pc()
+		"som": _aba_som()
 		_: _aba_opcoes()
 	_focar_no_menu.call_deferred()
 
@@ -1778,6 +1845,76 @@ func _coluna_mapeamento(h: Control, obj, palavra: String) -> void:
 
 
 # ---------------------------------------------------------------- Opções
+# ---------------------------------------------------------------- Som: volumes de música e efeitos
+func _aba_som() -> void:
+	var centro := CenterContainer.new()
+	centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	conteudo.add_child(centro)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 22)
+	v.custom_minimum_size = Vector2(620, 0)
+	centro.add_child(v)
+	var t := _rotulo("Som", 34, MARFIM, true, 0)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	for par in [["geral", "Volume geral"], ["musica", "Música"], ["efeitos", "Efeitos (golpes, passos, vozes)"]]:
+		var tipo: String = par[0]
+		var linha := VBoxContainer.new()
+		linha.add_theme_constant_override("separation", 6)
+		var topo := HBoxContainer.new()
+		var nome := _rotulo(par[1], 24, MARFIM, false, 0)
+		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		topo.add_child(nome)
+		var valor := _rotulo("%d%%" % int(Efeitos.volumes.get(tipo, 100)), 24, OURO, true, 0)
+		topo.add_child(valor)
+		linha.add_child(topo)
+		var barra := HSlider.new()
+		barra.name = "volume_" + tipo
+		barra.min_value = 0
+		barra.max_value = 100
+		barra.step = 5
+		barra.value = int(Efeitos.volumes.get(tipo, 100))
+		barra.custom_minimum_size = Vector2(620, 46)
+		barra.mouse_filter = Control.MOUSE_FILTER_STOP
+		var trilho := StyleBoxFlat.new()
+		trilho.bg_color = Color(0.12, 0.09, 0.06)
+		trilho.border_color = Color(0.55, 0.42, 0.25)
+		trilho.set_border_width_all(2)
+		trilho.set_corner_radius_all(8)
+		trilho.content_margin_top = 7
+		trilho.content_margin_bottom = 7
+		var cheio := StyleBoxFlat.new()
+		cheio.bg_color = Color(0.95, 0.72, 0.32)
+		cheio.set_corner_radius_all(8)
+		cheio.content_margin_top = 7
+		cheio.content_margin_bottom = 7
+		barra.add_theme_stylebox_override("slider", trilho)
+		barra.add_theme_stylebox_override("grabber_area", cheio)
+		barra.add_theme_stylebox_override("grabber_area_highlight", cheio)
+		var bolinha := GradientTexture2D.new()
+		bolinha.width = 40
+		bolinha.height = 40
+		bolinha.fill = GradientTexture2D.FILL_RADIAL
+		bolinha.fill_from = Vector2(0.5, 0.5)
+		bolinha.fill_to = Vector2(1.0, 0.5)
+		var gb := Gradient.new()
+		gb.offsets = PackedFloat32Array([0.0, 0.62, 0.7, 1.0])
+		gb.colors = PackedColorArray([Color(1.0, 0.93, 0.75), Color(1.0, 0.85, 0.5), Color(0.3, 0.17, 0.05), Color(0.3, 0.17, 0.05, 0.0)])
+		bolinha.gradient = gb
+		barra.add_theme_icon_override("grabber", bolinha)
+		barra.add_theme_icon_override("grabber_highlight", bolinha)
+		barra.value_changed.connect(func(x: float):
+			Efeitos.mudar_volume(tipo, int(x))
+			valor.text = "%d%%" % int(x)
+			if tipo != "musica":
+				_tocar_som_ui("item", -8.0))
+		linha.add_child(barra)
+		v.add_child(linha)
+	v.add_child(_botao_texto("Voltar", "icone_continuar", func():
+		aba_atual = "opcoes"
+		_mostrar_aba()))
+
+
 func _aba_opcoes() -> void:
 	var centro := CenterContainer.new()
 	centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1795,9 +1932,8 @@ func _aba_opcoes() -> void:
 			estado.salvar()
 			fechar_menu()
 			mostrar_aviso("Jogo salvo")))
-		v.add_child(_botao_texto("Som: " + ("ligado" if estado.som_ligado else "desligado"),
-			"icone_som" if estado.som_ligado else "icone_som_off", func():
-			estado.alternar_som()
+		v.add_child(_botao_texto("Som", "icone_som", func():
+			aba_atual = "som"
 			_mostrar_aba()))
 	var dist: float = camera.braco.spring_length
 	var nome_dist := "perto" if dist < 3.3 else ("longe" if dist > 4.2 else "normal")

@@ -40,6 +40,7 @@ var defesa := 10.0
 var classe: Dictionary = {}
 var classes: Dictionary = {}
 var missoes: Array = []
+var ordem_antiga: Array = []     # ordem das missões antes de 13/12 (saves antigos guardavam só o número)
 var som_ligado := true
 
 
@@ -94,7 +95,9 @@ func subir_atributo(id: String) -> bool:
 
 func carregar() -> void:
 	classes = JSON.parse_string(FileAccess.get_file_as_string("res://data/classes.json"))["classes"]
-	missoes = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))["missoes"]
+	var dm: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+	missoes = dm["missoes"]
+	ordem_antiga = dm.get("ordem_antiga", [])
 	SAVE.migrar()
 	slot = int(Engine.get_meta("slot")) if Engine.has_meta("slot") else SAVE.escolher_slot()
 	var cf: ConfigFile = SAVE.ler(slot)
@@ -112,6 +115,14 @@ func carregar() -> void:
 		var pc = cf.get_value("heroi", "pocoes", [0, 0])
 		pocoes = [int(pc[0]), int(pc[1])] if pc is Array and pc.size() >= 2 else [int(pc), 0]
 		missao = int(cf.get_value("heroi", "missao", 0))
+		# 13/12: a ordem das missões mudou; o save agora guarda o id. Save antigo (só número) -> acha pela ordem antiga
+		var mid := str(cf.get_value("heroi", "missao_id", ""))
+		if mid == "" and missao >= 0 and missao < ordem_antiga.size():
+			mid = str(ordem_antiga[missao])
+		if mid != "":
+			for i in missoes.size():
+				if str(missoes[i].get("id", "")) == mid:
+					missao = i
 		missao_estado = int(cf.get_value("heroi", "missao_estado", 0))
 		missao_prog = int(cf.get_value("heroi", "missao_prog", 0))
 		falou_missao = bool(cf.get_value("heroi", "falou_missao", false))
@@ -120,9 +131,6 @@ func carregar() -> void:
 		cartas = cf.get_value("heroi", "cartas", {})
 		abates = cf.get_value("heroi", "abates", {})
 		tem_cavalo = bool(cf.get_value("heroi", "cavalo", false))
-	var conf := ConfigFile.new()
-	if conf.load("user://config.cfg") == OK:
-		som_ligado = bool(conf.get_value("geral", "som", true))
 	# o jogo só tem UM herói jogável: o Guerreiro (classe "g", Guardião de espada e escudo)
 	classe_id = "g"
 	if atributos.is_empty():      # herói novo: atributos do Guerreiro do Dark Souls
@@ -201,8 +209,18 @@ func passo_atual() -> Dictionary:
 	return {}
 
 
+# a missão ainda não foi aceita? (no Quadro, ou falando com quem dá: "dado_por" fica com a "?" amarela)
+# Missão já começada em save antigo (passo > 0 ou progresso) conta como aceita.
 func precisa_quadro() -> bool:
-	return bool(missao_atual().get("quadro", false)) and not falou_missao
+	var m := missao_atual()
+	if m.is_empty() or falou_missao or missao_estado > 0 or missao_prog > 0:
+		return false
+	return bool(m.get("quadro", false)) or m.has("dado_por")
+
+
+func quem_da() -> String:
+	var m := missao_atual()
+	return "quadro" if bool(m.get("quadro", false)) else str(m.get("dado_por", ""))
 
 
 # para onde o guia leva: "mirtes", "quadro", "npc:<nome>", "lugar:<nome>" ou "" (nada a fazer)
@@ -211,7 +229,10 @@ func objetivo() -> String:
 	if m.is_empty():
 		return ""
 	if precisa_quadro():
-		return "quadro"
+		var q := quem_da()
+		if q == "quadro":
+			return "quadro"
+		return "mirtes" if q == "Anciã Mirtes" else "npc:" + q
 	var p := passo_atual()
 	match str(p.get("tipo", "")):
 		"falar":
@@ -230,7 +251,10 @@ func texto_objetivo() -> String:
 	if m.is_empty():
 		return "Capítulo 1 concluído — o Portão das Almas espera..."
 	if precisa_quadro():
-		return "Escolha uma missão no Quadro de Missões"
+		var q := quem_da()
+		if q == "quadro":
+			return "Escolha uma missão no Quadro de Missões"
+		return "Fale com %s para receber a missão" % ("a Anciã Mirtes" if q == "Anciã Mirtes" else q)
 	var p := passo_atual()
 	var o := str(p.get("obj", ""))
 	match str(p.get("tipo", "")):
@@ -407,14 +431,7 @@ func usar_pocao(i := 0) -> bool:
 	return true
 
 
-func alternar_som() -> void:
-	som_ligado = not som_ligado
-	AudioServer.set_bus_mute(0, not som_ligado)
-	var conf := ConfigFile.new()
-	conf.load("user://config.cfg")
-	conf.set_value("geral", "som", som_ligado)
-	conf.save("user://config.cfg")
-	mudou.emit()
+# (13/12) o liga/desliga do som virou o menu de volumes: Efeitos.mudar_volume
 
 
 func salvar() -> void:
@@ -427,5 +444,6 @@ func salvar() -> void:
 	for k in ["nivel", "xp", "ouro", "pocoes", "mochila", "equip", "atributos", "pontos",
 			"missao", "missao_estado", "missao_prog", "falou_missao", "abates", "marcos"]:
 		cf.set_value("heroi", k, get(k))
+	cf.set_value("heroi", "missao_id", str(missao_atual().get("id", "fim")))
 	SAVE.gravar(slot, cf)
 	tem_save = true

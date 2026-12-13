@@ -117,6 +117,7 @@ func _musica(depois_da_fanfarra: bool) -> void:
 			(st as AudioStreamOggVorbis).loop = true
 		mp.stream = st
 		mp.volume_db = -40.0
+		mp.bus = "Musica"
 		mp.add_to_group("musica_cena")
 		add_child(mp)
 		musicas[z] = mp

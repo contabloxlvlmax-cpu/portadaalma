@@ -1491,3 +1491,23 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
 - Cavaleiros Sombrios ("NPCs de teste" do campo de treino, palavras do usuário): não ficam mais fixos. _atualizar_cavaleiros:
   aparecem só nas missões "aparo" e "cavaleiros" (MISSOES_CAVALEIROS) e somem depois (só quando o herói está a > 45 m).
 - teste/teste_musicas_zonas.gd (-s) OK.
+
+==== 13/12 18:24 — ETAPA 72: ENTREGA DAS MISSÕES, CRISTAIS, ROLAGEM DOS MENUS, MENU DE SOM ====
+- MISSÕES NÃO COMEÇAM SOZINHAS: missão tem "dado_por" (NPC) ou "quadro"; quem dá fica com "?" amarela (missoes.gd _atualizar_marca;
+  "!" continua em quem tem que conversar). Falar com ele -> falas "inicio" -> estado.aceitar_missao. estado.precisa_quadro() agora vale
+  para qualquer missão não aceita (passo 0, prog 0, falou_missao false); quem_da(); objetivo "mirtes"/"npc:X"/"quadro".
+  Guilda: npcs["quadro"] = ponto no Quadro de Missões (a "?" aparece lá quando a missão é de quadro).
+- ORDEM NOVA (pedido): acordar, javalis(quadro), pastor(Mirtes), aparo="Treino de Aparo"(Mirtes: "você ainda é muito ruim de briga"),
+  luz_roxa(Mirtes), cavaleiros(quadro), nina(Mirtes), lua_azul(Vó Zefa), aco(Vó Zefa), vorhal(Mirtes). Falas finais não dão mais a
+  próxima missão. Save guarda "missao_id"; save antigo (só número) é convertido por "ordem_antiga" do missoes.json.
+- Não existe "parry" escrito no jogo; a missão do treino passou a se chamar "Treino de Aparo".
+- CRISTAIS: sem a fumaça roxa (partículas quadradas). Agora 5 pontas de cristal de 6 lados (corpo + ponta) roxo escuro com brilho que
+  pulsa, brilho redondo no chão e luz roxa fraca. Pegar SÓ pelo botão "Pegar" (hud.mostrar_interacao a < 2 m).
+- MENUS ROLAM: hud: caixa -> rolagem_menu (ScrollContainer) -> conteudo. hud._input: arrastar o dedo no painel rola o ScrollContainer
+  mais de dentro que consegue rolar; ao começar o arrasto manda uma soltura falsa fora da tela (device 4242) para o botão embaixo do dedo
+  não disparar. Trocar de aba volta para o topo.
+- SOM: Efeitos (autoload) cria canais "Musica" e "Efeitos"; todo AudioStreamPlayer novo no "Master" vai sozinho para o canal certo
+  (grupo musica_cena ou arquivo musica_*). Volumes geral/musica/efeitos (0-100, padrão 100/80/100) em user://config.cfg [som].
+  Menu Opções: botão "Som" -> aba "som" com 3 barras (HSlider estilizado) + Voltar. Removido estado.alternar_som/"Som: desligado".
+- Testes: teste_missoes (agora aceita com quem dá e aperta Pegar) OK; FASE=guilda (Mirtes fica com "?") OK; teste_menu_som (rolou 128,
+  botão não disparou, volume salvo) OK; foto_cristal OK; teste_prologo OK. Rodar testes longos em 640x360 (mais rápido).

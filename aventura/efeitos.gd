@@ -26,6 +26,7 @@ var _mult := 1.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ler_opcoes()
+	_montar_som()
 	_tex_brilho = _textura_brilho()
 	_shader_flash = Shader.new()
 	_shader_flash.code = """shader_type spatial;
@@ -381,3 +382,54 @@ func _textura_brilho() -> Texture2D:
 			var d := Vector2(x - 15.5, y - 15.5).length() / 16.0
 			img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0) ** 1.5))
 	return ImageTexture.create_from_image(img)
+
+
+
+# ================================================================ SOM (13/12/2026): canais Música e Efeitos + volumes salvos
+# Todo som novo do jogo cai sozinho no canal certo: música (grupo "musica_cena" ou arquivo musica_*) ou efeitos.
+const SONS_PADRAO := {"geral": 100, "musica": 80, "efeitos": 100}
+var volumes := {}
+
+func _montar_som() -> void:
+	for nome in ["Musica", "Efeitos"]:
+		if AudioServer.get_bus_index(nome) < 0:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, nome)
+			AudioServer.set_bus_send(i, "Master")
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	for k in SONS_PADRAO:
+		volumes[k] = int(conf.get_value("som", k, SONS_PADRAO[k]))
+	AudioServer.set_bus_mute(0, false)      # o antigo "Som: desligado" não existe mais
+	for k in volumes:
+		_aplicar_volume(k)
+	get_tree().node_added.connect(_som_novo)
+
+
+func _som_novo(n: Node) -> void:
+	if not (n is AudioStreamPlayer or n is AudioStreamPlayer2D or n is AudioStreamPlayer3D):
+		return
+	if str(n.bus) != "Master":
+		return
+	var st: AudioStream = n.stream
+	var e_musica: bool = n.is_in_group("musica_cena") or (st != null and st.resource_path.get_file().begins_with("musica"))
+	n.bus = "Musica" if e_musica else "Efeitos"
+
+
+func _aplicar_volume(tipo: String) -> void:
+	var i := AudioServer.get_bus_index({"geral": "Master", "musica": "Musica", "efeitos": "Efeitos"}[tipo])
+	if i < 0:
+		return
+	var v: float = clampf(float(volumes.get(tipo, 100)) / 100.0, 0.0, 1.0)
+	AudioServer.set_bus_mute(i, v <= 0.001)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)))
+
+
+func mudar_volume(tipo: String, valor: int) -> void:
+	volumes[tipo] = clampi(valor, 0, 100)
+	_aplicar_volume(tipo)
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	conf.set_value("som", tipo, volumes[tipo])
+	conf.save("user://config.cfg")

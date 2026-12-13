@@ -39,6 +39,7 @@ func _musica() -> void:
 		(st as AudioStreamOggVorbis).loop = true
 	musica.stream = st
 	musica.volume_db = -30.0
+	musica.bus = "Musica"
 	add_child(musica)
 	musica.play()
 	create_tween().tween_property(musica, "volume_db", -4.0, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

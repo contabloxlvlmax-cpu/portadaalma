@@ -80,12 +80,19 @@ func _process(d: float) -> bool:
 		ultimo = chave
 		log.append("missão %d (%s) passo %d %s: %s" % [est.missao + 1, m.get("id"), est.missao_estado, p.get("tipo", "quadro?"), est.texto_objetivo()])
 		printerr("MISSOES ", log[-1])
-	if est.precisa_quadro():
-		est.aceitar_missao()
-		hud._atualizar_textos()
-		espera = 0.3
-		return false
 	var tipo := str(p.get("tipo", ""))
+	if est.precisa_quadro():
+		if est.quem_da() == "quadro":
+			est.aceitar_missao()
+			hud._atualizar_textos()
+			espera = 0.3
+			return false
+		# quem dá a missão está com a "?": vai até a pessoa e conversa
+		if mis._marca == null or mis._marca.text != "?":
+			if est.quem_da() != "Anciã Mirtes":
+				falhas.append("sem ? em " + est.quem_da())
+		p = {"tipo": "falar", "quem": est.quem_da()}
+		tipo = "falar"
 	match tipo:
 		"caca":
 			hud.abateu(str(p.get("alvo_tipo", "")))
@@ -106,13 +113,14 @@ func _process(d: float) -> bool:
 					return _fim("nenhum cristal apareceu")
 				return false
 			var c = mis._cristais[0]
-			heroi.global_position = c[1].global_position + Vector3(0.3, 0.4, 0.0)
+			heroi.global_position = c[1].global_position + Vector3(0.6, 0.4, 0.0)
 			if not fotos.has("cristais"):
 				heroi.global_position = c[1].global_position + Vector3(2.5, 0.5, 2.5)
 				cena.camera.yaw = 0.8
 				espera = 1.2
 				_foto_depois("cristais", 0.8)
 				return false
+			mis._pegar(c)          # o botão "Pegar"
 			espera = 0.5
 		"falar":
 			var quem := str(p.get("quem", ""))
@@ -153,7 +161,9 @@ func _fase_guilda(d: float) -> bool:
 	if f == 60:
 		cena._falar_mirtes()
 	if f > 60 and not cena._em_conversa and not hud.dialogo.ativo:
-		var ok: bool = est.missao == 2 and str(est.missao_atual().get("id")) == "pastor"
+		var marca: String = cena.missoes._marca.text if cena.missoes._marca else "-"
+		var ok: bool = est.missao == 2 and str(est.missao_atual().get("id")) == "pastor" and est.precisa_quadro() and marca == "?"
+		printerr("MISSOES guilda: próxima espera ser aceita: ", est.precisa_quadro(), " | marca na Mirtes: ", marca)
 		printerr("MISSOES guilda: Mirtes entregou os javalis -> missão ", est.missao + 1, " ", est.missao_atual().get("nome"), " | objetivo: ", est.texto_objetivo())
 		printerr("TESTE MISSOES GUILDA " + ("OK" if ok else "FALHOU"))
 		return true
@@ -165,7 +175,9 @@ func _fim(erro: String) -> bool:
 	if est:
 		var eq: Dictionary = est.equip
 		printerr("MISSOES equipamento: ", ", ".join(PackedStringArray([str(eq.get("w", {}).get("n", "-")), str(eq.get("h", {}).get("n", "-")), str(eq.get("a", {}).get("n", "-")), str(eq.get("r", {}).get("n", "-"))])), " | nível ", est.nivel, " | ouro ", est.ouro, " | poções ", est.pocoes)
-	if erro == "" and est and est.missao == 10:
+	if not falhas.is_empty():
+		printerr("MISSOES problemas: ", falhas)
+	if erro == "" and est and est.missao == 10 and falhas.is_empty():
 		printerr("TESTE MISSOES OK (10 missões, nenhum passo travou)")
 	else:
 		printerr("TESTE MISSOES FALHOU: ", erro, " missão ", est.missao if est else -1)

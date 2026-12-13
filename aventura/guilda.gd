@@ -467,6 +467,11 @@ func _missoes() -> void:
 	missoes.camera = camera
 	if mirtes:
 		missoes.npcs = {"Anciã Mirtes": mirtes}
+	# um ponto no Quadro de Missões para a "?" amarela quando a próxima missão é de lá
+	var q := Node3D.new()
+	add_child(q)
+	q.global_position = Vector3(QUADRO_POS.x, 0.1, QUADRO_POS.y)
+	missoes.npcs["quadro"] = q
 	add_child(missoes)
 
 
@@ -645,7 +650,7 @@ func _falar_mirtes() -> void:
 	var id := str(m.get("id", ""))
 	if id == "acordar":
 		await _mirtes_alistamento()
-	elif estado.precisa_quadro():
+	elif estado.precisa_quadro() and estado.quem_da() == "quadro":
 		await hud.conversa([{"q": "Anciã Mirtes", "t": "O Quadro de Missões fica bem aqui do meu lado. Tem trabalho novo pregado nele."}])
 	elif not await missoes.conversar_com("Anciã Mirtes"):
 		var fala := "Descanse, Thalion. Logo vai ter mais trabalho no quadro."
