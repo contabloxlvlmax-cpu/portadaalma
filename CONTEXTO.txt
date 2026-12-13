@@ -1439,3 +1439,10 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
 - hud.gd: abateu/evento genéricos (_contou); PANFLETOS_FUTUROS trocados (tirei "O Uivo do Norte", agora é a missão 10).
 - Testes: teste/teste_missoes.gd (-s; joga 2..10 na vila) OK; FASE=guilda (Mirtes entrega javalis) OK; teste_guia_missoes (9/9) OK;
   teste_vorhal_fala OK; teste_prologo OK (atualizado p/ "lugar:Pasto da Ribeira"); teste_luta OK.
+
+==== 13/12 10:01 — REPOSITÓRIO NOVO NO GITHUB ====
+- Conta nova do usuário: contabloxlvlmax-cpu. Repositório: contabloxlvlmax-cpu/portadaalma (público, criado pelo usuário;
+  era "soulgate-godot", renomeado porque a sessão já tinha um soulgate-godot da conta antiga). origin aponta para ele.
+  Push com histórico inteiro OK. Mandar atualizações em blocos (evitar muitos pushes seguidos: a conta antiga foi suspensa).
+- Celular (Termux), uma vez só: rm -rf ~/sgo && git clone --depth 1 https://github.com/contabloxlvlmax-cpu/portadaalma ~/sgo
+  && bash ~/sgo/ferramentas/atualizar_termux.sh --ja-baixado   (depois disso o "atualizar" volta a funcionar normal)
