@@ -53,6 +53,7 @@ var portal: Array = []               # [x, y, z, dx, dz] (dx, dz = sentido para 
 var portal_lado := -1.0
 var troncos_nav: Array = []          # troncos das árvores (o guia desvia)
 var guia: Node3D                     # guia da missão (aventura/guia.gd)
+var javalis: Array = []
 var npcs: Dictionary = {}             # moradores por nome (missões e conversas)
 var missoes: Node                    # motor das missões (aventura/missoes.gd)
 var cinema := false                  # abertura narrada: só a vila (sem herói, HUD, moradores e inimigos)
@@ -92,6 +93,16 @@ func _ready() -> void:
 		t = Time.get_ticks_msec()
 	if cinema:
 		_achar_porta_guilda()
+	elif hud and hud.pular_letreiro:
+		_chegada.call_deferred()
+
+
+# primeira vez que sai da Guilda: título grande "Vila de Arinar" com fanfarra
+func _chegada() -> void:
+	estado.marcos["viu_arinar"] = true
+	estado.salvar()
+	await get_tree().create_timer(0.9).timeout
+	hud.chegada_grande("Vila de Arinar", "onde o rio encontra o morro")
 
 
 # ---------------------------------------------------------------- utilidades
@@ -705,7 +716,7 @@ func _natureza() -> void:
 	# pedras nos barrancos (deixam o morro rochoso) e soltas no campo
 	tentativas = 0
 	var n_ped := 0
-	while n_ped < 260 and tentativas < 12000:
+	while n_ped < 170 and tentativas < 12000:   # 13/12: eram 260 (o usuário achou pedra demais)
 		tentativas += 1
 		var x := rng.randf_range(ORIGEM + 20.0, ORIGEM + TAM - 20.0)
 		var z := rng.randf_range(ORIGEM + 20.0, ORIGEM + TAM - 20.0)
@@ -714,8 +725,8 @@ func _natureza() -> void:
 		if m.r > 0.1 or m.g > 0.2 or m.b > 0.05 or not _livre(x, z, 1.5):
 			continue
 		var esc := 0.0
-		if inc > 0.55 and altura(x, z) > AGUA + 0.5:
-			esc = rng.randf_range(1.4, 3.2)
+		if inc > 0.62 and altura(x, z) > AGUA + 0.5:
+			esc = rng.randf_range(1.0, 1.8)      # 13/12: eram até 3,2x ("pedras gigantes em lugares aleatórios")
 		elif rng.randf() < 0.06 and Vector2(x, z).distance_to(centro) > 50.0:
 			esc = rng.randf_range(0.5, 1.2)
 		else:
@@ -788,6 +799,25 @@ func _add(lista: Array, x: float, z: float, esc: float) -> void:
 	lista.append(Transform3D(b, Vector3(x, altura(x, z) - 0.05, z)))
 
 
+# monta o buffer do MultiMesh de uma vez (12 floats por planta + 4 de cor): muito mais rápido no celular
+func _buffer(itens: Array, com_cor: bool) -> PackedFloat32Array:
+	var passo := 16 if com_cor else 12
+	var b := PackedFloat32Array()
+	b.resize(itens.size() * passo)
+	var i := 0
+	for it in itens:
+		var t: Transform3D = it[0] if com_cor else it
+		var bs := t.basis
+		b[i] = bs.x.x; b[i + 1] = bs.y.x; b[i + 2] = bs.z.x; b[i + 3] = t.origin.x
+		b[i + 4] = bs.x.y; b[i + 5] = bs.y.y; b[i + 6] = bs.z.y; b[i + 7] = t.origin.y
+		b[i + 8] = bs.x.z; b[i + 9] = bs.y.z; b[i + 10] = bs.z.z; b[i + 11] = t.origin.z
+		if com_cor:
+			var c: Color = it[1]
+			b[i + 12] = c.r; b[i + 13] = c.g; b[i + 14] = c.b; b[i + 15] = c.a
+		i += passo
+	return b
+
+
 func _espalhar(mesh: Mesh, lista: Array, alcance: float, sombra := true) -> void:
 	# separa por pedaços do mapa: o celular só desenha os pedaços que aparecem na tela
 	var grupos := {}
@@ -801,8 +831,7 @@ func _espalhar(mesh: Mesh, lista: Array, alcance: float, sombra := true) -> void
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
 		mm.instance_count = grupos[k].size()
-		for i in grupos[k].size():
-			mm.set_instance_transform(i, grupos[k][i])
+		mm.buffer = _buffer(grupos[k], false)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.visibility_range_end = alcance
@@ -871,14 +900,27 @@ func _grama() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://aventura/shaders/grama.gdshader")
 	m.set_shader_parameter("ruido", ruido_tex)
-	m.set_shader_parameter("sumir_inicio", 18.0)
-	m.set_shader_parameter("sumir_fim", 27.0)
+	# 13/12: a grama surgia a 18-27 m (via ela "brotando" perto do herói). Agora bem mais longe, conforme os gráficos.
+	var gq: int = preload("res://aventura/graficos.gd").nivel()
+	var g_ini: float = [34.0, 30.0, 22.0][gq]
+	var g_fim: float = [48.0, 42.0, 32.0][gq]
+	m.set_shader_parameter("sumir_inicio", g_ini)
+	m.set_shader_parameter("sumir_fim", g_fim)
 	mesh.surface_set_material(0, m)
 	var flor := _flor()
 	var mf := ShaderMaterial.new()
 	mf.shader = load("res://aventura/shaders/flor.gdshader")
 	mf.set_shader_parameter("ruido", ruido_tex)
 	flor.surface_set_material(0, mf)
+	# 13/12: a grama é sempre igual (semente fixa): vem pronta de dados/arinar_grama.bin (gerado aqui com
+	# GERAR_GRAMA=1). Antes o celular calculava 43 mil tufos toda vez que entrava na vila.
+	var cache := _ler_grama()
+	if not cache.is_empty():
+		n_grama = int(cache["n"])
+		_instalar(mesh, cache["grama"], g_fim + 3.0, false, false)
+		_instalar(flor, cache["flores"], g_fim - 4.0, true, false)
+		rng.state = int(cache["rng"])
+		return
 	var lista: Array = []
 	var flores: Array = []
 	var cores_flor := [Color(0.86, 0.16, 0.14), Color(0.42, 0.36, 0.95), Color(0.97, 0.95, 0.9), Color(0.98, 0.8, 0.2), Color(0.9, 0.45, 0.75)]
@@ -920,8 +962,86 @@ func _grama() -> void:
 			z += passo
 		x += passo
 	n_grama = lista.size()
-	_espalhar(mesh, lista, 30.0, false)
-	_espalhar_cor(flor, flores, 26.0)
+	var gg := _grupos(lista, false)
+	var gf := _grupos(flores, true)
+	_instalar(mesh, gg, g_fim + 3.0, false, false)
+	_instalar(flor, gf, g_fim - 4.0, true, false)
+	if OS.get_environment("GERAR_GRAMA") != "":
+		_gravar_grama(gg, gf, n_grama)
+
+
+const GRAMA_BIN := "res://aventura/dados/arinar_grama.bin"
+const GRAMA_VERSAO := 1
+
+func _gravar_grama(gg: Dictionary, gf: Dictionary, n: int) -> void:
+	var f := FileAccess.open_compressed(ProjectSettings.globalize_path(GRAMA_BIN), FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	f.store_32(GRAMA_VERSAO)
+	f.store_32(n)
+	f.store_64(rng.state)
+	for g in [gg, gf]:
+		f.store_32(g.size())
+		for k in g:
+			f.store_32(k.x + 1000)
+			f.store_32(k.y + 1000)
+			f.store_32(int(g[k][0]))
+			var bytes: PackedByteArray = (g[k][1] as PackedFloat32Array).to_byte_array()
+			f.store_32(bytes.size())
+			f.store_buffer(bytes)
+	f.close()
+	print("arinar: grama gravada em ", GRAMA_BIN)
+
+
+func _ler_grama() -> Dictionary:
+	if OS.get_environment("GERAR_GRAMA") != "" or not FileAccess.file_exists(GRAMA_BIN):
+		return {}
+	var f := FileAccess.open_compressed(GRAMA_BIN, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null or f.get_32() != GRAMA_VERSAO:
+		return {}
+	var r := {"n": f.get_32(), "rng": f.get_64()}
+	for nome in ["grama", "flores"]:
+		var g := {}
+		var ng := f.get_32()
+		for i in ng:
+			var k := Vector2i(int(f.get_32()) - 1000, int(f.get_32()) - 1000)
+			var cnt := f.get_32()
+			var tam := f.get_32()
+			g[k] = [cnt, f.get_buffer(tam).to_float32_array()]
+		r[nome] = g
+	f.close()
+	return r
+
+
+# separa por pedaços do mapa (o celular só desenha os pedaços que aparecem na tela) e já monta os buffers
+func _grupos(lista: Array, com_cor: bool) -> Dictionary:
+	var por := {}
+	for t in lista:
+		var o: Vector3 = (t[0] as Transform3D).origin if com_cor else (t as Transform3D).origin
+		var k := Vector2i(floori(o.x / CHUNK), floori(o.z / CHUNK))
+		if not por.has(k):
+			por[k] = []
+		por[k].append(t)
+	var g := {}
+	for k in por:
+		g[k] = [por[k].size(), _buffer(por[k], com_cor)]
+	return g
+
+
+func _instalar(mesh: Mesh, grupos: Dictionary, alcance: float, com_cor: bool, sombra: bool) -> void:
+	for k in grupos:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = com_cor
+		mm.mesh = mesh
+		mm.instance_count = int(grupos[k][0])
+		mm.buffer = grupos[k][1]
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.visibility_range_end = alcance
+		mmi.visibility_range_end_margin = 6.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		if not sombra:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
 
 
 func _espalhar_cor(mesh: Mesh, lista: Array, alcance: float) -> void:
@@ -937,9 +1057,7 @@ func _espalhar_cor(mesh: Mesh, lista: Array, alcance: float) -> void:
 		mm.use_colors = true
 		mm.mesh = mesh
 		mm.instance_count = grupos[k].size()
-		for i in grupos[k].size():
-			mm.set_instance_transform(i, grupos[k][i][0])
-			mm.set_instance_color(i, grupos[k][i][1])
+		mm.buffer = _buffer(grupos[k], true)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.visibility_range_end = alcance
@@ -1129,6 +1247,7 @@ func _heroi() -> void:
 	heroi.visual.rotation.y = heroi.rumo
 	var c: Dictionary = dados_classes[classes[classe_i]]
 	heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+	heroi.armar(estado == null or estado.tem_kit())
 	camera = CAMERA.new()
 	camera.alvo = heroi
 	add_child(camera)
@@ -1182,6 +1301,7 @@ func _process(delta: float) -> void:
 		return
 	var h := heroi.global_position
 	_conversas(h)
+	_tutorial_javali(h)
 	# atravessar a névoa do portal: vai para o Salão do Uivo
 	if not portal.is_empty():
 		var rp := h - Vector3(portal[0], portal[1], portal[2])
@@ -1229,6 +1349,7 @@ func _inimigos() -> void:
 		var j := preload("res://aventura/javali.gd").new()
 		j.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))
 		add_child(j)
+		javalis.append(j)
 
 
 func _hud() -> void:
@@ -1244,6 +1365,7 @@ func _hud() -> void:
 	hud.marcas_mapa = plano["marcas"] + [["Pasto da Ribeira", PASTO.x, PASTO.y]]
 	hud.mapa_regiao = [-50.0, -92.0, 285.0]
 	hud.mapa_texto = "A seta mostra onde você está.\nA vila fica no morro: a Guilda lá no alto, a praça da fonte no meio e o rio lá embaixo, com a Ponte Velha e o campo de treino do outro lado.\nO portal do Salão do Uivo fica no fim da trilha do norte, depois do Mirante."
+	hud.pular_letreiro = estado != null and not bool(estado.marcos.get("viu_arinar", false))
 	add_child(hud)
 	hud.montar(heroi, camera, ciclo, "Vila de Arinar")
 	hud.pontos_minimapa(pontos_moradores)
@@ -1360,6 +1482,20 @@ func _missoes() -> void:
 	missoes.pos_lugar = _lugar_pos
 	missoes.altura = altura
 	add_child(missoes)
+
+
+# primeira vez perto de um javali na missão dos javalis: congela e mostra o que cada botão faz
+func _tutorial_javali(h: Vector3) -> void:
+	if estado == null or bool(estado.marcos.get("tutorial_luta", false)) or heroi.em_cena:
+		return
+	if str(estado.missao_atual().get("id", "")) != "javalis" or estado.precisa_quadro():
+		return
+	for j in javalis:
+		if is_instance_valid(j) and j.vivo() and h.distance_to(j.global_position) < 16.0:
+			estado.marcos["tutorial_luta"] = true
+			estado.salvar()
+			hud.tutorial_luta()
+			return
 
 
 # o que cada morador diz quando não tem missão com ele

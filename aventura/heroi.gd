@@ -94,6 +94,7 @@ var defendendo := false                  # dedo no botão do escudo
 var segurando_escudo := false            # escudo levantado de verdade (pode estar defendendo)
 var foco: Node3D = null                  # inimigo focado
 var escudo: Node3D
+var armado := true                       # 13/12: antes de receber o kit da Mirtes ele não tem espada nem escudo
 var camada: SkeletonModifier3D
 var andar_tras := false
 var alvo_estocada: Node3D
@@ -234,6 +235,7 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 	anim_atual = ""
 	_montar_escudo()
 	_montar_rastro()
+	armar(armado)
 	if tem_av:
 		_tocar_av("av_parado")
 	else:
@@ -349,8 +351,21 @@ func rolar(guardar := true) -> bool:
 	return true
 
 
+# mostra/esconde espada e escudo (antes do kit da Guilda o Thalion está desarmado)
+func armar(sim: bool) -> void:
+	armado = sim
+	if modelo:
+		for n in modelo.find_children("*", "MeshInstance3D", true, false):
+			if str(n.name).to_lower().contains("espada"):
+				(n as MeshInstance3D).visible = sim
+	if escudo:
+		escudo.visible = sim
+	if not sim:
+		defendendo = false
+
+
 func atacar(guardar := true) -> bool:
-	if em_cena:
+	if em_cena or not armado:
 		return false
 	if estado == "atacando":
 		if _pos_golpe() > AJ.COMBO_ENCADEAR_A_PARTIR:
@@ -805,7 +820,8 @@ func _subir(ponto: Vector3, n: Vector3, topo: float, h: float, nome: String, tem
 	_comecar_parkour(n)
 	if tem_av:
 		_tocar_av("av_escalar", _dur("av_escalar") / (tempo + 0.16), 0.08)
-	_acao("%s %s m" % [nome, _m(h)])
+	if h >= 1.0:   # degrau de escada não precisa de aviso
+		_acao("%s %s m" % [nome, _m(h)])
 	var rente := ponto + n * (RAIO + 0.05)
 	var em_cima := ponto - n * 0.45
 	var tw := create_tween()
@@ -994,13 +1010,14 @@ func _m(h: float) -> String:
 # ================================================================ LUTA
 # ---------------------------------------------------------------- comandos
 func defender(sim: bool) -> void:
-	if em_cena:
+	if em_cena or not armado:
+		defendendo = false
 		return
 	defendendo = sim
 
 
 func aparar(guardar := true) -> bool:
-	if em_cena:
+	if em_cena or not armado:
 		return false
 	if not is_on_floor() or escudo == null:
 		return false

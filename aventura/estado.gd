@@ -344,6 +344,11 @@ func concluir_missao() -> Dictionary:
 
 
 # o kit de aventureiro que a Mirtes entrega no dia do alistamento
+# já tem espada e escudo? (kit da Mirtes; saves antigos que já passaram do juramento também)
+func tem_kit() -> bool:
+	return bool(marcos.get("kit", false)) or missao >= 1
+
+
 func receber_kit() -> Array:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
 	var k: Dictionary = d.get("kit_aventureiro", {})

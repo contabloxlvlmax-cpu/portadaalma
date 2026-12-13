@@ -26,7 +26,7 @@
 			"disponivel": true,
 			"alcance": 1.5,
 			"intervalo": 1.1,
-			"modelo": "res://modelos/thalion.glb",
+			"modelo": "res://modelos/guardiao.glb",
 			"projetil": false,
 			"cor_projetil": "#ffd27a",
 			"nivel_inicial": 4,

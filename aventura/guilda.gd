@@ -428,13 +428,14 @@ func _heroi() -> void:
 	heroi.visual.rotation.y = PI
 	var c: Dictionary = dados_classes[classes[classe_i]]
 	heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+	heroi.armar(estado == null or estado.tem_kit())
 	camera = CAMERA.new()
 	camera.alvo = heroi
 	add_child(camera)
 	camera.atras_do_heroi()
-	# dentro de casa a câmera não bate nas paredes (camada 4): a parede da frente some (ver _process).
-	# Nos móveis, pilares, teto e moradores ela bate e chega mais perto do herói.
-	camera.braco.collision_mask = 1
+	# 13/12: a câmera bate também nas paredes (camada 4): antes ela atravessava e ficava do lado de fora (tela preta
+	# no mezanino). A distância é suavizada na câmera (encolhe rápido, volta devagar), então não fica pulando.
+	camera.braco.collision_mask = 1 | 4
 	heroi.collision_mask = 1 | 2 | 4
 
 
@@ -555,18 +556,23 @@ func _prologo_precisa_acordar() -> bool:
 	return estado != null and estado.missao == 0 and not bool(estado.marcos.get("acordou", false))
 
 
-# "ATRASADO DE NOVO": Thalion caiu da cama com o grito da Dutra, no dia em que faz 15 anos
+# "ATRASADO DE NOVO": Thalion dormindo na cama acorda com o grito da Dutra, no dia em que faz 15 anos
+const DEITADO_OFS := Vector3(0.0, 0.66, 0.62)   # em cima do colchão; deitado de costas, a cabeça vai para o travesseiro
+const DEITADO_RUMO := 0.0
 func _prologo_acordar() -> void:
 	hud.cena_iniciar()
 	hud.tela_preta(true)
-	# caído no chão do lado da cama (entre a cama e a mesa de leitura); a câmera olha do lado da mesa
-	heroi.global_position = CAMA_POS + Vector3(-1.15, 0.08, -0.45)
-	heroi.ponto_inicio = heroi.global_position
-	heroi.rumo = PI
+	# deitado em cima da cama (o corpo do herói fica parado: sem gravidade durante a cena)
+	heroi.global_position = CAMA_POS + DEITADO_OFS
+	heroi.ponto_inicio = CAMA_POS + Vector3(-1.15, 0.08, -0.45)
+	heroi.rumo = DEITADO_RUMO
 	heroi.visual.rotation.y = heroi.rumo
 	heroi.tocar_cena("av_derrubado", 1.0, true)
-	camera.yaw = -PI * 0.5 - 0.3
-	camera.pitch = -0.55
+	# câmera do lado aberto do mezanino (sobre o salão), olhando de cima para a cama
+	camera.yaw = PI * 0.5 - 0.35
+	camera.pitch = -0.95
+	camera.foco_extra = Vector3(0, -1.0, 0)     # mira no corpo deitado, não no ar acima da cama
+	camera.braco.spring_length = 3.0
 	var zzz := Label3D.new()
 	zzz.text = "z z Z"
 	zzz.font_size = 64
@@ -574,7 +580,7 @@ func _prologo_acordar() -> void:
 	zzz.pixel_size = 0.004
 	zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	zzz.modulate = Color(0.85, 0.9, 1.0)
-	zzz.position = heroi.global_position + Vector3(0.2, 0.9, 0)
+	zzz.position = heroi.global_position + Vector3(0.0, 0.75, -0.55)
 	add_child(zzz)
 	var tz := zzz.create_tween().set_loops()
 	tz.tween_property(zzz, "position:y", zzz.position.y + 0.25, 1.2).set_trans(Tween.TRANS_SINE)
@@ -591,11 +597,19 @@ func _prologo_acordar() -> void:
 	tz.kill()
 	zzz.queue_free()
 	heroi.tocar_cena("av_levantar", 1.0)
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.3).timeout
+	# desce da cama: um piscar de tela e ele já está de pé do lado dela
+	await hud.tela_preta(true, 0.25)
+	camera.foco_extra = Vector3.ZERO
+	camera.braco.spring_length = camera.DIST
+	heroi.global_position = CAMA_POS + Vector3(-1.15, 0.08, -0.45)
+	heroi.velocity = Vector3.ZERO
 	heroi.anim_cena = ""
 	heroi.rumo = -PI * 0.5 + 0.3          # de pé, vira para a câmera
+	heroi.visual.rotation.y = heroi.rumo
+	await hud.tela_preta(false, 0.35)
 	var r: int = await hud.dialogo.falar([
-		{"q": "Thalion", "t": "Hã...? Ai, ai... caí da cama de novo."},
+		{"q": "Thalion", "t": "Hã...? Ai, ai... já é de manhã?"},
 		{"q": "Thalion", "t": "Espera... quinze anos. Hoje eu posso me alistar na Guilda!"},
 		{"q": "Dutra (lá embaixo)", "t": "A Anciã Mirtes já perguntou de você três vezes! Desce logo, antes que ela mude de ideia!"},
 		{"q": "Thalion", "t": "...", "op": ["Já tô descendo!", "Só mais cinco minutinhos..."]},
@@ -666,9 +680,12 @@ func _mirtes_alistamento() -> void:
 	])
 	var itens: Array = estado.receber_kit()
 	hud.receber_itens("Kit de Aventureiro", itens)
+	# a espada e o escudo aparecem na mão dele, com brilho
+	heroi.armar(true)
+	Efeitos.faiscas(heroi.global_position + Vector3(0, 1.1, 0), Color(1.0, 0.85, 0.45), 30, 1.0)
 	await get_tree().create_timer(1.2).timeout
 	await hud.dialogo.falar([
-		{"q": "Anciã Mirtes", "t": "É o kit de todo novato: uma espada, a túnica da Guilda e três poções. Cuide bem deles."},
+		{"q": "Anciã Mirtes", "t": "É o kit de todo novato: uma espada, um escudo, a túnica da Guilda e três poções. Cuide bem deles."},
 		{"q": "Anciã Mirtes", "t": "Agora vá até o Quadro de Missões, aqui do meu lado, e escolha seu primeiro trabalho."},
 	])
 	estado.concluir_missao()

@@ -1446,3 +1446,27 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
   Push com histórico inteiro OK. Mandar atualizações em blocos (evitar muitos pushes seguidos: a conta antiga foi suspensa).
 - Celular (Termux), uma vez só: rm -rf ~/sgo && git clone --depth 1 https://github.com/contabloxlvlmax-cpu/portadaalma ~/sgo
   && bash ~/sgo/ferramentas/atualizar_termux.sh --ja-baixado   (depois disso o "atualizar" volta a funcionar normal)
+
+==== 13/12 13:41 — ETAPA 71: 6 PEDIDOS (vídeo do usuário no mezanino da Guilda) ====
+1 MODELO ANTIGO de volta: classes.json "modelo" = guardiao.glb; ui/hud/rosto_g.png restaurado (do commit 7c84c8f).
+  modelos/thalion.glb continua no projeto (ferramentas/aventura/thalion/) caso queira voltar.
+  Começo: Thalion DORMINDO NA CAMA (antes caído no chão): guilda.gd DEITADO_OFS (0, 0.66, 0.62), rumo 0, av_derrubado em cima do colchão;
+  câmera yaw PI/2-0.35, pitch -0.95, camera.foco_extra (0,-1,0) mira no corpo; ao levantar: piscar de tela e de pé do lado da cama.
+  Fala "caí da cama de novo" virou "já é de manhã?". "!" das missões agora com depth test (não aparece através do piso).
+2 CÂMERA: camera.gd não é mais filha do SpringArm: _ajustar_distancia() suaviza (encolhe rápido ENCOLHE 22, volta devagar VOLTA 2.6)
+  + raio fino de confirmação (parede fina). Guilda: braco.collision_mask = 1 | 4 (antes 1: atravessava parede e ficava preto lá fora).
+  Câmera a < 1 m do herói -> herói escondido (não tapa a tela). teste/teste_camera_guilda.gd (-s) OK.
+  heroi.gd: aviso "Subiu X m" só se X >= 1 m (aparecia em degrau de escada).
+3 CHEGADA: primeira vez na vila (marco viu_arinar) -> hud.chegada_grande("Vila de Arinar", "onde o rio encontra o morro") com
+  som novo "chegada" (fanfarra, ferramentas/aventura/sons_chegada.py); hud.pular_letreiro pula o letreiro comum. teste/foto_chegada.gd OK.
+4 SEM ARMA ATÉ O KIT: heroi.armado / armar(sim) esconde malha "espada" e o escudo, bloqueia atacar/defender/aparar.
+  estado.tem_kit() = marcos.kit ou missao >= 1. Guilda/vila/salão chamam heroi.armar(estado.tem_kit()). Mirtes dá o kit -> armar(true)
+  com faíscas. controles.gd esconde atacar/defender/aparar/camera (BOTOES_LUTA) enquanto desarmado.
+5 TUTORIAL: missão javalis, a menos de 16 m do 1º javali (marco tutorial_luta) -> hud.tutorial_luta(): get_tree().paused, tela escura,
+  anéis dourados numerados em cada botão + painel com o que cada um faz + dica do javali, botão "Entendi!". teste/teste_tutorial.gd OK;
+  teste_prologo agora tem um Timer PROCESS_MODE_ALWAYS que aperta "Entendi!" (sem isso o teste congela junto).
+6 DESEMPENHO: grama surge longe (Alto 34-48 m, Médio 30-42, Leve 22-32; antes 18-27 = "brotava" perto). Grama vem pronta de
+  aventura/dados/arinar_grama.bin (zstd, gerar com GERAR_GRAMA=1; guarda rng.state) e MultiMesh por buffer: _grama 307 -> 22 ms.
+  hud._aquecer(): a cortina "Carregando..." só abre quando o jogo está liso (8 quadros < 45 ms, mín 0,6 s, máx 6 s) e a câmera dá
+  uma volta escondida (camera.giro_extra) para o celular preparar shaders/texturas antes (antes: engasgos e coisas aparecendo andando).
+  Pedras de barranco: escala 1.0-1.8 (eram até 3.2 = "pedras gigantes"), inc > 0.62, máx 170. (GERAR a grama de novo se mudar a natureza!)

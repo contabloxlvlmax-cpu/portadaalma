@@ -171,7 +171,7 @@ func _atualizar_marca() -> void:
 			_marca.modulate = Color(1.0, 0.82, 0.25)
 			_marca.outline_modulate = Color(0.25, 0.12, 0.0)
 			_marca.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			_marca.no_depth_test = true
+			_marca.no_depth_test = false
 			_marca.pixel_size = 0.005
 			_marca.position = Vector3(0, 2.75, 0)
 			alvo.add_child(_marca)

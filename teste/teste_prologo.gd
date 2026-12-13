@@ -92,11 +92,27 @@ func _ready() -> void:
 	var js: Array = get_tree().get_nodes_in_group("javalis")
 	_checar(js.size() >= 5, "javalis no pasto", js.size())
 	var j0 = js[0]
+	# o tutorial dos botões congela o jogo: um "robô" que roda mesmo com o jogo pausado aperta "Entendi!"
+	var viu := [false]
+	var robo := Timer.new()
+	robo.process_mode = Node.PROCESS_MODE_ALWAYS
+	robo.wait_time = 0.3
+	robo.autostart = true
+	add_child(robo)
+	robo.timeout.connect(func():
+		if get_tree().paused:
+			for b in cena.hud.find_children("*", "Button", true, false):
+				if (b as Button).text == "Entendi!":
+					viu[0] = true
+					if pasta != "":
+						get_viewport().get_texture().get_image().save_png("%s/12b_tutorial.png" % pasta)
+					(b as Button).pressed.emit())
 	h.global_position = j0.global_position + Vector3(-6.0, 1.0, -5.0)
 	h.rumo = h._yaw_para(j0.global_position)
 	h.visual.rotation.y = h.rumo
 	cena.camera.atras_do_heroi()
 	await _esperar(3.0)
+	_checar(viu[0] and not get_tree().paused, "tutorial dos botões perto do 1º javali", viu[0])
 	await _foto("12_pasto_javali")
 	var n := 0
 	for j in js:

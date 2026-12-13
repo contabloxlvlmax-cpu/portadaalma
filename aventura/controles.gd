@@ -22,6 +22,13 @@ var joy_dedo := Vector2.ZERO
 var cam_id := -1
 var cam_ultimo := Vector2.ZERO
 var _sem_folego := false
+var _armado_visto := true
+const BOTOES_LUTA := ["atacar", "defender", "aparar", "camera"]
+
+
+# botões de luta só aparecem depois que ele tem espada e escudo
+func _vale(nome: String) -> bool:
+	return heroi == null or not ("armado" in heroi) or heroi.armado or not (nome in BOTOES_LUTA)
 var botao_id := {}            # toque -> nome do botão
 var botoes: Array = []        # {nome, icone, centro, raio, base}
 var tela := Vector2.ZERO
@@ -63,7 +70,7 @@ func _montar() -> void:
 
 func _botao_em(p: Vector2) -> String:
 	for b in botoes:
-		if p.distance_to(b["centro"]) <= float(b["raio"]) + 16.0:
+		if _vale(b["nome"]) and p.distance_to(b["centro"]) <= float(b["raio"]) + 16.0:
 			return b["nome"]
 	return ""
 
@@ -167,6 +174,9 @@ func _process(delta: float) -> void:
 		if sem != _sem_folego:
 			_sem_folego = sem
 			queue_redraw()
+	if heroi != null and "armado" in heroi and heroi.armado != _armado_visto:
+		_armado_visto = heroi.armado
+		queue_redraw()
 	if heroi != null and (heroi.foco != null) != _foco_visto:
 		_foco_visto = heroi.foco != null
 		queue_redraw()
@@ -188,6 +198,8 @@ func _draw() -> void:
 	# botões
 	for b in botoes:
 		var nome: String = b["nome"]
+		if not _vale(nome):
+			continue
 		var apertado: bool = botao_id.values().has(nome)
 		var anim: float = apertos.get(nome, 0.0)
 		var r: float = b["raio"]

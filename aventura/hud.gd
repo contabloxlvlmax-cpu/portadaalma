@@ -28,6 +28,7 @@ var dialogo: CanvasLayer             # caixa de diálogo (aventura/dialogo.gd)
 var aviso: Label
 var letreiro: Control
 var letreiro_txt: Label
+var pular_letreiro := false   # a cena mostra uma chegada especial no lugar do letreiro comum
 var menu: Control
 var conteudo: Control
 var abas_box: HBoxContainer
@@ -135,7 +136,7 @@ func montar(h: CharacterBody3D, cam: Node3D, ciclo_: Node = null, lugar := "") -
 		heroi.morreu.connect(_heroi_morreu)
 	if estado != null and "ficha" in heroi:
 		heroi.ficha = estado
-	if lugar != "":
+	if lugar != "" and not pular_letreiro:
 		mostrar_lugar(lugar)
 
 
@@ -704,6 +705,228 @@ func mostrar_lugar(nome: String) -> void:
 	_tw_letreiro.parallel().tween_property(letreiro, "scale", Vector2.ONE, 1.6).set_trans(Tween.TRANS_SINE)
 	_tw_letreiro.tween_interval(2.2)
 	_tw_letreiro.tween_property(letreiro, "modulate:a", 0.0, 1.0)
+
+
+# ---------------------------------------------------------------- tutorial dos botões (primeiro javali): o jogo congela
+const TUTORIAL_BOTOES := {
+	"joystick": ["Mover", "Arraste aqui para andar. Arraste o resto da tela para girar a câmera."],
+	"atacar": ["Atacar", "Toque para golpear. Toques seguidos fazem um combo."],
+	"rolar": ["Rolar", "Esquiva de qualquer golpe. Gasta fôlego (barra verde)."],
+	"defender": ["Defender", "Segure para levantar o escudo."],
+	"aparar": ["Aparar", "Toque no último instante antes do golpe: o inimigo fica tonto."],
+	"camera": ["Mirar", "Trava a câmera no inimigo mais perto."],
+	"pular": ["Pular", "Pula e sobe em caixas e muros baixos."],
+	"menu": ["Menu", "Mochila, atributos, mapa e opções."],
+}
+func tutorial_luta() -> void:
+	if controles == null:
+		return
+	get_tree().paused = true
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.process_mode = Node.PROCESS_MODE_ALWAYS
+	raiz.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(raiz)
+	var escuro := ColorRect.new()
+	escuro.color = Color(0.0, 0.0, 0.02, 0.0)
+	escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(escuro)
+	var tela := get_viewport().get_visible_rect().size
+	var itens: Array = []   # [número, centro, raio, nome]
+	itens.append(["joystick", Vector2(200, tela.y - 175), 110.0])
+	for b in controles.botoes:
+		if TUTORIAL_BOTOES.has(b["nome"]) and controles._vale(b["nome"]):
+			itens.append([b["nome"], b["centro"], float(b["raio"])])
+	var n := 0
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 6)
+	for it in itens:
+		n += 1
+		var c: Vector2 = it[1]
+		var r: float = it[2]
+		var anel := _anel_tutorial(r + 10.0)
+		anel.position = c - Vector2(r + 10.0, r + 10.0)
+		raiz.add_child(anel)
+		var num := _bolinha_numero(n)
+		num.position = c + Vector2(-r * 0.75, -r * 0.75) - Vector2(19, 19)
+		raiz.add_child(num)
+		var tx: Array = TUTORIAL_BOTOES[it[0]]
+		var linha := RichTextLabel.new()
+		linha.bbcode_enabled = true
+		linha.fit_content = true
+		linha.scroll_active = false
+		linha.custom_minimum_size = Vector2(480, 0)
+		linha.add_theme_font_override("normal_font", fonte_texto)
+		linha.add_theme_font_override("bold_font", fonte_titulo)
+		linha.add_theme_font_size_override("normal_font_size", 19)
+		linha.add_theme_font_size_override("bold_font_size", 21)
+		linha.text = "[color=#ffd27a][b]%d. %s[/b][/color]  %s" % [n, tx[0], tx[1]]
+		lista.add_child(linha)
+	var painel := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.07, 0.05, 0.03, 0.92)
+	st.border_color = Color(0.85, 0.66, 0.35)
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(14)
+	st.content_margin_left = 22
+	st.content_margin_right = 22
+	st.content_margin_top = 16
+	st.content_margin_bottom = 16
+	painel.add_theme_stylebox_override("panel", st)
+	var caixa := VBoxContainer.new()
+	caixa.add_theme_constant_override("separation", 10)
+	painel.add_child(caixa)
+	var titulo := Label.new()
+	titulo.text = "Javalis à frente!"
+	titulo.add_theme_font_override("font", fonte_titulo)
+	titulo.add_theme_font_size_override("font_size", 38)
+	titulo.add_theme_color_override("font_color", Color(1.0, 0.86, 0.55))
+	caixa.add_child(titulo)
+	var dica := Label.new()
+	dica.text = "Javali raspando a pata no chão vai investir: role para o lado e bata enquanto ele estiver cansado. As poções (lá em cima, à esquerda) curam."
+	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dica.custom_minimum_size = Vector2(480, 0)
+	dica.add_theme_font_override("font", fonte_texto)
+	dica.add_theme_font_size_override("font_size", 19)
+	dica.add_theme_color_override("font_color", Color(0.92, 0.88, 0.8))
+	caixa.add_child(dica)
+	caixa.add_child(lista)
+	var ok := Button.new()
+	ok.text = "Entendi!"
+	ok.add_theme_font_override("font", fonte_titulo)
+	ok.add_theme_font_size_override("font_size", 28)
+	ok.custom_minimum_size = Vector2(220, 58)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	caixa.add_child(ok)
+	raiz.add_child(painel)
+	# no espaço livre entre o joystick (esquerda) e os botões de luta (direita)
+	var esq_botoes := tela.x
+	for it in itens:
+		if it[0] != "joystick" and it[0] != "menu" and it[0] != "pular":
+			esq_botoes = minf(esq_botoes, (it[1] as Vector2).x - float(it[2]))
+	var largura := 530.0
+	var x := clampf((320.0 + esq_botoes) * 0.5 - largura * 0.5, 12.0, tela.x - largura - 12.0)
+	painel.position = Vector2(x, 24)
+	painel.modulate.a = 0.0
+	_tocar_som_ui("papel", -4.0)
+	var tw := raiz.create_tween()
+	tw.tween_property(escuro, "color:a", 0.45, 0.35)
+	tw.parallel().tween_property(painel, "modulate:a", 1.0, 0.35)
+	await ok.pressed
+	_tocar_som_ui("item", -6.0)
+	get_tree().paused = false
+	var tw2 := raiz.create_tween()
+	tw2.tween_property(raiz, "modulate:a", 0.0, 0.25)
+	tw2.tween_callback(raiz.queue_free)
+
+
+func _anel_tutorial(r: float) -> Control:
+	var c := Control.new()
+	c.size = Vector2(r * 2, r * 2)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		c.draw_arc(Vector2(r, r), r, 0.0, TAU, 48, Color(1.0, 0.82, 0.4, 0.95), 5.0, true)
+		c.draw_arc(Vector2(r, r), r + 6.0, 0.0, TAU, 48, Color(1.0, 0.82, 0.4, 0.3), 3.0, true))
+	var tw := c.create_tween().set_loops()
+	c.pivot_offset = Vector2(r, r)
+	tw.tween_property(c, "scale", Vector2(1.07, 1.07), 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
+	return c
+
+
+func _bolinha_numero(n: int) -> Control:
+	var p := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.95, 0.72, 0.3)
+	st.border_color = Color(0.25, 0.12, 0.02)
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(19)
+	p.add_theme_stylebox_override("panel", st)
+	p.custom_minimum_size = Vector2(38, 38)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.text = str(n)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", fonte_titulo)
+	l.add_theme_font_size_override("font_size", 24)
+	l.add_theme_color_override("font_color", Color(0.2, 0.1, 0.02))
+	p.add_child(l)
+	return p
+
+
+# chegada especial (primeira vez num lugar): título grande e dourado com linhas que se abrem e fanfarra
+func chegada_grande(nome: String, sub := "") -> void:
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(raiz)
+	var faixa := ColorRect.new()
+	faixa.color = Color(0.03, 0.02, 0.01, 0.0)
+	faixa.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	faixa.offset_top = -150
+	faixa.offset_bottom = 70
+	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(faixa)
+	var titulo := Label.new()
+	titulo.text = nome
+	titulo.add_theme_font_override("font", fonte_titulo)
+	titulo.add_theme_font_size_override("font_size", 84)
+	titulo.add_theme_color_override("font_color", Color(1.0, 0.88, 0.58))
+	titulo.add_theme_color_override("font_outline_color", Color(0.18, 0.09, 0.02))
+	titulo.add_theme_constant_override("outline_size", 14)
+	titulo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	titulo.add_theme_constant_override("shadow_offset_y", 5)
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	titulo.offset_top = -130
+	titulo.offset_bottom = -20
+	raiz.add_child(titulo)
+	var subt := Label.new()
+	subt.text = sub
+	subt.add_theme_font_override("font", fonte_texto)
+	subt.add_theme_font_size_override("font_size", 28)
+	subt.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
+	subt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	subt.add_theme_constant_override("outline_size", 8)
+	subt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subt.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	subt.offset_top = 8
+	subt.offset_bottom = 50
+	raiz.add_child(subt)
+	var linhas: Array = []
+	for lado in [-1, 1]:
+		var l := ColorRect.new()
+		l.color = Color(1.0, 0.85, 0.5, 0.9)
+		l.set_anchors_preset(Control.PRESET_CENTER)
+		l.size = Vector2(0, 3)
+		l.position = Vector2(0, -4)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		raiz.add_child(l)
+		linhas.append([l, lado])
+	titulo.modulate.a = 0.0
+	subt.modulate.a = 0.0
+	titulo.pivot_offset = Vector2(get_viewport().get_visible_rect().size.x * 0.5, 55)
+	titulo.scale = Vector2(1.12, 1.12)
+	_tocar_som_ui("chegada", -3.0)
+	var tw := create_tween()
+	tw.tween_property(faixa, "color:a", 0.42, 0.6)
+	tw.parallel().tween_property(titulo, "modulate:a", 1.0, 1.1).set_delay(0.15)
+	tw.parallel().tween_property(titulo, "scale", Vector2.ONE, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var meio := get_viewport().get_visible_rect().size.x * 0.5
+	for par in linhas:
+		var l: ColorRect = par[0]
+		var lado: int = par[1]
+		l.position = Vector2(meio, get_viewport().get_visible_rect().size.y * 0.5 - 4)
+		var w := 330.0
+		tw.parallel().tween_property(l, "size:x", w, 1.2).set_delay(0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		if lado < 0:
+			tw.parallel().tween_property(l, "position:x", meio - w, 1.2).set_delay(0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(subt, "modulate:a", 1.0, 0.9).set_delay(1.4)
+	tw.tween_interval(3.0)
+	tw.tween_property(raiz, "modulate:a", 0.0, 1.3)
+	tw.tween_callback(raiz.queue_free)
 
 
 # ================================================================ MENU GRANDE (pausa)
@@ -1622,9 +1845,40 @@ func _criar_cortina() -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.visible = false
 	cortina.add_child(l)
-	# a cena nova abre clareando
+	_aquecer()
+
+
+# 13/12: a cena nova só abre quando está rodando liso. Enquanto a cortina está fechada, a câmera dá uma volta
+# (o celular prepara os shaders e as texturas de todos os lados: antes isso acontecia enquanto o herói andava,
+# com engasgos e coisas aparecendo atrasadas).
+func _aquecer() -> void:
+	cortina.get_node("texto").visible = true
+	cortina.mouse_filter = Control.MOUSE_FILTER_STOP
+	if controles:
+		controles.process_mode = Node.PROCESS_MODE_DISABLED
+	var t0 := Time.get_ticks_msec()
+	var lisos := 0
+	var ultimo := Time.get_ticks_msec()
+	var giro := 0.0
+	while true:
+		await get_tree().process_frame
+		var agora := Time.get_ticks_msec()
+		var dt := agora - ultimo
+		ultimo = agora
+		if camera and giro < TAU:
+			giro = minf(giro + 0.35, TAU)
+			camera.giro_extra = giro
+		lisos = lisos + 1 if dt < 45 else 0
+		var passou := agora - t0
+		if (giro >= TAU and lisos >= 8 and passou > 600) or passou > 6000:
+			break
+	if camera:
+		camera.giro_extra = 0.0
+	if controles:
+		controles.process_mode = Node.PROCESS_MODE_PAUSABLE
+	cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cortina.get_node("texto").visible = false
 	var tw := create_tween()
-	tw.tween_interval(0.1)
 	tw.tween_property(cortina, "color:a", 0.0, 0.6)
 
 
