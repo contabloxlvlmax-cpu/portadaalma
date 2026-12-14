@@ -1571,3 +1571,21 @@ sem foco e pouco tutorial -> por isso o treino guiado do Roderic.
   amassa ao cair e estica ao pular (Efeitos.esmagar aceita força negativa).
 - TESTES: teste/teste_treino.tscn (treino, poção, loja, galinhas, ovos, espólio, mochila; usa Engine.time_scale 0.3
   porque a máquina de teste roda a 3 FPS), teste_missoes (13 missões), teste/_foto_anim.tscn (fotos; ESTILO=1 = desenho).
+
+== 14/12/2026: LORE COMPLETA (documento, NADA mudou no jogo) ==
+Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Completa"). Resumo das PROPOSTAS (aguardando ok):
+- Tempo: história ~11h, com secundárias ~17h, tudo ~21h. Prólogo Arinar -> Ato 1 Mata de Aurelle (leste) -> Interlúdio Lumen
+  (sul) -> Ato 2 Terras do Sono (norte) e Estrada Partida (oeste), em qualquer ordem -> Ato 3 Portão sob Arinar.
+- Os 3 corações dos Antigos caíram em 3 lugares na Queda (há 20 anos): Aurelle/vida (leste), Velkar/esquecimento (norte),
+  Ithra/caminho (oeste). Espada sagrada = JURAMENTO (3 sopros dos Antigos); lenda do Portador; verso esquecido: "para fechar o
+  portão, é preciso deixar ir".
+- Pai (nome provisório AEDAN) = o Portador; na Noite da Lua Azul (há 15 anos) deu a alma para fechar a fresta e salvar o bebê do
+  ritual de Morvanth (queria pôr a alma da Lyra no bebê); a Juramento partiu (sobrou o cabo); alma dele segura a fresta
+  (por isso Thalion renasce e a porta do porão brilha). O mundo acha que o Portador FUGIU. Roderic correu com o bebê.
+- Mãe MAREN viva, sem memória, "Irmã Branca" de Nevária. Teo = amigo morto (irmão da Nina), culpa do Thalion.
+- MORVANTH: Corvino (demi-humano corvo, cantores de funeral), sumo-sacerdote Luminaris; Lyra morreu na Purga de Lumen (Cardeal
+  Cassius Valt); ouviu a alma dela esquecer o nome dele; cantou a Canção do Retorno -> Queda; Lyra voltou como Eco. Hoje quer
+  refazer o portão SEM o Selo do Esquecimento. Tenentes: Mãe Sarça (leste), Vorhal (norte), O Cartógrafo (oeste).
+  Final bom: Lyra pede para ir, Morvanth canta a Canção da Passagem e toma o lugar do pai na fresta.
+- Arinar: FICAM só Atrasado de Novo, Javalis, Treino de Aparo; SAEM as outras 10 (inclui chefe Vorhal); NOVAS: A Noite das
+  Lanternas, Quando a Lança Racha (Edgar trai), O Cabo e o Cesto (Thalion parte pela Ponte Velha).
