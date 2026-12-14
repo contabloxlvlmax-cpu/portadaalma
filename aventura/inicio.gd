@@ -1,7 +1,8 @@
 extends Node
 # Soulgate Aventura — TELA INICIAL (cena principal do projeto separado).
 # 1ª vez (abertura ainda não vista): vai direto para a abertura narrada.
-# Depois: céu do Entremundos girando devagar, título SOULGATE, o herói salvo e os botões Jogar / Ver a abertura.
+# Céu do Entremundos girando devagar, título SOULGATE, o herói salvo e UM botão: Jogar.
+# (14/12/2026) Todo save novo começa pela abertura narrada (a lore); ela tem um "Pular" pequeno no canto.
 
 const SAVE := preload("res://aventura/save.gd")
 
@@ -21,11 +22,6 @@ var musica: AudioStreamPlayer
 
 func _ready() -> void:
 	SAVE.migrar()
-	var conf := ConfigFile.new()
-	conf.load("user://config.cfg")
-	if not bool(conf.get_value("aventura", "abertura_vista", false)) and OS.get_environment("INICIO_SEM_ABERTURA") == "":
-		get_tree().change_scene_to_file.call_deferred("res://aventura/abertura.tscn")
-		return
 	_fontes()
 	_ceu()
 	_tela()
@@ -140,11 +136,13 @@ func _tela() -> void:
 	if cf != null:
 		heroi = "%s  ·  nível %d" % [str(cf.get_value("heroi", "nome", "Herói")), int(cf.get_value("heroi", "nivel", 4))]
 	caixa.add_child(_rotulo(heroi, 22, Color(0.85, 0.88, 1.0), fonte_fina))
-	for par in [["Jogar", SAVE.cena_de_jogo()], ["Ver a abertura", "res://aventura/abertura.tscn"]]:
-		var linha := CenterContainer.new()
-		var cena: String = par[1]
-		linha.add_child(_botao(par[0], func(): _carregar(cena)))
-		caixa.add_child(linha)
+	# save novo (herói ainda não acordou) -> abertura narrada primeiro; ela termina e leva para o jogo
+	var novo: bool = cf == null or (int(cf.get_value("heroi", "missao", 0)) == 0
+		and not bool((cf.get_value("heroi", "marcos", {}) as Dictionary).get("acordou", false)))
+	var destino: String = "res://aventura/abertura.tscn" if novo and OS.get_environment("INICIO_SEM_ABERTURA") == "" else SAVE.cena_de_jogo()
+	var linha_j := CenterContainer.new()
+	linha_j.add_child(_botao("Jogar", func(): _carregar(destino)))
+	caixa.add_child(linha_j)
 	# NOVO JOGO: apaga o herói e começa do zero (precisa tocar 2 vezes)
 	if cf != null:
 		var linha := CenterContainer.new()

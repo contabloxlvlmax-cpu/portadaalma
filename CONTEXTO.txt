@@ -1589,3 +1589,17 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
   Final bom: Lyra pede para ir, Morvanth canta a Canção da Passagem e toma o lugar do pai na fresta.
 - Arinar: FICAM só Atrasado de Novo, Javalis, Treino de Aparo; SAEM as outras 10 (inclui chefe Vorhal); NOVAS: A Noite das
   Lanternas, Quando a Lança Racha (Edgar trai), O Cabo e o Cesto (Thalion parte pela Ponte Velha).
+
+== 14/12/2026 tarde: TELA INICIAL + LORE REVISADA ==
+- inicio.gd: só UM botão "Jogar" (saiu "Ver a abertura"). Save novo (sem save, ou missão 0 sem "acordou") -> Jogar abre a
+  abertura narrada (tem "Pular ›" pequeno no canto superior direito) -> no fim vai para a guilda. Não pula mais direto para a
+  abertura na 1ª vez que abre o app (abre o menu com música). Teste: teste/teste_inicio_abertura.gd (-s) OK.
+- LORE (doc https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r, revisado): pai = KAEL (decidido); mãe MAREN morta na Noite da Lua
+  Azul ("Salva ele, Kael"), reencontra Kael no final bom e renascem juntos; demi-humano = meio humano meio DEMÔNIO; outras raças:
+  elfos, Escamados (lagartos), Corvinos (meio corvo), orcs. Vilão renomeado (proposta) AZRHAEL, Corvino; estudou 6 anos de magia
+  negra, achou "Soulgate" num livro de demônios; filha LYRA meio demônio, voltou VIVA mas quebrada e muda (só um pedaço da alma);
+  o resto da alma ficou nos 3 corações. Igreja Luminaris persegue todas as raças não humanas. Portão = fundo do ABISMO DO VÉU
+  (norte); caminho gravado na CRIPTA DOS GUARDIÕES (porta secreta no porão da Guilda); Escada dos Mil Nomes sai do Salão do Uivo.
+  Sem "Lanças" e sem rei/rainha. Prólogo = 5 missões (acordar, javalis, aparo, Noite das Lanternas, A Noite em Chamas com
+  mini-chefe Carrasco de Cinzas; Roderic ferido, Thalion em fúria vence) + cena da Cripta (Mirtes entrega o cabo e deixa ele ir).
+  Abertura narrada AINDA usa a lore antiga (Morvanth, portão sob Arinar): reescrever quando aprovar.
