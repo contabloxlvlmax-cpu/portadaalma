@@ -1534,3 +1534,40 @@ Pergunte ao Portão" -> Mirtes -> cartão "Fim do Capítulo 1"). O PAI NÃO TEM 
 - Teste: teste/teste_ambiente.gd (vila, beira do rio, campo, noite) e teste/teste_cenas_amb.gd (guilda e salão).
 - CORRIGIDO: rolagem do menu com o dedo travava depois de 12 px (o "soltar" falso virava fim de toque no Godot).
   Agora o "soltar" depois de arrastar é engolido (o botão não dispara). teste_menu_som arrasta 1 passo por quadro.
+
+== 13/12/2026 (noite): TREINO NO LUGAR, MISSÕES CURTAS, POÇÃO, ITENS, FILTRO DESENHO, ANIMAÇÕES ==
+PEDIDO DO USUÁRIO: passos da vila irritantes; aparo ensinado pelo próprio guarda ali mesmo (só botão de aparar);
+mais missões curtas (Mirtes manda treinar com o guarda); botão de poção; itens e equipamentos funcionais;
+filtro cartoon nas opções; animações mais vivas. O mapa vai ser em ÁREAS ("blocos", como no Warspear): anda até a
+borda e carrega a próxima. Por isso cada missão nova tem "area": "arinar" (tudo dela fica numa área só).
+Pesquisa (Zelda BotW/TotK, Oceanhorn 2): missões curtas e locais com personagem e humor (galinhas = cucco),
+recompensa em toda sessão, missões longas ("side adventures") cruzam áreas; Oceanhorn 2 foi criticado pelo combate
+sem foco e pouco tutorial -> por isso o treino guiado do Roderic.
+- PASSOS: passo_pedra_0..3 novos (bota de couro na pedra, abafado, filtro 70-3800 Hz, -6 dB); todos os passos mais
+  baixos (-15 andando, -13 correndo, -19 agachado) e nunca repete o mesmo som duas vezes. Antigos: sfx_eleven/antigos_v2.
+- TREINO DE APARO (aventura/treino_aparo.gd): passo "evento" com "treino": "Guarda Roderic". Depois da fala ele
+  começa ali (missoes._avancar -> treinar). O Roderic usa as animações av_espada/av_golpe_b do herói (mesmo esqueleto
+  Mixamo, só troca "Heroi/" pelo caminho do esqueleto dele) e uma espada de madeira na mão. controles.limitar(["aparar"])
+  esconde tudo (até o joystick). Golpe: preparo lento com brilho -> desce; aparou = conta (estado.evento "aparo");
+  errou = "Cedo demais!" / "Tarde!". 3º golpe é o av_golpe_b (ler golpe diferente). No fim a fala do Roderic vem sozinha.
+  Cavaleiros agora só na missão "cavaleiros" (MISSOES_CAVALEIROS).
+- ORDEM NOVA (13 missões): acordar, javalis, pastor, aparo, GALINHAS (Dona Carlota, pegar 5 galinhas que fogem de
+  quem chega correndo; ganha 3 ovos), luz_roxa, ERVAS (Doutor Cardo, 4 Erva-de-sangue na beira do rio; ganha 2 poções
+  e ensina o botão), cavaleiros, COURO (Ilma, 3 javalis; ganha Gibão de Couro de Javali), nina, lua_azul, aco, vorhal.
+  Coletar aceita "visual": "galinha"/"erva"/cristal e "acao" (texto do botão).
+- POÇÃO: botão vermelho com número em cima do joystick (controles.gd "pocao"). heroi.beber(): estado "bebendo"
+  (anda devagar), mão esquerda vai à boca (IK de dois ossos em camada_corpo._mao_na_boca), escudo vira para fora,
+  cura no gole (0,55 s) via sinal bebeu -> hud._bebeu -> estado.usar_pocao. Apanhou antes do gole: não gasta.
+  Teclado: tecla de poção de vida usa o mesmo botão.
+- ITENS (scripts/itens.gd PILHAS): consumíveis (ovos, pão, carne, erva: curam) e materiais (couro, cristal: vendem).
+  Ficam em pilha na mochila ({s:"c"/"m", id, n, q}); ícones ui/itens/c_<id>.png. Mochila: Usar / Vender (1 por vez).
+  Espólio (estado.espolio): javali -> carne/couro; cavaleiro -> cristal/pão e 18% uma peça de equipamento.
+  Equipamento: botão "Tirar" (elmo, armadura, anel). Loja: Doutor Cardo vende poção (30 de ouro) em "Falar".
+  Missão pode dar "consumiveis": {"ovos": 3}.
+- FILTRO "DESENHO" (Opções > Estilo: Normal/Desenho): aventura/filtro_desenho.gdshader num quadrado na frente da
+  câmera (graficos._aplicar_estilo): cores em faixas, mais saturação, contorno pela profundidade. config [geral] estilo.
+- ANIMAÇÕES (camada_corpo.gd, só o herói): respiração parado, cabeça OLHA para morador perto (grupo "olhavel") ou
+  inimigo, peito inclina na corrida, peso para trás no preparo e para a frente no corte, cabeça para trás no gole,
+  amassa ao cair e estica ao pular (Efeitos.esmagar aceita força negativa).
+- TESTES: teste/teste_treino.tscn (treino, poção, loja, galinhas, ovos, espólio, mochila; usa Engine.time_scale 0.3
+  porque a máquina de teste roda a 3 FPS), teste_missoes (13 missões), teste/_foto_anim.tscn (fotos; ESTILO=1 = desenho).

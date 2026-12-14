@@ -86,7 +86,37 @@ static func pontos(i) -> float:
 	return (float(i.get("a", 0)) * 2 + float(i.get("d", 0)) * 2 + float(i.get("h", 0)) * 0.3 + float(i.get("v", 0)) * 2) * mult(i)
 
 
+# ---------------------------------------------------------------- consumíveis e materiais (13/12/2026)
+# Item de pilha na mochila: {s: "c" (consumível, dá para usar) ou "m" (material, só vende), id, n, q: quantidade, r: 0}
+const PILHAS := {
+	"ovos": {"s": "c", "n": "Ovos Cozidos", "cura": 0.15, "valor": 4, "desc": "Da Dona Carlota. Cura um pouco de vida."},
+	"pao": {"s": "c", "n": "Pão do Anselmo", "cura": 0.25, "valor": 8, "desc": "Ainda quentinho. Cura um quarto da vida."},
+	"carne": {"s": "c", "n": "Carne de Javali", "cura": 0.3, "valor": 10, "desc": "Assada na fogueira. Cura bastante, mas demora para comer."},
+	"erva": {"s": "c", "n": "Erva-de-sangue", "cura": 0.1, "valor": 6, "desc": "Folha vermelha da beira do rio. Mastigar cura um pouco."},
+	"couro": {"s": "m", "n": "Couro de Javali", "valor": 12, "desc": "Couro grosso. A Ilma paga bem, ou você vende."},
+	"cristal": {"s": "m", "n": "Lasca de Cristal Roxo", "valor": 25, "desc": "Morna e viva. O Mestre Edgar gosta de estudar essas coisas."},
+}
+
+static func pilha(id: String, q := 1) -> Dictionary:
+	var b: Dictionary = PILHAS.get(id, {})
+	return {"s": str(b.get("s", "m")), "id": id, "n": str(b.get("n", id)), "q": q, "r": 0, "l": 1, "u": 0}
+
+
+static func e_pilha(i: Dictionary) -> bool:
+	return i.has("id")
+
+
+static func descricao(i: Dictionary) -> String:
+	return str(PILHAS.get(str(i.get("id", "")), {}).get("desc", ""))
+
+
+static func cura(i: Dictionary) -> float:
+	return float(PILHAS.get(str(i.get("id", "")), {}).get("cura", 0.0))
+
+
 static func valor(i: Dictionary) -> int:
+	if e_pilha(i):
+		return int(PILHAS.get(str(i["id"]), {}).get("valor", 5))
 	return roundi(10 * (1 + int(i["l"])) * (1 + int(i["r"]) * 1.5))
 
 
@@ -107,15 +137,23 @@ static func nome_raridade(i: Dictionary) -> String:
 
 
 static func nome_tipo(s: String) -> String:
+	if s == "c":
+		return "Consumível"
+	if s == "m":
+		return "Material"
 	return str(dados()["tipos"].get(s, s))
 
 
 static func nome(i: Dictionary) -> String:
+	if e_pilha(i):
+		return str(i["n"]) + (" x%d" % int(i["q"]) if int(i.get("q", 1)) > 1 else "")
 	var u := int(i.get("u", 0))
 	return str(i["n"]) + (" +%d" % u if u > 0 else "")
 
 
 static func icone(i: Dictionary) -> Texture2D:
+	if e_pilha(i):
+		return load("res://ui/itens/c_%s.png" % str(i["id"]))
 	var ic: Dictionary = dados()["icones"]
 	var primeira := str(i["n"]).split(" ")[0]
 	var kind := str(ic.get(primeira, {"w": "sword", "h": "helm", "a": "armor", "r": "ring"}[str(i["s"])]))

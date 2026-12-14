@@ -357,6 +357,9 @@ func concluir_missao() -> Dictionary:
 			mochila.append(equip[s])
 		equip[s] = i
 	pocoes[0] = int(pocoes[0]) + int(m.get("pocoes", 0))
+	var cs: Dictionary = m.get("consumiveis", {})
+	for id in cs:
+		dar_item(str(id), int(cs[id]))
 	missao += 1
 	falou_missao = false
 	missao_prog = 0
@@ -400,6 +403,8 @@ func equipar(i: int) -> void:
 		return
 	var it: Dictionary = mochila[i]
 	var s := str(it["s"])
+	if s == "c" or s == "m":
+		return
 	var atual = equip.get(s)
 	mochila.remove_at(i)
 	if atual != null:
@@ -413,8 +418,98 @@ func vender(i: int) -> void:
 	if i < 0 or i >= mochila.size():
 		return
 	ouro += IT.valor(mochila[i])
-	mochila.remove_at(i)
+	# pilha (ovos, couro...): vende um de cada vez
+	if IT.e_pilha(mochila[i]) and int(mochila[i].get("q", 1)) > 1:
+		mochila[i]["q"] = int(mochila[i]["q"]) - 1
+	else:
+		mochila.remove_at(i)
 	mudou.emit()
+
+
+# tira uma peça (elmo, armadura, anel) e guarda na mochila. A espada fica (sem ela não dá para lutar).
+func desequipar(s: String) -> bool:
+	if s == "w" or equip.get(s) == null or mochila.size() >= MOCHILA_MAX:
+		return false
+	mochila.append(equip[s])
+	equip.erase(s)
+	calcular()
+	salvar()
+	mudou.emit()
+	return true
+
+
+# ---------------------------------------------------------------- itens de pilha (comida, ervas, couro...) 13/12/2026
+const MOCHILA_MAX := 24
+
+# põe na mochila (junta com a pilha que já existe). Devolve false se a mochila estiver cheia.
+func dar_item(id: String, q := 1) -> bool:
+	for it in mochila:
+		if str(it.get("id", "")) == id:
+			it["q"] = int(it.get("q", 1)) + q
+			mudou.emit()
+			return true
+	if mochila.size() >= MOCHILA_MAX:
+		return false
+	mochila.append(IT.pilha(id, q))
+	mudou.emit()
+	return true
+
+
+func quantos(id: String) -> int:
+	for it in mochila:
+		if str(it.get("id", "")) == id:
+			return int(it.get("q", 1))
+	return 0
+
+
+# usa um consumível da mochila (cura). Devolve quanto curou (0 = não deu)
+func usar_item(i: int) -> float:
+	if i < 0 or i >= mochila.size():
+		return 0.0
+	var it: Dictionary = mochila[i]
+	if str(it.get("s", "")) != "c" or hp >= hp_max:
+		return 0.0
+	var antes := hp
+	hp = minf(hp + hp_max * IT.cura(it), hp_max)
+	if int(it.get("q", 1)) > 1:
+		it["q"] = int(it["q"]) - 1
+	else:
+		mochila.remove_at(i)
+	mudou.emit()
+	return hp - antes
+
+
+# o que um monstro derrotado deixa cair (além de ouro e XP). Devolve os nomes para mostrar na tela.
+func espolio(tipo: String) -> Array:
+	var nomes: Array = []
+	var tabela: Array = {
+		"javali": [["carne", 0.35], ["couro", 0.3]],
+		"cavaleiro": [["cristal", 0.3], ["pao", 0.2]],
+	}.get(tipo, [])
+	for t in tabela:
+		if randf() < float(t[1]) and dar_item(str(t[0]), 1):
+			nomes.append(str(IT.PILHAS[t[0]]["n"]))
+	# cavaleiro às vezes deixa cair uma peça de equipamento de verdade
+	if tipo == "cavaleiro" and randf() < 0.18 and mochila.size() < MOCHILA_MAX:
+		var peca := IT.gerar(nivel, 0)
+		mochila.append(peca)
+		nomes.append(str(peca["n"]))
+	if not nomes.is_empty():
+		mudou.emit()
+	return nomes
+
+
+# loja (Doutor Cardo): poção de vida por ouro
+const PRECO_POCAO := 30
+
+func comprar_pocao() -> bool:
+	if ouro < PRECO_POCAO:
+		return false
+	ouro -= PRECO_POCAO
+	pocoes[0] = int(pocoes[0]) + 1
+	salvar()
+	mudou.emit()
+	return true
 
 
 func usar_pocao(i := 0) -> bool:

@@ -24,7 +24,53 @@ static func trocar() -> int:
 	return n
 
 
+# ---------------------------------------------------------------- ESTILO (13/12/2026): "Normal" ou "Desenho" (cartoon)
+const ESTILOS := ["Normal", "Desenho"]
+
+static func estilo() -> int:
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	return clampi(int(conf.get_value("geral", "estilo", 0)), 0, 1)
+
+
+static func trocar_estilo() -> int:
+	var n := (estilo() + 1) % ESTILOS.size()
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	conf.set_value("geral", "estilo", n)
+	conf.save("user://config.cfg")
+	return n
+
+
+# põe (ou tira) o quadrado com o filtro na frente da câmera da cena
+static func _aplicar_estilo(arvore: SceneTree) -> void:
+	var cam := arvore.root.get_camera_3d()
+	if cam == null:
+		return
+	var velho := cam.get_node_or_null("filtro_desenho")
+	if estilo() == 0:
+		if velho:
+			velho.queue_free()
+		return
+	if velho:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "filtro_desenho"
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	mi.mesh = q
+	var m := ShaderMaterial.new()
+	m.shader = load("res://aventura/filtro_desenho.gdshader")
+	m.render_priority = 100
+	mi.material_override = m
+	mi.extra_cull_margin = 16384.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(0, 0, -1.0)
+	cam.add_child(mi)
+
+
 static func aplicar(arvore: SceneTree) -> void:
+	_aplicar_estilo(arvore)
 	var n := nivel()
 	var vp := arvore.root
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR

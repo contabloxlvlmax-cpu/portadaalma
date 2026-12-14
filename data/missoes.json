@@ -148,8 +148,8 @@
    "nome": "Treino de Aparo",
    "ouro": 40,
    "xp": 500,
-   "texto": "A Mirtes acha que você ainda é muito ruim de briga. O Guarda Roderic vai te ensinar a aparar golpes.",
-   "local": "Frente da Guilda (Guarda Roderic) e o Campo de treino, depois da Ponte Velha",
+   "texto": "A Mirtes acha que você ainda é muito ruim de briga. O Guarda Roderic vai te treinar ali mesmo, na frente da Guilda.",
+   "local": "Frente da Guilda (Guarda Roderic)",
    "itens": [
     {
      "s": "h",
@@ -164,55 +164,60 @@
     {
      "tipo": "falar",
      "quem": "Guarda Roderic",
-     "obj": "Fale com o Guarda Roderic na frente da Guilda",
+     "obj": "Fale com o Guarda Roderic na porta da Guilda",
      "fala": [
       {
        "q": "Guarda Roderic",
-       "t": "A Mirtes mandou você? Hmpf. Então presta atenção, porque eu só explico uma vez."
+       "t": "A Mirtes mandou você? Hmpf. Pois bem. Fica aí, na minha frente."
+      },
+      {
+       "q": "Thalion",
+       "t": "Aqui? Na frente da Guilda? Todo mundo vai ver!"
       },
       {
        "q": "Guarda Roderic",
-       "t": "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas aparar... aparar vira a luta."
+       "t": "Ótimo. Vergonha ensina rápido."
       },
       {
        "q": "Guarda Roderic",
-       "t": "Aperte o botão de aparar no último instante antes do golpe acertar. Nem antes, nem depois."
+       "t": "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas APARAR... aparar vira a luta."
       },
       {
        "q": "Guarda Roderic",
-       "t": "Se der certo, o inimigo fica tonto e aberto. Aí você bate com tudo."
+       "t": "Vou te atacar com esta espada de madeira. Quando ela DESCER, você bate o escudo nela. Nem antes, nem depois."
       },
       {
        "q": "Guarda Roderic",
-       "t": "No Campo de treino, do outro lado da Ponte Velha, apareceram uns cavaleiros de armadura preta. Ótimos professores."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Apare três golpes deles e volte aqui. Vivo, de preferência."
+       "t": "Sem correr, sem pular, sem bater em mim. Só o escudo. Três aparos e eu te libero."
       }
      ]
     },
     {
      "tipo": "evento",
      "evento": "aparo",
+     "treino": "Guarda Roderic",
      "qtd": 3,
-     "lugar": "Campo de treino",
-     "obj": "Apare golpes no Campo de treino: %d/%d",
+     "lugar": "Frente da Guilda",
+     "obj": "Apare os golpes do Roderic: %d/%d",
      "dica": [
       {
        "q": "Guarda Roderic",
-       "t": "Aparar no último instante, novato! Campo de treino, do outro lado da Ponte Velha."
+       "t": "Volte aqui, novato! O treino ainda não acabou."
       }
      ]
     },
     {
      "tipo": "falar",
      "quem": "Guarda Roderic",
-     "obj": "Volte ao Guarda Roderic",
+     "obj": "Fale com o Guarda Roderic",
      "fala": [
       {
        "q": "Guarda Roderic",
-       "t": "Eu vi daqui de cima. Três aparos! E nem perdeu um braço."
+       "t": "Hah! Três! Meu joelho achou que ia ter que esperar até o inverno."
+      },
+      {
+       "q": "Guarda Roderic",
+       "t": "Lembre: todo golpe avisa antes. O ombro sobe, a lâmina brilha, o corpo para um instante. Leia o aviso."
       },
       {
        "q": "Guarda Roderic",
@@ -220,7 +225,7 @@
       },
       {
        "q": "Guarda Roderic",
-       "t": "Agora sim você parece um aventureiro. Vá contar pra Mirtes."
+       "t": "Agora sim você parece um aventureiro. Ah, e a Dona Carlota estava gritando na praça. Vá ver o que é, antes que ela grite comigo."
       }
      ]
     }
@@ -237,15 +242,129 @@
     },
     {
      "q": "Anciã Mirtes",
-     "t": "Você ainda é muito ruim de briga, Thalion. Fica batendo de olho fechado e reza pro bicho errar."
+     "t": "Você ainda é muito ruim de briga, Thalion. Bate de olho fechado e defende com a cara."
+    },
+    {
+     "q": "Thalion",
+     "t": "Mas eu ganhei, não ganhei?"
     },
     {
      "q": "Anciã Mirtes",
-     "t": "Antes de sair correndo atrás de luz misteriosa, você precisa treinar um pouco."
+     "t": "Ganhou de javali. O que está mexendo naquele pasto não é javali."
     },
     {
      "q": "Anciã Mirtes",
-     "t": "Vá falar com o Guarda Roderic, aqui na frente da Guilda. Ele vai te ensinar a aparar golpes."
+     "t": "Agora você precisa treinar com o guarda da vila. O Roderic, lá na porta da Guilda. Aquele de cara fechada."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Ele foi o melhor espadachim de Arinar, sabia? Dizem que aparava flecha no ar. Eu digo que eram só duas, e uma era de brinquedo."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Se alguém consegue enfiar juízo nesse seu braço, é ele. E não ligue para os gritos: ele gosta de você. Só não sabe mostrar."
+    }
+   ],
+   "area": "arinar"
+  },
+  {
+   "id": "galinhas",
+   "nome": "Fuga das Galinhas",
+   "ouro": 25,
+   "xp": 180,
+   "area": "arinar",
+   "dado_por": "Dona Carlota",
+   "texto": "As cinco galinhas da Dona Carlota fugiram pela vila. Pegue todas antes que alguém as transforme em ensopado.",
+   "local": "Ruas da vila, perto da praça",
+   "consumiveis": {
+    "ovos": 3
+   },
+   "inicio": [
+    {
+     "q": "Dona Carlota",
+     "t": "Menino! Menino da Guilda! Graças aos Antigos!"
+    },
+    {
+     "q": "Dona Carlota",
+     "t": "Minhas galinhas! As cinco! Alguém deixou o portão aberto e elas saíram correndo pela vila."
+    },
+    {
+     "q": "Thalion",
+     "t": "Galinhas? Eu achei que aventureiro lutava com monstro."
+    },
+    {
+     "q": "Dona Carlota",
+     "t": "E quem você acha que bota os ovos do seu café da manhã? Monstro?"
+    },
+    {
+     "q": "Dona Carlota",
+     "t": "Elas são rápidas e bem desconfiadas. Chegue devagar... ou corra mais que elas."
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "coletar",
+     "visual": "galinha",
+     "item": "Galinha",
+     "acao": "Pegar galinha",
+     "qtd": 5,
+     "pontos": [
+      [
+       73.85,
+       78.52
+      ],
+      [
+       80.59,
+       92.81
+      ],
+      [
+       36.71,
+       68.94
+      ],
+      [
+       21.77,
+       73.63
+      ],
+      [
+       66.0,
+       74.5
+      ]
+     ],
+     "lugar": "Ruas da vila",
+     "obj": "Galinhas pegas: %d/%d",
+     "fala_inicio": [
+      {
+       "q": "Thalion",
+       "t": "Lá está uma! Ela me viu... e já está fugindo."
+      },
+      {
+       "q": "Thalion",
+       "t": "Galinha esperta. Vou ter que chegar de mansinho."
+      }
+     ]
+    },
+    {
+     "tipo": "falar",
+     "quem": "Dona Carlota",
+     "obj": "Devolva as galinhas para a Dona Carlota, na praça",
+     "fala": [
+      {
+       "q": "Dona Carlota",
+       "t": "Minhas meninas! Todas as cinco! Olha a Pintada, toda descabelada..."
+      },
+      {
+       "q": "Thalion",
+       "t": "Uma delas me bicou três vezes."
+      },
+      {
+       "q": "Dona Carlota",
+       "t": "Essa é a Rainha. Ela bica até o Roderic."
+      },
+      {
+       "q": "Dona Carlota",
+       "t": "Tome uns ovos cozidos pela viagem, meu filho. Cura fome e machucado pequeno. Estão na sua mochila."
+      }
+     ]
     }
    ]
   },
@@ -328,7 +447,11 @@
    "inicio": [
     {
      "q": "Anciã Mirtes",
-     "t": "O Roderic me contou: três aparos seguidos. Hm. Nada mal."
+     "t": "O Roderic me contou: três aparos seguidos. E a Carlota anda dizendo que você é o melhor pegador de galinha da vila."
+    },
+    {
+     "q": "Anciã Mirtes",
+     "t": "Hm. Nada mal para quem dormiu até o meio-dia no dia do alistamento."
     },
     {
      "q": "Anciã Mirtes",
@@ -337,6 +460,97 @@
     {
      "q": "Anciã Mirtes",
      "t": "Vá lá dar uma olhada. Mas olhe com os olhos, não com as mãos."
+    }
+   ]
+  },
+  {
+   "id": "ervas",
+   "nome": "Ervas para o Doutor",
+   "ouro": 20,
+   "xp": 260,
+   "area": "arinar",
+   "dado_por": "Doutor Cardo",
+   "pocoes": 2,
+   "texto": "O Doutor Cardo precisa de Erva-de-sangue para fazer poções. Ela cresce na beira do rio, do lado da vila.",
+   "local": "Beira do rio, do lado de cá da Ponte Velha",
+   "inicio": [
+    {
+     "q": "Doutor Cardo",
+     "t": "Thalion! Espere. O Edgar me mostrou os seus fragmentos de cristal."
+    },
+    {
+     "q": "Doutor Cardo",
+     "t": "Se essas coisas corrompem tudo o que tocam, você vai voltar machucado. Muito machucado."
+    },
+    {
+     "q": "Doutor Cardo",
+     "t": "Preciso fazer poções. E para isso preciso de Erva-de-sangue: uma folhinha vermelha que nasce na beira do rio."
+    },
+    {
+     "q": "Doutor Cardo",
+     "t": "Traga quatro. Não arranque pela raiz, senão não nasce mais! Ou nasce torta. Pior ainda."
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "coletar",
+     "visual": "erva",
+     "item": "Erva-de-sangue",
+     "acao": "Colher",
+     "qtd": 4,
+     "pontos": [
+      [
+       44.0,
+       138.0
+      ],
+      [
+       70.0,
+       139.0
+      ],
+      [
+       86.0,
+       136.0
+      ],
+      [
+       100.0,
+       131.0
+      ]
+     ],
+     "lugar": "Beira do rio",
+     "obj": "Erva-de-sangue: %d/%d",
+     "fala_inicio": [
+      {
+       "q": "Thalion",
+       "t": "Folhas vermelhas, bem na beira da água... Igualzinho o doutor falou."
+      }
+     ]
+    },
+    {
+     "tipo": "falar",
+     "quem": "Doutor Cardo",
+     "obj": "Leve as ervas ao Doutor Cardo, na praça",
+     "fala": [
+      {
+       "q": "Doutor Cardo",
+       "t": "Ótimo, ótimo. Folhas inteiras, raiz no chão. Você leva jeito para herbalista."
+      },
+      {
+       "q": "Doutor Cardo",
+       "t": "Pronto, duas poções fresquinhas. Vermelhas como a erva."
+      },
+      {
+       "q": "Doutor Cardo",
+       "t": "Na luta, toque no frasco vermelho que fica em cima do seu joystick. Você bebe na hora."
+      },
+      {
+       "q": "Doutor Cardo",
+       "t": "Mas cuidado: beber leva um instante. Se apanhar no meio do gole, perde o gole. Beba quando o inimigo der espaço."
+      },
+      {
+       "q": "Doutor Cardo",
+       "t": "E quando acabarem, passe aqui. Eu vendo mais. Barato! Bom... quase barato."
+      }
+     ]
     }
    ]
   },
@@ -386,6 +600,80 @@
       {
        "q": "Anciã Mirtes",
        "t": "Aqui está a sua recompensa."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "couro",
+   "nome": "Couro Para a Ilma",
+   "ouro": 30,
+   "xp": 350,
+   "area": "arinar",
+   "dado_por": "Ilma, a Tecelã",
+   "texto": "A Ilma quer fazer um gibão de couro para você. Traga o couro de 3 javalis corrompidos do Pasto da Ribeira.",
+   "local": "Pasto da Ribeira (javalis) e depois a praça (Ilma)",
+   "itens": [
+    {
+     "s": "a",
+     "n": "Gibão de Couro de Javali",
+     "a": 0,
+     "d": 9,
+     "h": 45,
+     "v": 0,
+     "r": 1
+    }
+   ],
+   "inicio": [
+    {
+     "q": "Ilma, a Tecelã",
+     "t": "Olha só você, todo arranhado de cavaleiro. Essa túnica da Guilda não segura nem espinho."
+    },
+    {
+     "q": "Ilma, a Tecelã",
+     "t": "Eu faço um gibão de couro para você. Couro de javali é duro que só ele."
+    },
+    {
+     "q": "Ilma, a Tecelã",
+     "t": "Traga o couro de três daqueles javalis do pasto. Os corrompidos têm o couro mais grosso. Não pergunte por quê."
+    }
+   ],
+   "passos": [
+    {
+     "tipo": "caca",
+     "alvo_tipo": "javali",
+     "alvo": "Couro de Javali",
+     "qtd": 3,
+     "lugar": "Pasto da Ribeira",
+     "obj": "Couro de javali: %d/%d",
+     "dica": [
+      {
+       "q": "Ilma, a Tecelã",
+       "t": "Três couros de javali, meu bem. O pasto fica depois da Ponte Velha, a leste."
+      }
+     ]
+    },
+    {
+     "tipo": "falar",
+     "quem": "Ilma, a Tecelã",
+     "obj": "Leve o couro para a Ilma, na praça",
+     "fala": [
+      {
+       "q": "Ilma, a Tecelã",
+       "t": "Que couro bonito! Fedido, mas bonito."
+      },
+      {
+       "q": "Ilma, a Tecelã",
+       "t": "Pronto. Costura dupla, reforço no ombro e um bolso secreto para guardar ovo cozido."
+      },
+      {
+       "q": "Thalion",
+       "t": "Como a senhora sabe dos ovos?"
+      },
+      {
+       "q": "Ilma, a Tecelã",
+       "t": "A Carlota conta tudo para todo mundo, querido. Vista e vá se exibir."
       }
      ]
     }

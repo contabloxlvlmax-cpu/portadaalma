@@ -349,6 +349,7 @@ func _moradores() -> void:
 			continue
 		var no: Node3D = cena.instantiate()
 		add_child(no)
+		no.add_to_group("olhavel")
 		_cores_vertice(no)
 		var x := float(d["x"])
 		var z := float(d["z"])

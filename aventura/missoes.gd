@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 				break
 		if not perto.is_empty() and _pegar_de != perto:
 			_pegar_de = perto
-			hud.mostrar_interacao("Pegar", func(): _pegar(perto))
+			hud.mostrar_interacao(str(p.get("acao", "Pegar")), func(): _pegar(perto))
 		elif perto.is_empty() and not _pegar_de.is_empty():
 			_pegar_de = []
 			hud.esconder_interacao()
@@ -91,6 +91,10 @@ func conversar_com(nome: String) -> bool:
 		hud.cena_terminar()
 		ocupado = false
 		return true
+	# treino com um morador (ex.: aparo com o Roderic): falar com ele começa (ou recomeça) o treino
+	if tipo == "evento" and str(p.get("treino", "")) == nome:
+		await treinar(p)
+		return true
 	# quem deu a missão repete a dica enquanto ela não acaba
 	var dica: Array = p.get("dica", [])
 	if tipo in ["caca", "evento", "coletar"] and not dica.is_empty() and str(dica[0].get("q", "")) == nome:
@@ -110,6 +114,8 @@ func quer_falar(nome: String) -> bool:
 		return estado.quem_da() == nome
 	var p: Dictionary = estado.passo_atual()
 	if str(p.get("tipo", "")) == "falar" and str(p.get("quem", "")) == nome:
+		return true
+	if str(p.get("treino", "")) == nome:
 		return true
 	var dica: Array = p.get("dica", [])
 	return not dica.is_empty() and str(dica[0].get("q", "")) == nome
@@ -139,8 +145,14 @@ func _avancar() -> void:
 	if fim:
 		await concluir()
 	else:
-		hud.faixa_grande("Novo objetivo", estado.texto_objetivo(), "missao")
 		var p: Dictionary = estado.passo_atual()
+		if p.has("treino") and npcs.has(str(p["treino"])):
+			# o treino começa ali mesmo, logo depois da explicação (sem ir para longe)
+			hud.cena_terminar()
+			ocupado = false
+			treinar.call_deferred(p)
+			return
+		hud.faixa_grande("Novo objetivo", estado.texto_objetivo(), "missao")
 		if str(p.get("tipo", "")) == "coletar" and p.has("fala_inicio"):
 			pass   # as falas aparecem quando ele chega perto dos fragmentos
 
@@ -189,6 +201,8 @@ func _atualizar_marca() -> void:
 		var p: Dictionary = estado.passo_atual()
 		if str(p.get("tipo", "")) == "falar" and not p.has("script"):
 			alvo = npcs.get(str(p.get("quem", "")))
+		elif p.has("treino") and not ocupado:
+			alvo = npcs.get(str(p["treino"]))
 	if alvo != _marca_de or (_marca and _marca.text != sinal):
 		if _marca and is_instance_valid(_marca):
 			_marca.queue_free()
@@ -231,9 +245,12 @@ func _atualizar_cristais(delta: float) -> void:
 					continue
 				var x := float(pts[i][0])
 				var z := float(pts[i][1])
-				var no := _cristal()
+				var visual := str(p.get("visual", "cristal"))
+				var no: Node3D = _galinha() if visual == "galinha" else (_erva() if visual == "erva" else _cristal())
+				no.set_meta("visual", visual)
 				add_child(no)
 				no.global_position = Vector3(x, float(altura.call(x, z)) + 0.05, z)
+				no.set_meta("casa", no.global_position)
 				_cristais.append([i, no])
 			_falou_inicio = false
 	for c in _cristais:
@@ -241,6 +258,8 @@ func _atualizar_cristais(delta: float) -> void:
 		if is_instance_valid(no) and no.visible:
 			var mt: StandardMaterial3D = no.get_child(0).get_meta("mat")
 			mt.emission_energy_multiplier = 0.7 + 0.6 * (0.5 + 0.5 * sin(_t * 2.2 + float(c[0])))
+			if str(no.get_meta("visual", "")) == "galinha":
+				_mexer_galinha(no, float(c[0]), delta)
 	# a primeira vez que chega perto dos fragmentos, o Thalion comenta
 	if chave != "" and not _falou_inicio and not ocupado and p.has("fala_inicio") and heroi and not heroi.em_cena \
 			and _t - _desde_cristais > 4.0:
@@ -329,6 +348,188 @@ func _cristal() -> Node3D:
 	return raiz
 
 
+# ---------------------------------------------------------------- galinha da Dona Carlota (foge se você chegar correndo)
+func _galinha() -> Node3D:
+	var raiz := Node3D.new()
+	var pivo := Node3D.new()
+	raiz.add_child(pivo)
+	var branca := StandardMaterial3D.new()
+	branca.albedo_color = Color(0.97, 0.95, 0.9)
+	branca.roughness = 0.9
+	pivo.set_meta("mat", branca)
+	var vermelha := StandardMaterial3D.new()
+	vermelha.albedo_color = Color(0.9, 0.15, 0.12)
+	var laranja := StandardMaterial3D.new()
+	laranja.albedo_color = Color(1.0, 0.62, 0.15)
+	var corpo := MeshInstance3D.new()
+	var esf := SphereMesh.new()
+	esf.radius = 0.2
+	esf.height = 0.34
+	corpo.mesh = esf
+	corpo.material_override = branca
+	corpo.position = Vector3(0, 0.26, 0)
+	corpo.scale = Vector3(0.9, 1.0, 1.15)
+	pivo.add_child(corpo)
+	var cabeca := MeshInstance3D.new()
+	var ec := SphereMesh.new()
+	ec.radius = 0.1
+	ec.height = 0.2
+	cabeca.mesh = ec
+	cabeca.material_override = branca
+	cabeca.position = Vector3(0, 0.46, 0.15)
+	pivo.add_child(cabeca)
+	var crista := MeshInstance3D.new()
+	var bc := BoxMesh.new()
+	bc.size = Vector3(0.03, 0.08, 0.1)
+	crista.mesh = bc
+	crista.material_override = vermelha
+	crista.position = Vector3(0, 0.56, 0.15)
+	pivo.add_child(crista)
+	var bico := MeshInstance3D.new()
+	var cb := CylinderMesh.new()
+	cb.top_radius = 0.0
+	cb.bottom_radius = 0.035
+	cb.height = 0.08
+	bico.mesh = cb
+	bico.material_override = laranja
+	bico.rotation.x = PI * 0.5
+	bico.position = Vector3(0, 0.45, 0.27)
+	pivo.add_child(bico)
+	var rabo := MeshInstance3D.new()
+	var br := BoxMesh.new()
+	br.size = Vector3(0.05, 0.18, 0.12)
+	rabo.mesh = br
+	rabo.material_override = branca
+	rabo.position = Vector3(0, 0.38, -0.2)
+	rabo.rotation.x = -0.5
+	pivo.add_child(rabo)
+	for lado in [-1.0, 1.0]:
+		var perna := MeshInstance3D.new()
+		var cp := CylinderMesh.new()
+		cp.top_radius = 0.012
+		cp.bottom_radius = 0.012
+		cp.height = 0.14
+		perna.mesh = cp
+		perna.material_override = laranja
+		perna.position = Vector3(0.06 * lado, 0.07, 0.0)
+		pivo.add_child(perna)
+		var asa := MeshInstance3D.new()
+		var ba := BoxMesh.new()
+		ba.size = Vector3(0.03, 0.14, 0.22)
+		asa.mesh = ba
+		asa.material_override = branca
+		asa.position = Vector3(0.18 * lado, 0.28, -0.02)
+		asa.name = "asa_e" if lado < 0.0 else "asa_d"
+		pivo.add_child(asa)
+	return raiz
+
+
+func _mexer_galinha(no: Node3D, semente: float, delta: float) -> void:
+	var pivo := no.get_child(0) as Node3D
+	var casa: Vector3 = no.get_meta("casa")
+	var h := heroi.global_position
+	var para := no.global_position - h
+	para.y = 0.0
+	var d := para.length()
+	var correndo := Vector2(heroi.velocity.x, heroi.velocity.z).length() > 3.2
+	var vel := 0.0
+	var dir := Vector3.ZERO
+	if d < 6.5 and correndo:
+		# chegou correndo: ela dispara e bate as asas
+		dir = para.normalized()
+		vel = 4.6
+	elif d < 3.0:
+		# chegando de mansinho: ela só dá uns passinhos desconfiados
+		dir = para.normalized()
+		vel = 0.7
+	else:
+		# passeia ciscando em volta de casa
+		var alvo := casa + Vector3(sin(_t * 0.4 + semente * 2.0), 0.0, cos(_t * 0.33 + semente)) * 1.5
+		var pa := alvo - no.global_position
+		pa.y = 0.0
+		if pa.length() > 0.2:
+			dir = pa.normalized()
+			vel = 0.5
+	var novo := no.global_position + dir * vel * delta
+	# não sai de perto de casa (assim dá para encurralar)
+	var de_casa := novo - casa
+	de_casa.y = 0.0
+	if de_casa.length() > 4.0:
+		novo = casa + de_casa.limit_length(4.0)
+	if altura.is_valid():
+		novo.y = float(altura.call(novo.x, novo.z)) + 0.05
+	no.global_position = novo
+	if vel > 0.1:
+		no.rotation.y = lerp_angle(no.rotation.y, atan2(dir.x, dir.z), clampf(delta * 10.0, 0.0, 1.0))
+	# pulinhos e asas
+	var bater := 1.0 if vel > 2.0 else 0.0
+	pivo.position.y = absf(sin(_t * (18.0 if vel > 2.0 else 5.0) + semente)) * (0.12 if vel > 2.0 else 0.02)
+	for n in ["asa_e", "asa_d"]:
+		var asa := pivo.get_node_or_null(n) as Node3D
+		if asa:
+			asa.rotation.z = (sin(_t * 30.0) * 0.8 * bater) * (1.0 if n == "asa_d" else -1.0)
+	# bicando o chão quando está calma
+	pivo.rotation.x = 0.0 if vel > 0.3 else maxf(sin(_t * 2.0 + semente * 3.0), 0.0) * 0.5
+
+
+# ---------------------------------------------------------------- erva-de-sangue (folhas vermelhas na beira do rio)
+func _erva() -> Node3D:
+	var raiz := Node3D.new()
+	var pivo := Node3D.new()
+	raiz.add_child(pivo)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.1, 0.15)
+	mat.emission_enabled = true
+	mat.emission = Color(0.9, 0.1, 0.12)
+	mat.emission_energy_multiplier = 0.6
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	pivo.set_meta("mat", mat)
+	var caule := StandardMaterial3D.new()
+	caule.albedo_color = Color(0.25, 0.45, 0.18)
+	for i in 6:
+		var folha := MeshInstance3D.new()
+		var pr := PrismMesh.new()
+		pr.size = Vector3(0.14, 0.34, 0.02)
+		folha.mesh = pr
+		folha.material_override = mat
+		var ang := TAU * float(i) / 6.0
+		folha.position = Vector3(sin(ang) * 0.08, 0.2, cos(ang) * 0.08)
+		folha.rotation = Vector3(cos(ang) * 0.5, ang, -sin(ang) * 0.5)
+		pivo.add_child(folha)
+	var hast := MeshInstance3D.new()
+	var ch := CylinderMesh.new()
+	ch.top_radius = 0.012
+	ch.bottom_radius = 0.02
+	ch.height = 0.3
+	hast.mesh = ch
+	hast.material_override = caule
+	hast.position.y = 0.15
+	pivo.add_child(hast)
+	# brilho vermelho no chão, para achar no meio do mato
+	var chao := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.3, 1.3)
+	q.orientation = PlaneMesh.FACE_Y
+	chao.mesh = q
+	var mc := StandardMaterial3D.new()
+	mc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mc.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.9, 0.15, 0.15, 0.35))
+	gr.set_color(1, Color(0.9, 0.15, 0.15, 0.0))
+	g.gradient = gr
+	mc.albedo_texture = g
+	chao.material_override = mc
+	chao.position.y = 0.03
+	raiz.add_child(chao)
+	return raiz
+
+
 func _pegar(c: Array) -> void:
 	if ocupado or not is_instance_valid(c[1]):
 		return
@@ -340,7 +541,13 @@ func _pegar(c: Array) -> void:
 	no.visible = false
 	no.queue_free()
 	_cristais.erase(c)
-	Efeitos.faiscas(pos + Vector3.UP * 0.4, Color(0.75, 0.45, 1.0), 24, 1.0)
+	match str(no.get_meta("visual", "cristal")):
+		"galinha":
+			Efeitos.faiscas(pos + Vector3.UP * 0.4, Color(1.0, 0.97, 0.9), 26, 0.8)    # penas!
+		"erva":
+			Efeitos.faiscas(pos + Vector3.UP * 0.3, Color(1.0, 0.35, 0.3), 14, 0.5)
+		_:
+			Efeitos.faiscas(pos + Vector3.UP * 0.4, Color(0.75, 0.45, 1.0), 24, 1.0)
 	if hud.has_method("_tocar_som_ui"):
 		hud._tocar_som_ui("item", -3.0)
 	var antes: int = estado.missao_estado
@@ -350,3 +557,34 @@ func _pegar(c: Array) -> void:
 		hud.faixa_grande("Objetivo cumprido!", estado.texto_objetivo(), "missao")
 	elif txt != "":
 		hud.mostrar_aviso(txt)
+
+
+# ---------------------------------------------------------------- treino ali mesmo com o morador (aventura/treino_aparo.gd)
+var treino: Node = null
+
+func treinar(p: Dictionary) -> void:
+	var npc: Node3D = npcs.get(str(p.get("treino", "")))
+	if npc == null or treino != null:
+		return
+	ocupado = true
+	if hud.has_method("esconder_interacao"):
+		hud.esconder_interacao()
+	treino = preload("res://aventura/treino_aparo.gd").new()
+	treino.roderic = npc
+	treino.heroi = heroi
+	treino.hud = hud
+	treino.camera = camera
+	treino.qtd = int(p.get("qtd", 3))
+	treino.feitos = estado.missao_prog
+	var id_passo := str(estado.missao_atual().get("id", "")) + "." + str(estado.missao_estado)
+	treino.ainda_vale = func() -> bool: return str(estado.missao_atual().get("id", "")) + "." + str(estado.missao_estado) == id_passo
+	add_child(treino)
+	await treino.terminou
+	treino.queue_free()
+	treino = null
+	ocupado = false
+	# os aparos já contaram (hud.evento); o próximo passo é falar com ele: a conversa vem na hora
+	var p2: Dictionary = estado.passo_atual() if not estado.precisa_quadro() else {}
+	if str(p2.get("tipo", "")) == "falar" and npcs.has(str(p2.get("quem", ""))):
+		await get_tree().create_timer(0.4).timeout
+		await conversar_com(str(p2["quem"]))

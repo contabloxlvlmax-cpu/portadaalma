@@ -100,6 +100,10 @@ func montar(h: CharacterBody3D, cam: Node3D, ciclo_: Node = null, lugar := "") -
 	controles.camera = camera
 	controles.botao.connect(_botao)
 	add_child(controles)
+	# poção de vida: o herói bebe (animação) e no gole o estado cura e gasta a poção
+	if "pode_beber" in heroi:
+		heroi.pode_beber = _pode_beber
+		heroi.bebeu.connect(_bebeu)
 	controle = preload("res://aventura/controle_fisico.gd").new()
 	controle.hud = self
 	add_child(controle)
@@ -359,7 +363,30 @@ func _botao_pocao(linha: Control, i: int, cor: Color) -> Label:
 	return l
 
 
+func _pode_beber() -> String:
+	if estado == null:
+		return "Sem poções"
+	if int(estado.pocoes[0]) <= 0:
+		return "Sem poções de vida"
+	if estado.hp >= estado.hp_max:
+		return "A vida já está cheia"
+	return ""
+
+
+func _bebeu() -> void:
+	if estado == null:
+		return
+	var antes: float = estado.hp
+	if estado.usar_pocao(0):
+		mostrar_aviso("+%d de vida" % roundi(estado.hp - antes))
+		_atualizar_textos()
+
+
 func _usar_pocao(i := 0) -> void:
+	# poção de vida: o herói bebe com animação (se ele estiver na cena)
+	if i == 0 and heroi and heroi.has_method("beber"):
+		heroi.beber()
+		return
 	if estado.usar_pocao(i):
 		mostrar_aviso("+%d de %s" % [roundi((estado.hp_max if i == 0 else estado.mp_max) * 0.4), "vida" if i == 0 else "mana"])
 	elif int(estado.pocoes[i]) <= 0:
@@ -377,6 +404,8 @@ func _atualizar_textos() -> void:
 		_ouro_vis = float(estado.ouro)
 		ouro_lbl.text = str(estado.ouro)
 	pocao_lbl.text = str(estado.pocoes[0])
+	if controles:
+		controles.pocoes = int(estado.pocoes[0])
 	pocao_mana_lbl.text = str(estado.pocoes[1])
 	missao_t2.text = estado.texto_objetivo()
 	var m: Dictionary = estado.missao_atual()
@@ -1042,6 +1071,7 @@ func _input(ev: InputEvent) -> void:
 
 
 func abrir_menu(aba := "") -> void:
+	esconder_interacao()          # o botão "Falar" não fica por cima do menu
 	if aba != "":
 		aba_atual = aba
 	if estado == null and not aba_atual in ["opcoes", "mapa", "controle", "pc"]:
@@ -1170,6 +1200,12 @@ func _slot_item(it, tam := 88.0, selecionado := false) -> Control:
 		ic.size = Vector2(tam * 0.64, tam * 0.64)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(ic)
+		if IT.e_pilha(it):
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			if int(it.get("q", 1)) > 1:
+				var q := _rotulo("%d" % int(it["q"]), 20, MARFIM, true, 5)
+				q.position = Vector2(tam - 30, tam - 30)
+				c.add_child(q)
 		if int(it.get("u", 0)) > 0:
 			var u := _rotulo("+%d" % int(it["u"]), 16, Color(1, 0.9, 0.5), false, 4)
 			u.position = Vector2(tam - 34, 4)
@@ -1227,16 +1263,34 @@ func _aba_mochila() -> void:
 	dir.add_child(linha_ouro)
 	if sel_mochila >= 0 and sel_mochila < estado.mochila.size():
 		var it2: Dictionary = estado.mochila[sel_mochila]
-		dir.add_child(_ficha_item(it2, estado.equip.get(str(it2["s"]))))
+		var pilha: bool = IT.e_pilha(it2)
+		dir.add_child(_ficha_pilha(it2) if pilha else _ficha_item(it2, estado.equip.get(str(it2["s"]))))
 		var i_sel := sel_mochila
 		var bts := HBoxContainer.new()
 		bts.add_theme_constant_override("separation", 10)
-		var be := _botao_texto("Equipar", "icone_equipamento", func():
-			estado.equipar(i_sel)
-			sel_mochila = -1
-			_mostrar_aba())
-		be.custom_minimum_size = Vector2(200, 60)
-		bts.add_child(be)
+		if not pilha:
+			var be := _botao_texto("Equipar", "icone_equipamento", func():
+				estado.equipar(i_sel)
+				_tocar_som_ui("item", -6.0)
+				sel_mochila = -1
+				_mostrar_aba())
+			be.custom_minimum_size = Vector2(200, 60)
+			bts.add_child(be)
+		elif str(it2.get("s", "")) == "c":
+			var bu := _botao_texto("Usar", "icone_vida", func():
+				var curou: float = estado.usar_item(i_sel)
+				if curou > 0.0:
+					_tocar_som_ui("item", -6.0)
+					mostrar_aviso("+%d de vida" % roundi(curou))
+					if heroi:
+						Efeitos.faiscas(heroi.global_position + Vector3.UP, Color(0.45, 1.0, 0.5), 16, 0.5)
+				else:
+					mostrar_aviso("A vida já está cheia")
+				if i_sel >= estado.mochila.size() or not IT.e_pilha(estado.mochila[i_sel]) or str(estado.mochila[i_sel].get("id", "")) != str(it2.get("id", "")):
+					sel_mochila = -1
+				_mostrar_aba())
+			bu.custom_minimum_size = Vector2(200, 60)
+			bts.add_child(bu)
 		var bv := _botao_texto("Vender %d" % IT.valor(it2), "icone_ouro", func():
 			estado.vender(i_sel)
 			sel_mochila = -1
@@ -1245,11 +1299,31 @@ func _aba_mochila() -> void:
 		bts.add_child(bv)
 		dir.add_child(bts)
 	else:
-		var info := _rotulo("A mochila está vazia. Os itens que caírem dos monstros aparecem aqui." if estado.mochila.is_empty()
-			else "Toque num item para ver, equipar ou vender.", 22, Color(0.9, 0.86, 0.78), false, 0)
+		var info := _rotulo("A mochila está vazia. O que os monstros deixarem cair e as recompensas das missões aparecem aqui." if estado.mochila.is_empty()
+			else "Toque num item para ver, usar, equipar ou vender.", 22, Color(0.9, 0.86, 0.78), false, 0)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.custom_minimum_size = Vector2(400, 0)
 		dir.add_child(info)
+
+
+func _ficha_pilha(it: Dictionary) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var n := _rotulo(IT.nome(it), 26, MARFIM, true, 5)
+	v.add_child(n)
+	v.add_child(_rotulo(IT.nome_tipo(str(it["s"])), 20, Color(0.85, 0.8, 0.7), false, 0))
+	var d := _rotulo(IT.descricao(it), 21, Color(0.9, 0.86, 0.78), false, 0)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size = Vector2(400, 0)
+	v.add_child(d)
+	if IT.cura(it) > 0.0 and estado:
+		var l := HBoxContainer.new()
+		var ic := _img("icone_vida")
+		ic.custom_minimum_size = Vector2(26, 26)
+		l.add_child(ic)
+		l.add_child(_rotulo("Cura  %d de vida" % roundi(float(estado.hp_max) * IT.cura(it)), 22, Color(0.6, 1.0, 0.6), false, 0))
+		v.add_child(l)
+	return v
 
 
 func _ficha_item(it: Dictionary, atual) -> Control:
@@ -1327,6 +1401,22 @@ func _aba_equipamento() -> void:
 		t.add_child(nl)
 		if it != null:
 			t.add_child(_rotulo(IT.texto_atributos(it), 16, Color(0.8, 0.8, 0.8), false, 0))
+			if s[0] != "w":
+				# tocar na peça tira e guarda na mochila (para trocar por outra)
+				var bt := Button.new()
+				bt.text = "Tirar"
+				bt.focus_mode = Control.FOCUS_NONE
+				bt.custom_minimum_size = Vector2(90, 34)
+				bt.add_theme_font_override("font", fonte_texto)
+				bt.add_theme_font_size_override("font_size", 18)
+				var slot_s: String = s[0]
+				bt.pressed.connect(func():
+					if estado.desequipar(slot_s):
+						_tocar_som_ui("item", -8.0)
+					else:
+						mostrar_aviso("A mochila está cheia")
+					_mostrar_aba())
+				t.add_child(bt)
 		cel.add_child(t)
 		g.add_child(cel)
 	var dir := VBoxContainer.new()
@@ -1944,6 +2034,10 @@ func _aba_opcoes() -> void:
 		gr.aplicar(get_tree())
 		Efeitos.ler_opcoes()
 		_mostrar_aba()))
+	v.add_child(_botao_texto("Estilo: " + gr.ESTILOS[gr.estilo()], "icone_lupa", func():
+		gr.trocar_estilo()
+		gr.aplicar(get_tree())
+		_mostrar_aba()))
 	v.add_child(_botao_texto("Tremor da câmera: " + ("Sim" if Efeitos.tremor_ligado else "Não"), "icone_lupa", func():
 		Efeitos.trocar_opcao("tremor")
 		_mostrar_aba()))
@@ -2312,6 +2406,8 @@ var _texto_inter := ""
 func mostrar_interacao(texto: String, acao: Callable) -> void:
 	if dialogo and dialogo.ativo:
 		return
+	if menu and menu.visible:
+		return
 	if _botao_inter == null:
 		_botao_inter = Button.new()
 		_botao_inter.focus_mode = Control.FOCUS_NONE
@@ -2372,6 +2468,11 @@ func abateu(tipo: String) -> void:
 		return
 	var antes: int = estado.missao_estado
 	_contou(estado.abateu(tipo), antes)
+	# o que o monstro deixou cair (carne, couro, cristal, às vezes uma peça de equipamento)
+	if estado.has_method("espolio"):
+		var caiu: Array = estado.espolio(tipo)
+		for k in caiu.size():
+			get_tree().create_timer(0.5 + 0.7 * k).timeout.connect(func(): mostrar_aviso("+ " + str(caiu[k])))
 
 
 # algo que o herói fez e que pode contar para a missão (ex.: "aparo")

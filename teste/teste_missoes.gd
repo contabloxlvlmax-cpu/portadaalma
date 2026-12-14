@@ -1,5 +1,5 @@
 extends SceneTree
-# Joga as missões 2 a 10 sozinho na vila (a 1, o juramento, já é testada no teste_prologo).
+# Joga as missões 2 a 13 sozinho na vila (a 1, o juramento, já é testada no teste_prologo).
 # Aceita no quadro, conta abates/aparos pelo hud, teletransporta até lugares/cristais/moradores e passa as falas.
 # A Mirtes fica na Guilda: aqui um "boneco" faz o papel dela perto do herói (a Guilda é testada à parte: FASE=guilda).
 # godot --path . --rendering-driver opengl3 -s res://teste/teste_missoes.gd
@@ -64,6 +64,13 @@ func _process(d: float) -> bool:
 			var linha := ""
 			if hud.dialogo.has_method("_avancar"):
 				hud.dialogo._avancar()
+		return false
+	# treino com o Roderic (aparo): o robô "apara" contando direto pelo hud
+	if mis.treino != null:
+		espera -= d
+		if espera <= 0.0:
+			espera = 0.4
+			hud.evento("aparo")
 		return false
 	if mis.ocupado or heroi.em_cena:
 		return false
@@ -177,8 +184,8 @@ func _fim(erro: String) -> bool:
 		printerr("MISSOES equipamento: ", ", ".join(PackedStringArray([str(eq.get("w", {}).get("n", "-")), str(eq.get("h", {}).get("n", "-")), str(eq.get("a", {}).get("n", "-")), str(eq.get("r", {}).get("n", "-"))])), " | nível ", est.nivel, " | ouro ", est.ouro, " | poções ", est.pocoes)
 	if not falhas.is_empty():
 		printerr("MISSOES problemas: ", falhas)
-	if erro == "" and est and est.missao == 10 and falhas.is_empty():
-		printerr("TESTE MISSOES OK (10 missões, nenhum passo travou)")
+	if erro == "" and est and est.missao == est.missoes.size() and falhas.is_empty():
+		printerr("TESTE MISSOES OK (" + str(est.missoes.size()) + " missões, nenhum passo travou)")
 	else:
 		printerr("TESTE MISSOES FALHOU: ", erro, " missão ", est.missao if est else -1)
 	return true

@@ -366,7 +366,8 @@ func piscar(no: Node, dur := AJ.FLASH_DUR, forca := AJ.FLASH_FORCA, cor := Color
 
 
 func esmagar(visual: Node3D, forca := AJ.ESMAGAR) -> void:
-	if visual == null or forca <= 0.0:
+	# forca > 0 amassa (achata e alarga); < 0 estica (pulo)
+	if visual == null or is_zero_approx(forca):
 		return
 	var base: Vector3 = visual.get_meta("_escala") if visual.has_meta("_escala") else visual.scale
 	visual.set_meta("_escala", base)

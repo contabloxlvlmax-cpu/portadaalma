@@ -12,6 +12,15 @@ const OSSOS_TORCAO := ["Spine", "Spine1", "Spine2"]
 
 var torcao := 0.0
 var peso_escudo := 0.0
+# (13/12/2026) "vida" por cima das animações (só o herói liga):
+var olhar := Vector2.ZERO     # cabeça vira para (yaw, pitch) em radianos: olha NPC, inimigo, coisa perto
+var inclinar := 0.0           # peito para a frente (+) / para trás (-): corrida, golpe entrando, preparo
+var respirar := 0.0           # 0..1: respiração parado (peito e ombros sobem e descem)
+var _t_resp := 0.0
+var _idx_cabeca: Array = []   # Neck, Head
+var _idx_ombros: Array = []   # LeftShoulder, RightShoulder
+var beber := 0.0              # 0..1: leva a mão esquerda (com a poção) até a boca (IK de dois ossos)
+var _idx_braco: Array = []    # LeftArm, LeftForeArm, LeftHand, Head
 var pose_escudo := {}       # índice do osso -> Quaternion
 var _idx_torcao: Array = []
 
@@ -25,6 +34,9 @@ func preparar(anim: Animation, tempo := 0.5) -> void:
 	_idx_torcao.clear()
 	for nome in OSSOS_TORCAO:
 		_idx_torcao.append(sk.find_bone(nome))
+	_idx_cabeca = [sk.find_bone("Neck"), sk.find_bone("Head")]
+	_idx_ombros = [sk.find_bone("LeftShoulder"), sk.find_bone("RightShoulder")]
+	_idx_braco = [sk.find_bone("LeftArm"), sk.find_bone("LeftForeArm"), sk.find_bone("LeftHand"), sk.find_bone("Head")]
 	if anim == null:
 		return
 	for t in anim.get_track_count():
@@ -38,10 +50,37 @@ func preparar(anim: Animation, tempo := 0.5) -> void:
 				pose_escudo[i] = anim.rotation_track_interpolate(t, minf(tempo, anim.length))
 
 
-func _process_modification_with_delta(_delta: float) -> void:
+func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
+	_t_resp += delta
+	# peito inclinado (corrida / golpe): divide entre as 3 vértebras; a cabeça compensa para olhar em frente
+	var incl := inclinar
+	if respirar > 0.001:
+		incl += sin(_t_resp * 2.1) * 0.022 * respirar
+	if absf(incl) > 0.0005 and _idx_torcao.size() == 3:
+		var pq := Quaternion(Vector3.RIGHT, incl / 3.0)
+		for i in _idx_torcao:
+			if i >= 0:
+				sk.set_bone_pose_rotation(i, pq * sk.get_bone_pose_rotation(i))
+	if respirar > 0.001 and _idx_ombros.size() == 2:
+		# ombros sobem um tiquinho na inspiração
+		var sobe := maxf(sin(_t_resp * 2.1), 0.0) * 0.035 * respirar
+		for k in 2:
+			var i: int = _idx_ombros[k]
+			if i >= 0:
+				var lado := -1.0 if k == 0 else 1.0
+				sk.set_bone_pose_rotation(i, Quaternion(Vector3.FORWARD, sobe * lado) * sk.get_bone_pose_rotation(i))
+	if _idx_cabeca.size() == 2 and (olhar.length() > 0.001 or absf(incl) > 0.0005):
+		# pescoço faz 40% do giro, cabeça 60%; a cabeça desfaz metade da inclinação do peito
+		var pesos := [0.4, 0.6]
+		for k in 2:
+			var i: int = _idx_cabeca[k]
+			if i < 0:
+				continue
+			var q := Quaternion(Vector3.UP, olhar.x * pesos[k]) * Quaternion(Vector3.RIGHT, olhar.y * pesos[k] - incl * 0.5 * pesos[k])
+			sk.set_bone_pose_rotation(i, q * sk.get_bone_pose_rotation(i))
 	if peso_escudo > 0.001:
 		for i in pose_escudo:
 			var q: Quaternion = sk.get_bone_pose_rotation(i)
@@ -51,3 +90,53 @@ func _process_modification_with_delta(_delta: float) -> void:
 		for i in _idx_torcao:
 			if i >= 0:
 				sk.set_bone_pose_rotation(i, parte * sk.get_bone_pose_rotation(i))
+	if beber > 0.001 and _idx_braco.size() == 4 and not -1 in _idx_braco:
+		_mao_na_boca(sk, clampf(beber, 0.0, 1.0))
+
+
+# IK de dois ossos: ombro -> cotovelo -> mão vai até a frente da boca; o cotovelo aponta para baixo e para fora
+func _mao_na_boca(sk: Skeleton3D, w: float) -> void:
+	var iA: int = _idx_braco[0]
+	var iF: int = _idx_braco[1]
+	var iH: int = _idx_braco[2]
+	var iC: int = _idx_braco[3]
+	var gA := sk.get_bone_global_pose(iA)
+	var gF := sk.get_bone_global_pose(iF)
+	var gH := sk.get_bone_global_pose(iH)
+	var gC := sk.get_bone_global_pose(iC)
+	var la := gA.origin.distance_to(gF.origin)
+	var lb := gF.origin.distance_to(gH.origin)
+	# alvo: na frente da boca (o modelo olha para +Z; a esquerda dele é +X)
+	var frente := Vector3(gC.basis.z.x, 0.0, gC.basis.z.z).normalized()
+	if frente.length() < 0.5:
+		frente = Vector3(0, 0, 1)
+	var esquerda := Vector3.UP.cross(frente).normalized()
+	var alvo := gC.origin + frente * 0.16 - Vector3.UP * 0.02 + esquerda * 0.03
+	var para := alvo - gA.origin
+	var d := clampf(para.length(), absf(la - lb) + 0.01, la + lb - 0.01)
+	var dir := para.normalized()
+	var cos_a := clampf((la * la + d * d - lb * lb) / (2.0 * la * d), -1.0, 1.0)
+	var polo := (esquerda * 0.6 - Vector3.UP - frente * 0.3).normalized()
+	var perp := (polo - dir * polo.dot(dir)).normalized()
+	var cotovelo := gA.origin + dir * cos_a * la + perp * sqrt(1.0 - cos_a * cos_a) * la
+	# braço: gira o osso para apontar o cotovelo
+	var u0 := (gF.origin - gA.origin).normalized()
+	var u1 := (cotovelo - gA.origin).normalized()
+	_girar_global(sk, iA, Quaternion(u0, u1), w)
+	# antebraço: aponta a mão para o alvo
+	gF = sk.get_bone_global_pose(iF)
+	gH = sk.get_bone_global_pose(iH)
+	var f0 := (gH.origin - gF.origin).normalized()
+	var f1 := (alvo - gF.origin).normalized()
+	_girar_global(sk, iF, Quaternion(f0, f1), w)
+
+
+func _girar_global(sk: Skeleton3D, i: int, q: Quaternion, w: float) -> void:
+	var pai := sk.get_bone_parent(i)
+	var g := sk.get_bone_global_pose(i)
+	var novo := Basis(q) * g.basis
+	var local := novo
+	if pai >= 0:
+		local = sk.get_bone_global_pose(pai).basis.inverse() * novo
+	var atual := sk.get_bone_pose_rotation(i)
+	sk.set_bone_pose_rotation(i, atual.slerp(local.get_rotation_quaternion(), w))

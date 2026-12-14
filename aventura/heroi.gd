@@ -10,6 +10,8 @@ extends CharacterBody3D
 signal aviso(texto: String)
 signal morreu
 signal impacto(forca: float)      # a câmera treme
+signal bebeu                       # terminou o gole da poção (o hud cura e gasta a poção)
+signal quer_beber                  # apertou o botão de poção (o hud diz se pode)
 
 const VEL := 5.2
 const VEL_AGACHADO := 2.2
@@ -563,8 +565,13 @@ func _physics_process(delta: float) -> void:
 		_lean = _lean.lerp(Vector2.ZERO, clampf(delta * 12.0, 0.0, 1.0))
 		visual.rotation.x = _lean.x
 		visual.rotation.z = _lean.y
+	if estado != "bebendo" and _garrafa and _garrafa.visible:
+		_mostrar_garrafa(false)          # apanhou no meio do gole: guarda a garrafa
 	if estado in ["aparando", "atingido", "guarda_quebrada", "estocada", "derrubado", "morto"]:
 		_fisica_luta(delta)
+		return
+	if estado == "bebendo":
+		_fisica_beber(delta)
 		return
 	if foco != null and not _focado():
 		_perdeu_foco()
@@ -641,6 +648,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = PULO
 			_acao("Pulou")
 			tocar_som("pulo", -6.0)
+			Efeitos.esmagar(visual, -0.07)                                        # estica ao sair do chão
 	else:
 		velocity.y -= GRAVIDADE * delta
 	pedir_pulo = false
@@ -680,14 +688,16 @@ func _physics_process(delta: float) -> void:
 			t_pouso = 0.28
 			tocar_som("pouso", -4.0)
 			_soltar_poeira(14)
+			Efeitos.esmagar(visual, clampf(-vel_queda * 0.012, 0.06, 0.14))      # amassa ao cair (peso)
 		elif t_ar > 0.25:
-			tocar_som(_som_passo(), -8.0)
+			tocar_som(_som_passo(), -11.0)
 		t_ar = 0.0
 		if plano > 1.0:
 			_t_passo -= delta
 			if _t_passo <= 0.0:
 				_t_passo = clampf(1.25 / plano, 0.24, 0.55)
-				tocar_som(_som_passo(), -14.0 if agachado else -10.0)
+				# passos baixinhos (13/12: estavam irritantes); correndo um pouco mais alto que andando
+				tocar_som(_som_passo(), -19.0 if agachado else (-13.0 if plano > 5.0 else -15.0))
 	else:
 		t_ar += delta
 		vel_queda = velocity.y
@@ -952,11 +962,19 @@ func tocar_som(nome: String, vol := -10.0) -> void:
 			return
 
 
+var _ultimo_passo := -1
+
 func _som_passo() -> String:
+	# nunca repete o mesmo som duas vezes seguidas (repetição é o que mais irrita)
+	var i := randi() % 3
+	if i >= _ultimo_passo and _ultimo_passo >= 0:
+		i += 1
+	i = i % 4
+	_ultimo_passo = i
 	if chao_madeira.is_valid() and bool(chao_madeira.call(global_position)):
-		return "passo_madeira_%d" % (randi() % 4)
+		return "passo_madeira_%d" % i
 	var pedra := chao_pedra.is_valid() and bool(chao_pedra.call(global_position))
-	return ("passo_pedra_%d" if pedra else "passo_terra_%d") % (randi() % 4)
+	return ("passo_pedra_%d" if pedra else "passo_terra_%d") % i
 
 
 func _soltar_poeira(n: int) -> void:
@@ -1037,6 +1055,94 @@ func aparar(guardar := true) -> bool:
 		anim.seek(0.0, true)
 	_acao("Aparar")
 	return true
+
+
+# POÇÃO (13/12): como o Estus do Dark Souls. Leva a garrafa à boca, anda devagar, e só cura no gole
+# (0,55 s). Apanhar antes do gole interrompe e a poção NÃO é gasta.
+const BEBER_GOLE := 0.55
+const BEBER_FIM := 1.05
+var pode_beber: Callable          # o hud diz se tem poção e se a vida não está cheia (devolve "" ou o motivo)
+var _gole_feito := false
+var _garrafa: Node3D
+
+func beber() -> bool:
+	if em_cena or estado != "livre" or not is_on_floor():
+		return false
+	if pode_beber.is_valid():
+		var motivo: String = pode_beber.call()
+		if motivo != "":
+			_avisar(motivo)
+			return false
+	estado = "bebendo"
+	t_estado = 0.0
+	_gole_feito = false
+	defendendo = false
+	segurando_escudo = false
+	if tem_av:
+		_tocar_av("av_parado", 1.0, 0.15)
+	_mostrar_garrafa(true)
+	tocar_som("papel", -14.0)
+	return true
+
+
+func _mostrar_garrafa(sim: bool) -> void:
+	if _garrafa == null and sim and modelo:
+		var sks := modelo.find_children("*", "Skeleton3D", true, false)
+		if sks.is_empty():
+			return
+		var ba := BoneAttachment3D.new()
+		ba.bone_name = "LeftHand"
+		(sks[0] as Skeleton3D).add_child(ba)
+		_garrafa = Node3D.new()
+		ba.add_child(_garrafa)
+		var vidro := MeshInstance3D.new()
+		var esf := SphereMesh.new()
+		esf.radius = 0.055
+		esf.height = 0.11
+		vidro.mesh = esf
+		var mv := StandardMaterial3D.new()
+		mv.albedo_color = Color(0.95, 0.25, 0.22)
+		mv.emission_enabled = true
+		mv.emission = Color(1.0, 0.25, 0.2)
+		mv.emission_energy_multiplier = 0.8
+		mv.roughness = 0.15
+		vidro.material_override = mv
+		_garrafa.add_child(vidro)
+		var gargalo := MeshInstance3D.new()
+		var cil := CylinderMesh.new()
+		cil.top_radius = 0.016
+		cil.bottom_radius = 0.022
+		cil.height = 0.06
+		gargalo.mesh = cil
+		gargalo.position = Vector3(0, 0.07, 0)
+		var mg := StandardMaterial3D.new()
+		mg.albedo_color = Color(0.55, 0.38, 0.22)
+		gargalo.material_override = mg
+		_garrafa.add_child(gargalo)
+		_garrafa.position = Vector3(0.0, 0.08, 0.04)
+	if _garrafa:
+		_garrafa.visible = sim
+
+
+func _fisica_beber(delta: float) -> void:
+	var d := _direcao()
+	velocity.x = move_toward(velocity.x, d.x * VEL * 0.28, 30.0 * delta)
+	velocity.z = move_toward(velocity.z, d.z * VEL * 0.28, 30.0 * delta)
+	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVIDADE * delta
+	move_and_slide()
+	if d.length() > 0.1 and not _focado():
+		rumo = lerp_angle(rumo, atan2(d.x, d.z), clampf(delta * 6.0, 0.0, 1.0))
+	visual.rotation.y = rumo
+	if not _gole_feito and t_estado >= BEBER_GOLE:
+		_gole_feito = true
+		bebeu.emit()
+		tocar_som("item", -8.0)
+		Efeitos.faiscas(global_position + Vector3.UP * 1.0, Color(0.45, 1.0, 0.5), 22, 0.6)
+		Efeitos.clarao(global_position + Vector3.UP * 1.0, Color(0.6, 1.0, 0.6), 0.9)
+		Efeitos.piscar(visual, 0.18, 0.16, Color(0.5, 1.0, 0.55))
+	if t_estado >= BEBER_FIM:
+		estado = "livre"
+		_mostrar_garrafa(false)
 
 
 # focar: mira o inimigo mais perto na frente da câmera; de novo, solta
@@ -1132,6 +1238,90 @@ func _atualizar_camada(delta: float) -> void:
 	camada.torcao = lerp(camada.torcao, tor, clampf(delta * 10.0, 0.0, 1.0))
 	var p := 1.0 if (segurando_escudo and estado == "livre") else 0.0
 	camada.peso_escudo = move_toward(camada.peso_escudo, p, delta * 7.0)
+	_vida_corpo(delta)
+
+
+# ---------------------------------------------------------------- "vida" por cima das animações (13/12/2026)
+# Ideia do Zelda: o herói OLHA para as coisas (morador perto, inimigo), respira parado, inclina o peito
+# na corrida, joga o peso para trás no preparo do golpe e para a frente no corte. Tudo pequeno e suave.
+var _alvo_olhar: Node3D = null
+var _t_olhar := 0.0
+
+func _vida_corpo(delta: float) -> void:
+	var plano := Vector2(velocity.x, velocity.z).length()
+	# --- respiração (parado e livre)
+	var resp := 1.0 if (estado == "livre" and plano < 0.4 and is_on_floor()) or em_cena else 0.0
+	camada.respirar = move_toward(camada.respirar, resp, delta * 2.0)
+	# --- inclinação do peito
+	var incl := 0.0
+	if estado == "livre" and is_on_floor() and not segurando_escudo:
+		incl = clampf((plano - 2.5) / (VEL - 2.5), 0.0, 1.0) * 0.16          # correndo: peito à frente
+	elif estado == "atacando" and not g_atual.is_empty():
+		var pg := _pos_golpe()
+		var ip := float(g_atual.get("impacto", 0.4))
+		if pg < ip * 0.7:
+			incl = -0.09 * (pg / (ip * 0.7))                                   # preparo: peso para trás
+		elif pg < ip:
+			incl = lerpf(-0.09, 0.14, (pg - ip * 0.7) / (ip * 0.3))            # corte: o corpo entra no golpe
+		else:
+			incl = lerpf(0.14, 0.0, clampf((pg - ip) / maxf(float(g_atual.get("fim", 1.0)) - ip, 0.05), 0.0, 1.0))
+	elif estado == "bebendo":
+		incl = -0.12 * sin(clampf(t_estado / BEBER_FIM, 0.0, 1.0) * PI)       # cabeça para trás no gole
+	# poção: a mão vai à boca, segura o gole e desce
+	var b := 0.0
+	if estado == "bebendo":
+		b = clampf(t_estado / 0.3, 0.0, 1.0) * (1.0 - clampf((t_estado - 0.8) / 0.25, 0.0, 1.0))
+	camada.beber = b
+	# o escudo fica virado para fora (para a esquerda do herói) enquanto a mão sobe: não tampa o rosto
+	if escudo:
+		if b > 0.001:
+			var fora := visual.global_basis * Basis.from_euler(Vector3(0.0, PI * 0.5, 0.0))
+			var atual := escudo.global_basis.orthonormalized()
+			var q := atual.get_rotation_quaternion().slerp(fora.get_rotation_quaternion(), b)
+			escudo.global_basis = Basis(q).scaled(Vector3.ONE * 0.92)
+		elif escudo.has_meta("_bebeu"):
+			escudo.transform = Transform3D(Basis.from_euler(Vector3(0.0, PI * 0.5, 0.0)), Vector3(0.07, -0.13, 0.0))
+			escudo.scale = Vector3.ONE * 0.92
+		if b > 0.001:
+			escudo.set_meta("_bebeu", true)
+		elif escudo.has_meta("_bebeu"):
+			escudo.remove_meta("_bebeu")
+	var vel_incl := 14.0 if estado == "atacando" else 6.0
+	camada.inclinar = lerpf(camada.inclinar, incl, clampf(delta * vel_incl, 0.0, 1.0))
+	# --- para onde olhar (escolhe de vez em quando, gira a cabeça devagar)
+	_t_olhar -= delta
+	if _t_olhar <= 0.0:
+		_t_olhar = 0.25
+		_alvo_olhar = _escolher_olhar()
+	var quer := Vector2.ZERO
+	if _alvo_olhar != null and is_instance_valid(_alvo_olhar) and estado in ["livre", "bebendo"] or (em_cena and _alvo_olhar != null and is_instance_valid(_alvo_olhar)):
+		var alvo := _alvo_olhar.global_position + Vector3.UP * 1.55
+		var d := alvo - (global_position + Vector3.UP * 1.6)
+		var yaw := wrapf(atan2(d.x, d.z) - visual.rotation.y, -PI, PI)
+		if absf(yaw) < 1.9:
+			quer = Vector2(clampf(yaw, -1.1, 1.1), clampf(-atan2(d.y, Vector2(d.x, d.z).length()), -0.35, 0.35))
+	camada.olhar = camada.olhar.lerp(quer, clampf(delta * 4.0, 0.0, 1.0))
+
+
+func _escolher_olhar() -> Node3D:
+	if foco != null and is_instance_valid(foco):
+		return foco
+	var melhor: Node3D = null
+	var md := 1e9
+	for grupo in [["inimigos", 9.0], ["olhavel", 5.0]]:
+		for n in get_tree().get_nodes_in_group(grupo[0]):
+			var no := n as Node3D
+			if no == null or not no.is_visible_in_tree():
+				continue
+			if no.has_method("vivo") and not no.vivo():
+				continue
+			var d := no.global_position.distance_to(global_position)
+			if d < float(grupo[1]) and d < md and d > 0.6:
+				var dd := no.global_position - global_position
+				if absf(wrapf(atan2(dd.x, dd.z) - rumo, -PI, PI)) < 1.9:
+					md = d
+					melhor = no
+	return melhor
 
 
 # ---------------------------------------------------------------- fôlego (vigor)

@@ -1205,6 +1205,7 @@ func _moradores() -> void:
 		var x := float(lugar[0])
 		var z := float(lugar[1])
 		npcs[str(d["nome"])] = no
+		no.add_to_group("olhavel")          # o herói vira a cabeça para quem está perto
 		no.position = Vector3(x, altura(x, z), z)
 		no.rotation.y = atan2(float(lugar[3]) - x, float(lugar[4]) - z)
 		pontos_moradores.append([Vector2(x, z), Color(1.0, 0.86, 0.35)])
@@ -1464,7 +1465,7 @@ const JAVALIS := [[100.0, 172.0], [108.0, 167.0], [119.0, 174.0], [103.0, 185.0]
 
 # 13/12: os Cavaleiros Sombrios eram "NPCs de teste" fixos no campo de treino. Agora só aparecem nas missões
 # que precisam deles ("Lição do Guarda" e "Sombras no Campo de Treino") e somem depois.
-const MISSOES_CAVALEIROS := ["aparo", "cavaleiros"]
+const MISSOES_CAVALEIROS := ["cavaleiros"]   # (13/12) o aparo agora é treinado com o próprio Roderic
 var cavaleiros: Array = []
 var _t_cav := 0.0
 
@@ -1689,8 +1690,39 @@ func _conversas(h: Vector3) -> void:
 		hud.mostrar_interacao("Falar", func():
 			missoes.ocupado = true
 			missoes._encarar(npcs[perto])
-			await hud.conversa([{"q": perto, "t": str(PAPO.get(perto, "..."))}])
+			if perto in LOJAS:
+				await _loja(perto)
+			else:
+				await hud.conversa([{"q": perto, "t": str(PAPO.get(perto, "..."))}])
 			missoes.ocupado = false)
+
+
+# ---------------------------------------------------------------- lojinhas (13/12/2026): o Doutor Cardo vende poção de vida
+const LOJAS := ["Doutor Cardo"]
+
+func _loja(quem: String) -> void:
+	hud.cena_iniciar()
+	var primeira := true
+	while true:
+		var preco: int = estado.PRECO_POCAO
+		var t := "Poção de vida fresquinha. %d de ouro cada. Quer quantas?" % preco if primeira else "Mais alguma coisa?"
+		primeira = false
+		var r: int = await hud.dialogo.falar([{"q": quem, "t": t,
+			"op": ["Comprar 1 poção (%d ouro)  ·  você tem %d de ouro" % [preco, estado.ouro], "Só vim conversar", "Até mais"]}])
+		if r == 0:
+			if estado.comprar_pocao():
+				hud._tocar_som_ui("item", -4.0)
+				hud.mostrar_aviso("+1 Poção de Vida  (agora: %d)" % int(estado.pocoes[0]))
+				hud._atualizar_textos()
+			else:
+				await hud.dialogo.falar([{"q": quem, "t": "Hm. Faltou ouro, rapaz. Remédio bom não é de graça. Volte depois de caçar uns javalis."}])
+				break
+		elif r == 1:
+			await hud.dialogo.falar([{"q": quem, "t": str(PAPO.get(quem, "..."))}])
+			break
+		else:
+			break
+	hud.cena_terminar()
 
 
 func _mostrar_aviso(t: String) -> void:

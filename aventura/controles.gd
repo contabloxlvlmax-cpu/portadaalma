@@ -26,9 +26,27 @@ var _armado_visto := true
 const BOTOES_LUTA := ["atacar", "defender", "aparar", "camera"]
 
 
+# treino (ex.: aparo com o Roderic): só estes botões aparecem e funcionam. Vazio = todos.
+# Sem "joystick" na lista, o joystick some e o herói fica parado.
+var so_estes: Array = []
+var pocoes := 0               # quantas poções de vida (o número aparece no botão)
+var _pocoes_vistas := -1
+
 # botões de luta só aparecem depois que ele tem espada e escudo
 func _vale(nome: String) -> bool:
+	if not so_estes.is_empty():
+		return nome in so_estes
 	return heroi == null or not ("armado" in heroi) or heroi.armado or not (nome in BOTOES_LUTA)
+
+
+func joystick_livre() -> bool:
+	return so_estes.is_empty() or "joystick" in so_estes
+
+
+func limitar(lista: Array) -> void:
+	so_estes = lista
+	soltar_tudo()
+	queue_redraw()
 var botao_id := {}            # toque -> nome do botão
 var botoes: Array = []        # {nome, icone, centro, raio, base}
 var tela := Vector2.ZERO
@@ -46,7 +64,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for n in ["botao_grande", "botao", "botao_pequeno", "brilho", "joy_base", "joy_pino", "icone_atacar",
 			"icone_pular", "icone_rolar", "icone_menu", "icone_camera", "icone_heroi", "icone_defender",
-			"icone_aparar", "icone_foco"]:
+			"icone_aparar", "icone_foco", "icone_pocao"]:
 		texturas[n] = load(UI + n + ".png")
 	_montar()
 
@@ -64,6 +82,8 @@ func _montar() -> void:
 		{"nome": "camera", "icone": "icone_camera", "centro": Vector2(t.x - 420, t.y - 372), "raio": 46.0, "base": "botao"},
 		{"nome": "defender", "icone": "icone_defender", "centro": Vector2(t.x - 462, t.y - 96), "raio": 54.0, "base": "botao"},
 		{"nome": "aparar", "icone": "icone_aparar", "centro": Vector2(t.x - 478, t.y - 232), "raio": 46.0, "base": "botao"},
+		# POÇÃO (13/12): em cima do joystick, à mão do polegar esquerdo, com o número de poções
+		{"nome": "pocao", "icone": "icone_pocao", "centro": Vector2(96, t.y - 372), "raio": 44.0, "base": "botao"},
 	]
 	queue_redraw()
 
@@ -87,7 +107,7 @@ func _input(ev: InputEvent) -> void:
 			if nome != "":
 				botao_id[t.index] = nome
 				_apertar(nome)
-			elif t.position.x < tela.x * 0.45 and joy_id == -1:
+			elif t.position.x < tela.x * 0.45 and joy_id == -1 and joystick_livre():
 				joy_id = t.index
 				joy_centro = t.position
 				joy_dedo = t.position
@@ -155,6 +175,9 @@ func _apertar(nome: String) -> void:
 			heroi.defender(true)
 		"aparar":
 			heroi.aparar()
+		"pocao":
+			if heroi.has_method("beber"):
+				heroi.beber()
 	botao.emit(nome)
 
 
@@ -177,6 +200,9 @@ func _process(delta: float) -> void:
 	if heroi != null and "armado" in heroi and heroi.armado != _armado_visto:
 		_armado_visto = heroi.armado
 		queue_redraw()
+	if pocoes != _pocoes_vistas:
+		_pocoes_vistas = pocoes
+		queue_redraw()
 	if heroi != null and (heroi.foco != null) != _foco_visto:
 		_foco_visto = heroi.foco != null
 		queue_redraw()
@@ -188,13 +214,20 @@ func _tex(nome: String, centro: Vector2, lado: float, cor := Color.WHITE) -> voi
 
 
 func _draw() -> void:
-	# joystick
+	# joystick (some no treino que não deixa andar)
+	if not joystick_livre():
+		_draw_botoes()
+		return
 	var base := Vector2(200, tela.y - 175)
 	var segurando := joy_id != -1
 	var centro := joy_centro if segurando else base
 	_tex("joy_base", centro, JOY_RAIO * 2.35, Color(1, 1, 1, 1.0 if segurando else 0.7))
 	var pino := centro + (joy_dedo - joy_centro).limit_length(JOY_RAIO) if segurando else centro
 	_tex("joy_pino", pino, 98.0, Color(1, 1, 1, 1.0 if segurando else 0.8))
+	_draw_botoes()
+
+
+func _draw_botoes() -> void:
 	# botões
 	for b in botoes:
 		var nome: String = b["nome"]
@@ -219,4 +252,15 @@ func _draw() -> void:
 			cor_ic = Color(0.95, 0.45, 0.4, 0.55)
 		if ligado:
 			_tex("brilho", c, r * 3.0, Color(1, 0.85, 0.5, 0.45))
+		if nome == "pocao":
+			cor_ic = Color(1.0, 0.45, 0.42) if pocoes > 0 else Color(0.6, 0.55, 0.55, 0.5)
 		_tex(b["icone"], c + Vector2(0, -1), r * (1.22 if r > 60.0 else 1.12) * esc, cor_ic)
+		if nome == "pocao":
+			# bolinha com o número de poções
+			var pb := c + Vector2(r * 0.72, r * 0.72)
+			draw_circle(pb, 17.0, Color(0.12, 0.07, 0.04, 0.92))
+			draw_arc(pb, 17.0, 0.0, TAU, 28, Color(1.0, 0.82, 0.42), 2.5, true)
+			var fonte := ThemeDB.fallback_font
+			var txt := str(pocoes)
+			var tam := fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+			draw_string(fonte, pb + Vector2(-tam.x * 0.5, 8.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.85))

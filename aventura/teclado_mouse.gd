@@ -254,6 +254,12 @@ func _evento(l: Array, apertado: bool) -> void:
 		return
 	var c = hud.controles
 	var h = c.heroi
+	# treino que só deixa alguns botões (ex.: só aparar): o resto do teclado não faz nada
+	if not c.so_estes.is_empty():
+		var vale: String = {"frente": "joystick", "tras": "joystick", "esquerda": "joystick", "direita": "joystick",
+			"pocao_vida": "pocao", "focar": "camera"}.get(acao, acao)
+		if not vale in c.so_estes and acao != "menu":
+			return
 	if acao in ["frente", "tras", "esquerda", "direita"]:
 		_segurando[acao] = apertado
 		return
@@ -276,8 +282,7 @@ func _evento(l: Array, apertado: bool) -> void:
 		"camera":
 			c.camera.atras_do_heroi()
 		"pocao_vida":
-			if hud.estado != null:
-				hud._usar_pocao(0)
+			c._apertar("pocao")
 		"pocao_mana":
 			if hud.estado != null:
 				hud._usar_pocao(1)
@@ -322,7 +327,7 @@ func _process(_delta: float) -> void:
 	var v := Vector2(
 		float(_segurando.get("direita", false) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(_segurando.get("esquerda", false) or Input.is_physical_key_pressed(KEY_LEFT)),
 		float(_segurando.get("frente", false) or Input.is_physical_key_pressed(KEY_UP)) - float(_segurando.get("tras", false) or Input.is_physical_key_pressed(KEY_DOWN)))
-	if c.joy_id == -1:
+	if c.joy_id == -1 and c.joystick_livre():
 		if v != Vector2.ZERO:
 			c.heroi.entrada = v.limit_length(1.0)
 			_andava = true
