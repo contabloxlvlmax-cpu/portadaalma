@@ -28,11 +28,22 @@ void fragment() {
 	vec3 c = mix(cor_funda, cor_rasa, clamp(borda * 0.8 + onda * 0.35 + fres * 0.4, 0.0, 1.0));
 	float espuma = smoothstep(0.62, 0.72, onda) * 0.35 + smoothstep(0.9, 1.0, borda + onda * 0.1) * 0.6;
 	c = mix(c, cor_espuma, espuma);
-	ALBEDO = c;
+	// Reflexos em faixas; a luz da cena também escurece a água à noite.
+	float reflexo = smoothstep(0.55,0.58,onda)*0.15 + smoothstep(0.68,0.705,onda)*0.29;
+	c = mix(c, vec3(0.34,0.73,0.76),fres*0.38);
+	if (raio > 2.0) {
+		vec2 q = pos_mundo.xz - centro;
+		vec2 s = abs(q);
+		float d = min(length(vec2(max(s.x,s.y)-2.28,min(s.x,s.y))),length(s-vec2(1.612)));
+		float anel = abs(fract(d*3.4-TIME*1.8+0.5)-0.5);
+		float impacto = (1.0-smoothstep(0.10,0.24,d)) + (1.0-smoothstep(0.03,0.12,anel))*(1.0-smoothstep(0.12,0.64,d));
+		c = mix(c,cor_espuma,clamp(impacto*0.76,0.0,0.88));
+	}
+	ALBEDO = mix(c, cor_espuma, reflexo);
 	ROUGHNESS = 0.08;
 	METALLIC = 0.0;
 	SPECULAR = 0.7;
-	vec3 n = normalize(vec3((a - 0.5) * 0.6, 1.0, (b - 0.5) * 0.6));
+	vec3 n = normalize(vec3((a - 0.5) * 0.6, (b - 0.5) * 0.48, 1.0));
 	NORMAL_MAP = n * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = 0.6;
 	ALPHA = mix(0.8, 0.95, fres);

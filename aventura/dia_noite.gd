@@ -90,25 +90,32 @@ func aplicar() -> void:
 		ang = (hora - 6.0) / 12.0 * PI          # 0 no nascer, PI no pôr do sol
 	else:
 		ang = fmod(hora + 6.0, 24.0) / 12.0 * PI  # a lua faz o mesmo caminho à noite
-	var elev := maxf(sin(ang), 0.0) * 58.0 + 15.0
+	var elev := maxf(sin(ang), 0.0) * 51.0 + 12.0
 	var azim := -100.0 + rad_to_deg(ang) * 1.1
 	sol.rotation_degrees = Vector3(-elev, azim, 0.0)
 	sol.light_color = (a[3] as Color).lerp(b[3], t)
 	sol.light_energy = lerpf(a[4], b[4], t)
 	env.ambient_light_color = (a[5] as Color).lerp(b[5], t)
 	env.ambient_light_energy = lerpf(a[6], b[6], t)
-	env.fog_light_color = (a[7] as Color).lerp(b[7], t)
+	# Luz âmbar no fim da tarde e preenchimento frio nas sombras.
+	var dia := smoothstep(5.9, 8.0, hora) * (1.0 - smoothstep(16.0, 18.0, hora))
+	var ouro := smoothstep(14.0, 16.8, hora) * (1.0 - smoothstep(17.6, 18.8, hora))
+	sol.light_energy *= 1.0 + 0.14 * dia + 0.12 * ouro
+	sol.light_color = sol.light_color.lerp(Color("ffcb87"), 0.42 * ouro)
+	env.ambient_light_color = env.ambient_light_color.lerp(Color("99cbd7"), 0.44 * dia)
+	env.ambient_light_energy *= 1.0 - 0.11 * dia
+	env.fog_light_color = (a[7] as Color).lerp(b[7], t).lerp(Color("9bd6d8"), 0.53 * dia)
 	_t_ceu -= get_process_delta_time()
 	if _t_ceu <= 0.0:
 		# o céu é redesenhado só de vez em quando (no celular, redesenhar todo quadro pesa)
 		_t_ceu = 0.4
-		ceu.set_shader_parameter("topo", (a[1] as Color).lerp(b[1], t))
-		ceu.set_shader_parameter("horizonte", (a[2] as Color).lerp(b[2], t))
+		ceu.set_shader_parameter("topo", (a[1] as Color).lerp(b[1], t).lerp(Color("358cbf"), 0.58 * dia))
+		ceu.set_shader_parameter("horizonte", (a[2] as Color).lerp(b[2], t).lerp(Color("c7efde"), 0.56 * dia))
 		ceu.set_shader_parameter("cor_nuvem", (a[8] as Color).lerp(b[8], t))
 		ceu.set_shader_parameter("sombra_nuvem", (a[9] as Color).lerp(b[9], t))
 		ceu.set_shader_parameter("chao", ((a[2] as Color).lerp(b[2], t)).darkened(0.35))
 		ceu.set_shader_parameter("noite", noite)
-		ceu.set_shader_parameter("cor_sol", (a[3] as Color).lerp(b[3], t))
+		ceu.set_shader_parameter("cor_sol", sol.light_color)
 		ceu.set_shader_parameter("dir_lua", sol.global_transform.basis.z)
 	# lampiões, janelas e fumaça
 	# só mexe nas luzes/janelas/fumaça quando muda de verdade (antes era todo quadro: 31 luzes + materiais)
@@ -135,3 +142,9 @@ func texto_hora() -> String:
 	var h := int(hora)
 	var m := int((hora - h) * 60.0)
 	return "%02d:%02d" % [h, m]
+
+
+# Cinemáticas e fotos podem congelar o relógio antes do próximo recálculo do céu.
+func atualizar_agora() -> void:
+	_t_ceu = 0.0
+	aplicar()

@@ -1,7 +1,7 @@
 extends Node
 # Soulgate Aventura — TELA INICIAL (cena principal do projeto separado).
 # 1ª vez (abertura ainda não vista): vai direto para a abertura narrada.
-# Céu do Entremundos girando devagar, título SOULGATE, o herói salvo e UM botão: Jogar.
+# Céu do Entremundos girando devagar, título SOULGATE, o herói salvo e acesso ao passeio de Arinar.
 # (14/12/2026) Todo save novo começa pela abertura narrada (a lore); ela tem um "Pular" pequeno no canto.
 
 const SAVE := preload("res://aventura/save.gd")
@@ -143,6 +143,12 @@ func _tela() -> void:
 	var linha_j := CenterContainer.new()
 	linha_j.add_child(_botao("Jogar", func(): _carregar(destino)))
 	caixa.add_child(linha_j)
+	var passeio := CenterContainer.new()
+	var visita := _botao("Visitar Arinar", func(): _carregar("res://aventura/passeio_arinar.tscn"))
+	visita.add_theme_font_size_override("font_size", 21)
+	visita.custom_minimum_size = Vector2(300, 54)
+	passeio.add_child(visita)
+	caixa.add_child(passeio)
 	# NOVO JOGO: apaga o herói e começa do zero (precisa tocar 2 vezes)
 	if cf != null:
 		var linha := CenterContainer.new()

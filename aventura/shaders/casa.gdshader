@@ -17,11 +17,14 @@ void fragment() {
 	float l = dot(tx, vec3(0.299, 0.587, 0.114));
 	vec3 nova = cor * pow(max(l, 0.0001) / lum_ref, contraste);
 	vec3 c = mix(tx, nova, forca);
-	ALBEDO = c;
+	// Menos contraste no relevo miúdo; cor e silhueta dominam à distância.
+	float longe = smoothstep(10.0,52.0,length(VERTEX));
+	c = mix(c, cor, forca*longe*0.21);
+	ALBEDO = c * mix(vec3(0.93,0.96,1.0),vec3(1.05,1.01,0.92),smoothstep(0.12,0.56,l));
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.3;
 	if (tem_relevo) {
 		NORMAL_MAP = texture(relevo, UV).rgb;
-		NORMAL_MAP_DEPTH = relevo_forca;
+		NORMAL_MAP_DEPTH = relevo_forca * mix(0.74,0.24,longe);
 	}
 }

@@ -11,9 +11,11 @@ uniform float altura_ref = 3.0;
 uniform float brilho_luz = 0.25;
 uniform vec4 tinta = vec4(1.0, 1.0, 1.0, 0.0);   // árvore florida: troca a cor (a = quanto)
 
+varying float copa;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float h = clamp(VERTEX.y / altura_ref, 0.0, 1.5);
+	copa = smoothstep(0.24,1.12,h);
 	float t = TIME;
 	vec3 bal = vec3(sin(t * 1.1 + w.x * 0.3 + VERTEX.y * 0.6), 0.0, cos(t * 0.9 + w.z * 0.3 + VERTEX.x * 0.5));
 	VERTEX += bal * 0.06 * vento * h * h;
@@ -27,9 +29,10 @@ void fragment() {
 		c *= COLOR.rgb;
 	}
 	c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * tinta.rgb * 2.3, tinta.a);
-	ALBEDO = c;
+	vec3 luz = mix(vec3(0.63,0.83,0.93),vec3(1.20,1.11,0.82),copa);
+	ALBEDO = c * luz;
+	ROUGHNESS = 1.0;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = recorte;
-	ROUGHNESS = 1.0;
-	BACKLIGHT = vec3(brilho_luz) * c;
+	BACKLIGHT = vec3(brilho_luz) * c * (0.65 + copa);
 }

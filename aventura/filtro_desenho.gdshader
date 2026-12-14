@@ -6,8 +6,9 @@ shader_type spatial;
 //  - um pouco de brilho quente nas luzes.
 render_mode unshaded, fog_disabled, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled;
 
-uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D tela : hint_screen_texture, filter_linear;
 uniform sampler2D profundidade : hint_depth_texture, filter_nearest;
+uniform bool arinar = false;
 uniform float faixas = 4.0;
 uniform float saturacao = 1.35;
 uniform float forca_faixas = 0.65;
@@ -36,6 +37,12 @@ void fragment() {
 	float lum = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.0001);
 	float lf = floor(lum * faixas + 0.5) / faixas;
 	lf = mix(lum, max(lf, 0.06), forca_faixas);
+	if (arinar) {
+		// Degraus no espaço perceptual. Não clarear os pretos nem cortar os brilhos.
+		float tom = sqrt(lum) * 6.0;
+		float patamar = (floor(tom) + smoothstep(0.32,0.68,fract(tom))) / 6.0;
+		lf = mix(lum, patamar*patamar, forca_faixas*smoothstep(0.01,0.08,lum));
+	}
 	vec3 cel = c * (lf / lum);
 	float l2 = dot(cel, vec3(0.299, 0.587, 0.114));
 	cel = mix(vec3(l2), cel, saturacao);
@@ -53,5 +60,10 @@ void fragment() {
 	float borda = smoothstep(limite_borda, limite_borda * 2.5, salto);
 	// some aos poucos bem longe (céu e montanhas sem rabisco)
 	borda *= 1.0 - smoothstep(60.0, 140.0, d0);
-	ALBEDO = mix(cel, cor_contorno.rgb, borda * cor_contorno.a);
+	if (arinar) {
+		float profundidade_fundo = smoothstep(28.0,85.0,d0);
+		cel = mix(cel,c,profundidade_fundo);
+		borda *= 1.0-profundidade_fundo;
+	}
+	ALBEDO = max(vec3(0.0),mix(cel, cor_contorno.rgb, borda * cor_contorno.a));
 }
