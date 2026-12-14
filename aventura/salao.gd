@@ -276,7 +276,7 @@ func _heroi() -> void:
 	heroi.rumo = PI
 	heroi.visual.rotation.y = PI
 	var c: Dictionary = dados_classes[classes[classe_i]]
-	heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+	heroi.trocar_modelo(str(c.get("modelo_heroi", c.get("modelo", "res://modelos/guardiao.glb"))), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
 	heroi.armar(estado == null or estado.tem_kit())
 	camera = CAMERA.new()
 	camera.alvo = heroi

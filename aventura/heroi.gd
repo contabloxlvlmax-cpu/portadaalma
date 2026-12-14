@@ -186,6 +186,8 @@ func _ready() -> void:
 const LOOPS := ["av_parado", "av_trote", "av_correr", "av_andar", "av_pulo_ar", "av_agachado", "av_agachado_andar",
 		"av_salto_ar", "av_defender", "av_deslizar", "av_empurrar", "av_escudo"]
 var tem_av := false          # tem as animações novas (Universal Animation Library, passadas para o herói)
+var reencaixe: RefCounted = null   # quando o modelo tem esqueleto próprio: converte as animações (aventura/reencaixe.gd)
+const ESPADA_SOLTA := "res://modelos/espada.glb"
 var t_ar := 0.0
 var t_pouso := 0.0
 var vel_queda := 0.0
@@ -219,20 +221,37 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 			if anim.has_animation(nome):
 				anim.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 	tem_av = false
+	reencaixe = null
+	if anims != "" and ResourceLoader.exists(anims) and anim == null:
+		# modelo sem animação própria (só malha + esqueleto): ganha um AnimationPlayer na raiz
+		anim = AnimationPlayer.new()
+		anim.name = "AnimationPlayer"
+		modelo.add_child(anim)
 	if anim != null and anims != "" and ResourceLoader.exists(anims):
 		var src: Node = load(anims).instantiate()
 		var aps2 := src.find_children("*", "AnimationPlayer", true, false)
+		var sk_m := modelo.find_children("*", "Skeleton3D", true, false)
+		var sk_s := src.find_children("*", "Skeleton3D", true, false)
+		if sk_m.size() > 0 and sk_s.size() > 0 and not preload("res://aventura/reencaixe.gd").iguais(sk_m[0], sk_s[0]):
+			reencaixe = preload("res://aventura/reencaixe.gd").new()
+			reencaixe.preparar(sk_m[0], sk_s[0])
+			_fechar_maos(sk_m[0])
+			_montar_espada_solta(sk_m[0])
 		if aps2.size() > 0:
 			var ap2 := aps2[0] as AnimationPlayer
 			var lib := AnimationLibrary.new()
 			for n in ap2.get_animation_list():
 				var a: Animation = ap2.get_animation(n).duplicate()
+				if reencaixe != null:
+					a = reencaixe.converter(a)
 				a.loop_mode = Animation.LOOP_LINEAR if LOOPS.has(str(n)) else Animation.LOOP_NONE
 				lib.add_animation(n, a)
 			if anim.has_animation_library("av"):
 				anim.remove_animation_library("av")
 			anim.add_animation_library("av", lib)
 			tem_av = true
+		if reencaixe != null:
+			reencaixe.velho = null      # o esqueleto da biblioteca vai ser apagado; o que importa já foi lido
 		src.free()
 	anim_atual = ""
 	_montar_escudo()
@@ -242,6 +261,99 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 		_tocar_av("av_parado")
 	else:
 		_tocar("idle")
+
+
+# BoneAttachment3D no osso; com esqueleto próprio põe um nó que reproduz o eixo do osso antigo,
+# para escudo, espada e garrafa ficarem onde ficavam. Devolve o nó onde pendurar as coisas.
+func _anexo(sk: Skeleton3D, osso: String) -> Node3D:
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = osso
+	sk.add_child(ba)
+	if reencaixe == null:
+		return ba
+	var q := Node3D.new()
+	q.name = "eixo_" + osso
+	q.basis = reencaixe.quadro(osso)
+	ba.add_child(q)
+	return q
+
+
+# o modelo novo vem com a mão aberta e os dedos não têm animação: fecha a direita em punho (espada)
+# e a esquerda numa pegada (alça do escudo), mexendo no descanso dos dedos
+func _fechar_maos(sk: Skeleton3D) -> void:
+	for lado in ["Right", "Left"]:
+		var forca := 1.0 if lado == "Right" else 0.7
+		var mao := sk.find_bone(lado + "Hand")
+		var i1 := sk.find_bone(lado + "HandIndex1")
+		var p1 := sk.find_bone(lado + "HandPinky1")
+		var m1 := sk.find_bone(lado + "HandMiddle1")
+		if mao < 0 or i1 < 0 or p1 < 0 or m1 < 0:
+			continue
+		var o := sk.get_bone_global_rest(mao).origin
+		var dmao := (sk.get_bone_global_rest(m1).origin - o).normalized()
+		var palma := (sk.get_bone_global_rest(i1).origin - sk.get_bone_global_rest(p1).origin).cross(dmao).normalized()
+		if palma.y > 0.0:
+			palma = -palma
+		for dedo in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
+			for j in [1, 2, 3]:
+				var i := sk.find_bone(lado + "Hand" + dedo + str(j))
+				var f := sk.find_bone(lado + "Hand" + dedo + str(j + 1))
+				if i < 0 or f < 0:
+					continue
+				var g := sk.get_bone_global_rest(i)
+				var d := (sk.get_bone_global_rest(f).origin - g.origin).normalized()
+				var eixo := d.cross(palma)
+				if eixo.length() < 0.01:
+					continue
+				var ang: float = ([1.05, 1.25, 0.9] if dedo != "Thumb" else [0.25, 0.45, 0.35])[j - 1] * forca
+				var nova := Basis(Quaternion(eixo.normalized(), ang)) * g.basis
+				var pai := sk.get_bone_parent(i)
+				var local := sk.get_bone_global_rest(pai).basis.inverse() * nova if pai >= 0 else nova
+				var q := local.get_rotation_quaternion()
+				sk.set_bone_rest(i, Transform3D(Basis(q), sk.get_bone_rest(i).origin))
+				sk.set_bone_pose_rotation(i, q)
+
+
+# modelo sem espada própria: pendura a espada do guardião (modelos/espada.glb) na mão direita
+func _montar_espada_solta(sk: Skeleton3D) -> void:
+	if not ResourceLoader.exists(ESPADA_SOLTA) or sk.find_bone("RightHand") < 0:
+		return
+	var e: Node3D = load(ESPADA_SOLTA).instantiate()
+	var no := _anexo(sk, "RightHand")
+	no.add_child(e)
+	e.transform = reencaixe.descanso_velho("RightHand").affine_inverse()
+	e.set_meta("solta", true)
+	# a mão nova é de outro tamanho: passa o eixo da lâmina pelo meio do punho fechado (sem mexer no comprimento)
+	var mi: MeshInstance3D = null
+	for n in e.find_children("*", "MeshInstance3D", true, false):
+		mi = n
+	var dedos := ["RightHandIndex1", "RightHandPinky1", "RightHandIndex3", "RightHandPinky3"]
+	if mi == null or mi.mesh == null:
+		return
+	var punho := Vector3.ZERO
+	for d in dedos:
+		var i := sk.find_bone(d)
+		if i < 0:
+			return
+		punho += sk.get_bone_global_rest(i).origin / 4.0
+	var quadro_rest := sk.get_bone_global_rest(sk.find_bone("RightHand")) * Transform3D(no.basis, Vector3.ZERO)
+	punho = quadro_rest.affine_inverse() * punho
+	var para_no := e.transform * mi.transform
+	var mao := para_no.affine_inverse() * Vector3.ZERO
+	var vs: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var ponta := vs[0]
+	for v in vs:
+		if v.distance_to(mao) > ponta.distance_to(mao):
+			ponta = v
+	var cabo := vs[0]
+	for v in vs:
+		if v.distance_to(ponta) > cabo.distance_to(ponta):
+			cabo = v
+	var a := para_no * cabo
+	var b := para_no * ponta
+	var eixo := (b - a).normalized()
+	var perto := a + eixo * (punho - a).dot(eixo)
+	e.position += punho - perto
 
 
 # rastro da espada: acha a ponta da lâmina (o vértice da malha "espada" mais longe da mão) e prende
@@ -261,6 +373,34 @@ func _montar_rastro() -> void:
 	var mao: Transform3D = sk.get_bone_global_rest(osso)
 	var ponta_rest := Vector3.ZERO
 	var achou := false
+	if reencaixe != null:
+		# espada solta: os vértices estão no espaço do esqueleto antigo; os marcadores ficam presos na própria malha
+		for n in modelo.find_children("*", "MeshInstance3D", true, false):
+			if str(n.name).to_lower().contains("espada") and (n as MeshInstance3D).mesh != null:
+				var mi := n as MeshInstance3D
+				var tm := mi.transform
+				var no: Node3D = mi.get_parent() as Node3D
+				while no != null and not no.has_meta("solta"):
+					tm = no.transform * tm
+					no = no.get_parent() as Node3D
+				# tm: malha -> espaço da mão antiga deslocada; a origem da mão antiga, no espaço da malha:
+				var mao_local := (no.transform * tm).affine_inverse() * Vector3.ZERO if no else Vector3.ZERO
+				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				var melhor := -1.0
+				for v in vs:
+					var d := v.distance_to(mao_local)
+					if d > melhor:
+						melhor = d
+						ponta_rest = v
+				var b0 := Node3D.new()
+				b0.position = mao_local.lerp(ponta_rest, 0.22)
+				mi.add_child(b0)
+				var p0 := Node3D.new()
+				p0.position = ponta_rest
+				mi.add_child(p0)
+				rastro.base = b0
+				rastro.ponta = p0
+				return
 	for n in modelo.find_children("*", "MeshInstance3D", true, false):
 		if str(n.name).to_lower().contains("espada") and (n as MeshInstance3D).mesh != null:
 			var vs: PackedVector3Array = (n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -297,9 +437,7 @@ func _montar_escudo() -> void:
 	var sk := sks[0] as Skeleton3D
 	if sk.find_bone("LeftForeArm") < 0:
 		return
-	var ba := BoneAttachment3D.new()
-	ba.bone_name = "LeftForeArm"
-	sk.add_child(ba)
+	var ba := _anexo(sk, "LeftForeArm")
 	escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
 	ba.add_child(escudo)
 	# no descanso (pose em A) o antebraço desce de lado: o escudo fica do lado de fora, virado para fora
@@ -307,6 +445,11 @@ func _montar_escudo() -> void:
 	escudo.scale = Vector3.ONE * 0.92
 	camada = preload("res://aventura/camada_corpo.gd").new()
 	sk.add_child(camada)
+	if reencaixe != null:
+		for i in sk.get_bone_count():
+			var p := sk.get_bone_parent(i)
+			if p >= 0:
+				camada.eixos[i] = Quaternion(reencaixe.quadro(sk.get_bone_name(p)))
 	if tem_av and anim.has_animation("av/av_escudo"):
 		camada.preparar(anim.get_animation("av/av_escudo"), 0.6)
 
@@ -1090,9 +1233,7 @@ func _mostrar_garrafa(sim: bool) -> void:
 		var sks := modelo.find_children("*", "Skeleton3D", true, false)
 		if sks.is_empty():
 			return
-		var ba := BoneAttachment3D.new()
-		ba.bone_name = "LeftHand"
-		(sks[0] as Skeleton3D).add_child(ba)
+		var ba := _anexo(sks[0] as Skeleton3D, "LeftHand")
 		_garrafa = Node3D.new()
 		ba.add_child(_garrafa)
 		var vidro := MeshInstance3D.new()

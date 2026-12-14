@@ -23,6 +23,17 @@ var beber := 0.0              # 0..1: leva a mão esquerda (com a poção) até 
 var _idx_braco: Array = []    # LeftArm, LeftForeArm, LeftHand, Head
 var pose_escudo := {}       # índice do osso -> Quaternion
 var _idx_torcao: Array = []
+# esqueleto com outro descanso (modelo novo do herói): índice do osso -> rotação que leva o eixo do pai
+# antigo (alinhado com o mundo) para o eixo do pai novo. Vazio = ossos alinhados com o mundo.
+var eixos := {}
+
+
+# gira "q" (pensado no espaço do pai alinhado com o mundo) no espaço do pai deste esqueleto
+func _g(i: int, q: Quaternion) -> Quaternion:
+	if eixos.has(i):
+		var k: Quaternion = eixos[i]
+		return k * q * k.inverse()
+	return q
 
 
 func preparar(anim: Animation, tempo := 0.5) -> void:
@@ -63,7 +74,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		var pq := Quaternion(Vector3.RIGHT, incl / 3.0)
 		for i in _idx_torcao:
 			if i >= 0:
-				sk.set_bone_pose_rotation(i, pq * sk.get_bone_pose_rotation(i))
+				sk.set_bone_pose_rotation(i, _g(i, pq) * sk.get_bone_pose_rotation(i))
 	if respirar > 0.001 and _idx_ombros.size() == 2:
 		# ombros sobem um tiquinho na inspiração
 		var sobe := maxf(sin(_t_resp * 2.1), 0.0) * 0.035 * respirar
@@ -71,7 +82,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			var i: int = _idx_ombros[k]
 			if i >= 0:
 				var lado := -1.0 if k == 0 else 1.0
-				sk.set_bone_pose_rotation(i, Quaternion(Vector3.FORWARD, sobe * lado) * sk.get_bone_pose_rotation(i))
+				sk.set_bone_pose_rotation(i, _g(i, Quaternion(Vector3.FORWARD, sobe * lado)) * sk.get_bone_pose_rotation(i))
 	if _idx_cabeca.size() == 2 and (olhar.length() > 0.001 or absf(incl) > 0.0005):
 		# pescoço faz 40% do giro, cabeça 60%; a cabeça desfaz metade da inclinação do peito
 		var pesos := [0.4, 0.6]
@@ -80,7 +91,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			if i < 0:
 				continue
 			var q := Quaternion(Vector3.UP, olhar.x * pesos[k]) * Quaternion(Vector3.RIGHT, olhar.y * pesos[k] - incl * 0.5 * pesos[k])
-			sk.set_bone_pose_rotation(i, q * sk.get_bone_pose_rotation(i))
+			sk.set_bone_pose_rotation(i, _g(i, q) * sk.get_bone_pose_rotation(i))
 	if peso_escudo > 0.001:
 		for i in pose_escudo:
 			var q: Quaternion = sk.get_bone_pose_rotation(i)
@@ -89,7 +100,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		var parte := Quaternion(Vector3.UP, torcao / 3.0)
 		for i in _idx_torcao:
 			if i >= 0:
-				sk.set_bone_pose_rotation(i, parte * sk.get_bone_pose_rotation(i))
+				sk.set_bone_pose_rotation(i, _g(i, parte) * sk.get_bone_pose_rotation(i))
 	if beber > 0.001 and _idx_braco.size() == 4 and not -1 in _idx_braco:
 		_mao_na_boca(sk, clampf(beber, 0.0, 1.0))
 

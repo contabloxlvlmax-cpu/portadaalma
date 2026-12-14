@@ -1603,3 +1603,20 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
   Sem "Lanças" e sem rei/rainha. Prólogo = 5 missões (acordar, javalis, aparo, Noite das Lanternas, A Noite em Chamas com
   mini-chefe Carrasco de Cinzas; Roderic ferido, Thalion em fúria vence) + cena da Cripta (Mirtes entrega o cabo e deixa ele ir).
   Abertura narrada AINDA usa a lore antiga (Morvanth, portão sob Arinar): reescrever quando aprovar.
+
+== MODELO NOVO DO PROTAGONISTA (14/12/2026) ==
+- Modelo do Tripo (menino aventureiro) com o PRÓPRIO esqueleto Mixamo (65 ossos, com dedos): modelos/heroi.glb.
+  Feito por ferramentas/aventura/modelo_heroi.py (Blender): tira o prefixo "mixamorig:", armadura "Heroi",
+  bacia a 0.963 m (escala 1.848), pés no chão. O mesmo script separa a espada do guardião em modelos/espada.glb.
+- O Thalion antigo (modelos/thalion.glb + thalion_rosto.png) foi APAGADO. guardiao.glb continua: os inimigos
+  da classe Guerreiro usam ("modelo"); o herói usa "modelo_heroi" em data/classes.json (salao/arinar/guilda/prototipo).
+- As animações (anim/g.glb) foram feitas para o esqueleto velho (descanso alinhado com o mundo). aventura/reencaixe.gd
+  converte cada animação ao carregar (heroi.gd trocar_modelo, só se os esqueletos forem diferentes):
+  q_novo = Rn_pai⁻¹·C_pai⁻¹·Ro_pai·q_velho·Ro⁻¹·C·Rn (C = endireita o osso novo para a direção do velho).
+  Só a bacia guarda posição; ossos que o velho não tem (dedos) ficam no descanso.
+- heroi.gd: _anexo(sk, osso) = BoneAttachment3D + nó "eixo_<osso>" com reencaixe.quadro(osso) (escudo, garrafa,
+  espada ficam como antes). _montar_espada_solta: espada.glb na mão direita, com o eixo da lâmina passando no meio
+  do punho. _fechar_maos: dedos fechados no descanso (direita em punho, esquerda em pegada).
+- camada_corpo.gd: "eixos" (índice -> quadro do pai) para olhar/inclinar/respirar/torção girarem no eixo certo.
+- Fotos: teste/_estudio_heroi.tscn (env SHOTS, POSES "anim,tempo,yaw[,dist,alt];..."), teste/_foto_modelo.tscn.
+- teste_luta, teste_prologo, teste_treino: OK.

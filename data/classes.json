@@ -27,6 +27,7 @@
 			"alcance": 1.5,
 			"intervalo": 1.1,
 			"modelo": "res://modelos/guardiao.glb",
+			"modelo_heroi": "res://modelos/heroi.glb",
 			"projetil": false,
 			"cor_projetil": "#ffd27a",
 			"nivel_inicial": 4,

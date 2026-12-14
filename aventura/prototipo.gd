@@ -241,6 +241,6 @@ func _mostrar_aviso(t: String) -> void:
 func _trocar_classe(i: int) -> void:
 	classe_i = posmod(i, classes.size())
 	var c: Dictionary = dados_classes[classes[classe_i]]
-	heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+	heroi.trocar_modelo(str(c.get("modelo_heroi", c.get("modelo", "res://modelos/guardiao.glb"))), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
 	if hud:
 		_mostrar_aviso(str(c["nome"]))

@@ -1368,7 +1368,7 @@ func _heroi() -> void:
 	heroi.chao_madeira = func(pos: Vector3) -> bool: return pos.y > altura(pos.x, pos.z) + 0.35 or _na_ponte(pos.x, pos.z)
 	heroi.visual.rotation.y = heroi.rumo
 	var c: Dictionary = dados_classes[classes[classe_i]]
-	heroi.trocar_modelo(str(c.get("modelo", "res://modelos/guardiao.glb")), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
+	heroi.trocar_modelo(str(c.get("modelo_heroi", c.get("modelo", "res://modelos/guardiao.glb"))), "res://aventura/modelos/anim/%s.glb" % classes[classe_i])
 	heroi.armar(estado == null or estado.tem_kit())
 	camera = CAMERA.new()
 	camera.alvo = heroi

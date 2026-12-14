@@ -7,7 +7,7 @@ var ap: AnimationPlayer
 var cam: Camera3D
 
 func _ready() -> void:
-	var m: Node3D = load(OS.get_environment("MODELO") if OS.get_environment("MODELO") != "" else "res://modelos/thalion.glb").instantiate()
+	var m: Node3D = load(OS.get_environment("MODELO") if OS.get_environment("MODELO") != "" else "res://modelos/heroi.glb").instantiate()
 	add_child(m)
 	ap = m.find_children("*", "AnimationPlayer", true, false)[0]
 	var src: Node = load("res://aventura/modelos/anim/g.glb").instantiate()
