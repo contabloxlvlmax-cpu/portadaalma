@@ -1620,3 +1620,10 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
 - camada_corpo.gd: "eixos" (índice -> quadro do pai) para olhar/inclinar/respirar/torção girarem no eixo certo.
 - Fotos: teste/_estudio_heroi.tscn (env SHOTS, POSES "anim,tempo,yaw[,dist,alt];..."), teste/_foto_modelo.tscn.
 - teste_luta, teste_prologo, teste_treino: OK.
+
+== VÁRIAS IAs NO MESMO PROJETO (14/12/2026) ==
+- O dono vai usar Claude, ChatGPT (Codex) e Gemini (Jules) no mesmo repositório do GitHub.
+- AGENTS.md = regras para todos (branch própria + pull request, PRs pequenos, português, testar, não mexer em
+  ossos/animações/save sem necessidade). GEMINI.md e CLAUDE.md só apontam para ele.
+- TAREFAS.md = quadro de quem está fazendo o quê (evita duas IAs no mesmo arquivo).
+- Claude pode revisar e testar os pull requests das outras IAs antes do dono aceitar.
