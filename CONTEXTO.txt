@@ -1757,3 +1757,7 @@ Rodar teste/teste_prologo.tscn com TESTAR_ESCADA=1 para testar a descida até Mi
 15/12/2026 — Sombras e Parede dos Nomes em Arinar (Codex)
 aventura/prologo.gd cria o mural na chegada dos moradores à festa. A placa, as velas, a colisão e o destino do guia saem ao trocar de fase. Os nomes aparecem em duas colunas claras. project.godot ativa o filtro leve de sombras direcionais no celular. aventura/arinar.gd concentra as duas camadas em 32 m, com transição na névoa.
 Passaram teste/teste_prologo.tscn e teste/teste_prologo_lore.tscn sem tela. Conferir no Android a sombra perto do Guarda Roderic, parado e girando a câmera de manhã, e comparar os FPS. A praça deve ficar livre nos javalis e nos preparativos.
+
+15/12/2026 — Voo até a Guilda na abertura (Codex)
+aventura/abertura.gd pede o modelo das casas em segundo plano aos 50 s. aventura/arinar.gd usa voo_abertura só nessa cena. Mantém 12 dos 81 blocos de terreno, casas visíveis desde o alto, céu, janelas, luzes da Guilda e cesto. Dispensa colisões, mata, jardins, grama, rio, portal, fumaça e sombras dinâmicas durante o voo. O passeio livre e o jogo normal continuam com a vila completa.
+Teste com TESTAR_VOO=1 ABERTURA_PASSO=0.065 godot --headless --max-fps 150 -s teste/teste_inicio_abertura.gd em perfil isolado. Conferir também Pular e teste_prologo.tscn. No Android, observar a fluidez da descida, o horizonte e a porta com o bebê. Sem medição de FPS no aparelho.

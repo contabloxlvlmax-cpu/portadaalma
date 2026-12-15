@@ -74,6 +74,8 @@ var morv_anim: AnimationPlayer
 var luz_morv: OmniLight3D
 var lyra: Node3D
 var mat_lyra: ShaderMaterial
+const CASAS := "res://aventura/modelos/arinar/arinar.gltf"
+var casas_carregando := false
 var vila: Node3D
 var vila_pronta := -1.0
 var cesto: Node3D
@@ -735,7 +737,12 @@ func _carregar_vila() -> void:
 		parte_a.queue_free()
 		parte_a = null
 	vila = preload("res://aventura/arinar.gd").new()
+	if casas_carregando:
+		vila.casas_do_voo = ResourceLoader.load_threaded_get(CASAS)
+		casas_carregando = false
 	vila.cinema = true
+	vila.voo_abertura = true
+	vila.ruido_tex = ruido_tex
 	add_child(vila)
 	move_child(cam, -1)
 	vila.ciclo.hora = 22.6
@@ -749,6 +756,7 @@ func _carregar_vila() -> void:
 	_montar_cesto()
 	cam.make_current()
 	vila_pronta = t
+	_quadro_b()
 
 
 func _ponto(frente: float, lado: float, alto: float) -> Vector3:
@@ -1056,6 +1064,9 @@ func _process(delta: float) -> void:
 		t += _passo
 	else:
 		t = _salto + (Time.get_ticks_msec() - _t0) / 1000.0
+	# Lê o modelo durante a narração sem desenhar duas cenas ao mesmo tempo.
+	if t >= 50.0 and t < T_VILA and not casas_carregando and vila == null:
+		casas_carregando = ResourceLoader.load_threaded_request(CASAS) == OK
 	# escuro no começo, entre as partes e no fim
 	var esc := 1.0 - _f(_salto, _salto + 1.5)
 	if t > 79.6 and t < T_VILA + 0.5:
@@ -1105,6 +1116,18 @@ func _tirar_fotos() -> void:
 	print("foto ", tf)
 	if _fotos.is_empty():
 		get_tree().quit()
+
+
+func _exit_tree() -> void:
+	if casas_carregando:
+		_liberar_leitura(get_tree())
+
+
+# Ao pular durante a leitura, recolhe o recurso sem bloquear a troca de cena.
+static func _liberar_leitura(arvore: SceneTree) -> void:
+	while ResourceLoader.load_threaded_get_status(CASAS) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await arvore.process_frame
+	ResourceLoader.load_threaded_get(CASAS)
 
 
 func _terminar() -> void:

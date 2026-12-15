@@ -3,6 +3,9 @@ extends SceneTree
 const SAVE := preload("res://aventura/save.gd")
 var f := 0
 var fase := 0
+var voo := OS.get_environment("TESTAR_VOO") != ""
+var viu_casas := false
+var viu_cesto := false
 func _initialize() -> void:
 	SAVE.apagar_tudo()
 	change_scene_to_file("res://aventura/inicio.tscn")
@@ -18,7 +21,8 @@ func _process(_d: float) -> bool:
 	if c == null:
 		return f > 3000
 	if fase == 0 and f > 90:
-		root.get_texture().get_image().save_png("/tmp/menu_inicio.png")
+		if DisplayServer.get_name() != "headless":
+			root.get_texture().get_image().save_png("/tmp/menu_inicio.png")
 		var textos := []
 		for b in _botoes(c, []):
 			if b.visible:
@@ -31,8 +35,28 @@ func _process(_d: float) -> bool:
 				b.pressed.emit()
 		fase = 1
 		f = 0
+	elif fase == 1 and voo and c.scene_file_path.ends_with("abertura.tscn"):
+		if c.vila and not viu_casas:
+			var v = c.vila
+			var blocos := v.find_children("ChaoDoVoo_*", "MeshInstance3D", true, false) as Array
+			var guilda = v.find_child("*__guilda", true, false)
+			viu_casas = blocos.size() == 12 and guilda != null and guilda.visible and guilda.visibility_range_end == 0
+			viu_casas = viu_casas and v.find_children("*","CollisionShape3D",true,false).is_empty() and not v.sol.shadow_enabled
+			viu_casas = viu_casas and v.brisa == null and v.n_grama == 0 and c.cam.is_position_in_frustum(c.porta)
+			printerr("TESTE voo sobre as casas ", "ok" if viu_casas else "FALHOU", " blocos ", blocos.size(), " nós ", v.find_children("*","Node",true,false).size())
+			if not viu_casas:
+				quit(1)
+		if c.t >= 103.0 and not viu_cesto:
+			viu_cesto = c.cam.is_position_in_frustum(c.cesto.global_position) and c.cam.global_position.distance_to(c.cesto.global_position) < 4.0
+			printerr("TESTE chegada ao cesto ", "ok" if viu_cesto else "FALHOU")
+			if not viu_cesto:
+				quit(1)
+	elif fase == 1 and voo and c.scene_file_path.ends_with("guilda.tscn"):
+		printerr("TESTE fim do voo na Guilda ", "ok" if viu_casas and viu_cesto else "FALHOU")
+		quit(0 if viu_casas and viu_cesto else 1)
 	elif fase == 1 and c.scene_file_path.ends_with("abertura.tscn") and f > 200:
-		root.get_texture().get_image().save_png("/tmp/abertura_pular.png")
+		if DisplayServer.get_name() != "headless":
+			root.get_texture().get_image().save_png("/tmp/abertura_pular.png")
 		var p = c.get("pular")
 		printerr("TESTE save novo foi para a abertura: ok  | botão Pular: ", "ok" if p != null and p.visible else "FALHOU")
 		c._terminar()
