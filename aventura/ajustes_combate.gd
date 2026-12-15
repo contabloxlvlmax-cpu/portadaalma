@@ -18,9 +18,9 @@ const ARMAS := {
 	"espada": {
 		"nome": "Espada e escudo",
 		"golpes": [
-			{"anim": "av_golpe_a", "fases": [[0.33, 0.55], [0.56, 1.3], [1.0, 1.15]],
+			{"anim": "av_golpe_a", "fases": [[0.33, 0.82], [0.56, 1.62], [1.0, 1.15]],
 				"impacto": 0.52, "passo": 0.55, "encadeia": 0.74, "fim": 1.0},
-			{"anim": "av_golpe_b", "fases": [[0.30, 0.55], [0.52, 1.3], [1.0, 1.15]],
+			{"anim": "av_golpe_b", "fases": [[0.30, 0.87], [0.52, 1.65], [1.0, 1.15]],
 				"impacto": 0.48, "passo": 0.6, "encadeia": 0.72, "fim": 1.0},
 			{"anim": "av_golpe_c", "fases": [[0.26, 1.45], [0.31, 0.8], [0.37, 1.4], [0.72, 2.0]],
 				"impacto": 0.345, "passo": 0.9, "encadeia": 0.66, "fim": 0.72},

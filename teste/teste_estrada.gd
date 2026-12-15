@@ -55,6 +55,8 @@ func _ready() -> void:
 	area.heroi.global_position = Vector3(-27.0, 4.0, 50.0)
 	await _esperar(1.5)
 	_checar(area.heroi.global_position.y > 1.8, "em cima da ponte (não cai no rio)", area.heroi.global_position.y)
+	if OS.get_environment("ESQUELETOS") == "1":
+		await _testar_esqueletos()
 	# fotos
 	var cam := Camera3D.new()
 	cam.fov = 62.0
@@ -109,3 +111,23 @@ func _foto(nome: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [pasta, nome])
+
+func _testar_esqueletos() -> void:
+	var grupo := get_tree().get_nodes_in_group("inimigos").filter(func(x): return x.get("tipo") == "esqueleto")
+	_checar(grupo.size() == 4, "grupo da torre", grupo.size())
+	if grupo.size() != 4:
+		return
+	var chefe = grupo[0]
+	_checar(chefe.e_chefe and chefe.escala > 1.9 * grupo[1].escala, "escala do chefe", chefe.escala)
+	var jogador = area.heroi
+	jogador.ficha.hp = 20000
+	jogador.global_position = Vector3(74, area.altura(74, 74) + 0.2, 74)
+	await _esperar(13.0)
+	for inimigo in grupo:
+		_checar(inimigo.sequencia > 0, inimigo.nome + " atacou", inimigo.sequencia)
+	_checar(chefe.sequencia >= 4, "garras, abalo e salto", chefe.sequencia)
+	_checar(jogador.vida_atual() < 20000, "dano do encontro", jogador.vida_atual())
+	for inimigo in grupo:
+		inimigo.receber_dano(5000, jogador, 2)
+		_checar(not inimigo.vivo(), "derrota", inimigo.nome)
+	await _esperar(3.0)
