@@ -1544,6 +1544,7 @@ func _process(delta: float) -> void:
 		indo = maxf(indo, Vector2(heroi.dir_auto.x, heroi.dir_auto.z).dot(-porta_normal))
 	if lado < 0.8 and ao_longo < 0.85 and ao_longo > -0.5 and indo > 0.1 and absf(h.y - porta_y) < 1.2:
 		entrando = true
+		Engine.set_meta("hora_entrada_guilda", ciclo.hora)
 		if guia and guia.ativo:
 			Engine.set_meta("guia_continuar", true)    # lá dentro ele segue até a Anciã Mirtes
 			guia.parar(true)
@@ -1774,21 +1775,12 @@ func _tutorial_javali(h: Vector3) -> void:
 
 
 # o que cada morador diz quando não tem missão com ele
-const PAPO := {
-	"Guarda Roderic": "Fica de olho na estrada do norte, novato. Ultimamente ela anda quieta demais.",
-	"Mestre Edgar": "Livros, garoto. A resposta para quase tudo está em algum livro. O problema é achar qual.",
-	"Clone Orlan": "Eu não sou o Orlan. Ou sou? Às vezes nem eu sei.",
-	"Doutor Cardo": "Se machucou? Não? Então não me faça perder tempo. Brincadeira... Volte inteiro, viu?",
-	"Anita": "Dizem que quem bebe da fonte da praça na lua cheia nunca mais se perde. Eu me perco todo dia.",
-	"Dalva, a Feirante": "Maçã fresquinha, menino! Aventureiro precisa de força. E de troco, de preferência.",
-	"Anselmo, o Padeiro": "Pão quente toda manhã! Se sentir cheiro de queimado, foi o Bóris que me distraiu.",
-	"Ilma, a Tecelã": "Esse pano vermelho? Tingido com flor do Mirante. Lindo, não é?",
-	"Bóris, o Queijeiro": "Queijo bom é queijo com cheiro forte. Igual javali.",
-	"Dona Carlota": "No meu tempo, aventureiro usava capa. Hoje em dia é cada moda...",
-	"Tonho, o Lavrador": "As pás do moinho não param nunca. Igual minha coluna de dor.",
-	"Nina": "Quando eu crescer vou ser aventureira igual a você! Só que melhor.",
-	"Vó Zefa": "Senta um pouquinho, menino. Essa vila já viu muita coisa...",
-}
+var conversas := preload("res://aventura/conversas.gd").new()
+
+func _papo(nome: String) -> String:
+	return conversas.fala(nome, ciclo.hora, papo_fase.get(nome, ""))
+
+
 var _falando_com := ""
 
 func _conversas(h: Vector3) -> void:
@@ -1822,7 +1814,7 @@ func _conversas(h: Vector3) -> void:
 			if perto in LOJAS:
 				await _loja(perto)
 			else:
-				await hud.conversa([{"q": perto, "t": str(papo_fase.get(perto, PAPO.get(perto, "...")))}])
+				await hud.conversa([{"q": perto, "t": _papo(perto)}])
 			missoes.ocupado = false)
 
 
@@ -1847,7 +1839,7 @@ func _loja(quem: String) -> void:
 				await hud.dialogo.falar([{"q": quem, "t": "Hm. Faltou ouro, rapaz. Remédio bom não é de graça. Volte depois de caçar uns javalis."}])
 				break
 		elif r == 1:
-			await hud.dialogo.falar([{"q": quem, "t": str(PAPO.get(quem, "..."))}])
+			await hud.dialogo.falar([{"q": quem, "t": _papo(quem)}])
 			break
 		else:
 			break

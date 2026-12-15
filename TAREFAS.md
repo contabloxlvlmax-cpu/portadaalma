@@ -13,3 +13,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Festa, câmera do rio e ADM | `aventura/prologo.gd`, `aventura/hud.gd`, `aventura/guilda.gd`, lanterna | feito (PR #3 integrado) |
 | Codex | Visual da Estrada do Leste | `aventura/estrada_leste.gd`, `aventura/detalhes_estrada.gd` | feito (PR #4 integrado) |
 | Codex | Preparativos da festa | prologo.gd, missoes.gd, estado.gd, arinar.gd, hud.gd, dia_noite.gd, missoes.json e teste do prólogo | feito |
+| Codex | Conversas por horário | arinar.gd, guilda.gd e falas | feito |
