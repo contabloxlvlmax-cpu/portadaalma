@@ -107,6 +107,14 @@ func _natureza() -> void:
 
 # ---------------------------------------------------------------- javalis nos campos
 func _inimigos() -> void:
+	# Clareira na aproximação da torre, fora do acampamento.
+	var postos := [Vector2(74, 76), Vector2(70, 74), Vector2(77, 73), Vector2(73, 71)]
+	for i in postos.size():
+		var inimigo := preload("res://aventura/esqueleto.gd").new()
+		var local: Vector2 = postos[i]
+		inimigo.posto = i
+		inimigo.position = Vector3(local.x, altura(local.x, local.y) + 0.3, local.y)
+		add_child(inimigo)
 	for p in plano.get("javalis", []):
 		var j := preload("res://aventura/javali.gd").new()
 		j.position = Vector3(float(p[0]), altura(float(p[0]), float(p[1])) + 0.3, float(p[1]))

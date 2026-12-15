@@ -1396,7 +1396,19 @@ func _atualizar_camada(delta: float) -> void:
 	var tor := 0.0
 	if _focado() and estado == "livre":
 		tor = clampf(wrapf(_yaw_para(foco.global_position) - rumo, -PI, PI), -1.3, 1.3)
-	camada.torcao = lerp(camada.torcao, tor, clampf(delta * 10.0, 0.0, 1.0))
+	# A cintura acompanha a lâmina, sem girar a direção usada para o dano.
+	if estado == "atacando" and not g_atual.is_empty():
+		var fase := _pos_golpe()
+		var impacto := float(g_atual["impacto"])
+		var fim := float(g_atual["fim"])
+		var lado := -1.0 if combo == 1 else 1.0
+		var carga := smoothstep(0, impacto * 0.62, fase)
+		var corte := smoothstep(impacto * 0.67, impacto * 1.1, fase)
+		var soltar := smoothstep(impacto * 1.1, fim, fase)
+		tor = lado * lerpf(0.32, -0.42, corte) * carga * (1 - soltar)
+		if combo == 2:
+			tor *= 0.55
+	camada.torcao = lerp(camada.torcao, tor, clampf(delta * 22.0, 0.0, 1.0))
 	var p := 1.0 if (segurando_escudo and estado == "livre") else 0.0
 	camada.peso_escudo = move_toward(camada.peso_escudo, p, delta * 7.0)
 	_vida_corpo(delta)
@@ -1421,11 +1433,11 @@ func _vida_corpo(delta: float) -> void:
 		var pg := _pos_golpe()
 		var ip := float(g_atual.get("impacto", 0.4))
 		if pg < ip * 0.7:
-			incl = -0.09 * (pg / (ip * 0.7))                                   # preparo: peso para trás
+			incl = -0.16 * (pg / (ip * 0.7))                                   # preparo: peso para trás
 		elif pg < ip:
-			incl = lerpf(-0.09, 0.14, (pg - ip * 0.7) / (ip * 0.3))            # corte: o corpo entra no golpe
+			incl = lerpf(-0.16, 0.26, (pg - ip * 0.7) / (ip * 0.3))            # corte: o corpo entra no golpe
 		else:
-			incl = lerpf(0.14, 0.0, clampf((pg - ip) / maxf(float(g_atual.get("fim", 1.0)) - ip, 0.05), 0.0, 1.0))
+			incl = lerpf(0.26, 0.0, clampf((pg - ip) / maxf(float(g_atual.get("fim", 1.0)) - ip, 0.05), 0.0, 1.0))
 	elif estado == "bebendo":
 		incl = -0.12 * sin(clampf(t_estado / BEBER_FIM, 0.0, 1.0) * PI)       # cabeça para trás no gole
 	# poção: a mão vai à boca, segura o gole e desce
