@@ -87,7 +87,13 @@ func conversar_com(nome: String) -> bool:
 		if p.has("ganha"):
 			hud.receber_itens("Você recebeu", [str(p["ganha"])])
 			await get_tree().create_timer(1.0).timeout
-		await _avancar()
+		if p.has("preparar") or p.has("banco"):
+			estado.missao_prog |= estado.BANCO if p.has("banco") else estado.AJUDANDO
+			estado.salvar()
+			estado.mudou.emit()
+			hud._atualizar_textos()
+		else:
+			await _avancar()
 		hud.cena_terminar()
 		ocupado = false
 		return true

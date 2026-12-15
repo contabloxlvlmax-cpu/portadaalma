@@ -6,6 +6,7 @@ extends Node
 signal hora_mudou(hora: float)
 
 const DURACAO := 720.0          # 12 minutos por dia
+var preparando_festa := false
 var hora := 15.5                # começa no meio da tarde
 var acelerado := false
 var giro_sol := 0.0             # 15/12: a Estrada do Leste vira o sol para nascer no leste (fim da estrada)
@@ -48,6 +49,8 @@ func _process(delta: float) -> void:
 			_pulo = []
 	else:
 		hora = fmod(hora + delta * 24.0 / DURACAO * (30.0 if acelerado else 1.0), 24.0)
+	if preparando_festa:
+		hora = minf(hora, 18.5)
 	aplicar()
 
 

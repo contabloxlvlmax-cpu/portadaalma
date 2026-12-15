@@ -546,6 +546,9 @@ func _botao_dia_noite() -> void:
 func _dia_noite() -> void:
 	if ciclo == null or not ciclo.has_method("alternar"):
 		return
+	if ciclo.get("preparando_festa") == true:
+		mostrar_aviso("Termine os preparativos e espere a noite no banco da praça.")
+		return
 	var vai_noite: bool = not ciclo.e_noite()
 	ciclo.alternar()
 	mostrar_aviso("Anoitecendo..." if vai_noite else "Amanhecendo...")

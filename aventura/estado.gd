@@ -217,11 +217,41 @@ func missao_atual() -> Dictionary:
 # ---------------------------------------------------------------- MISSÕES (13/12/2026: 10 missões em passos)
 # Cada missão tem "passos" (falar, ir, coletar, caca, evento). missao_estado = índice do passo atual,
 # missao_prog = contador do passo (abates, aparos, fragmentos). Missão de quadro precisa ser aceita antes.
+# Mantém o índice zero até o banco. Saves que já chegaram à Parede seguem direto.
+const POSTES := 31
+const PAVIO := 32
+const CESTA := 64
+const MESA := 128
+const AJUDANDO := 256
+const BANCO := 512
+
+func _preparativos(passo: Dictionary) -> Dictionary:
+	if missao_prog & BANCO:
+		return {"tipo": "evento", "obj": "Espere a noite no banco da praça"}
+	var postes := 0
+	for i in 5:
+		if missao_prog & (1 << i):
+			postes += 1
+	var feitas := int(postes == 5) + int(bool(missao_prog & PAVIO)) + int(bool(missao_prog & MESA))
+	if feitas == 3:
+		return {"tipo": "falar", "quem": "Dona Carlota", "obj": "Preparativos: 3/3 • Volte à Carlota",
+			"fala": passo.volta, "ganha": "Lanterna de Passagem", "banco": true}
+	var dica := "Leve a cesta à mesa" if missao_prog & CESTA else "Cesta na padaria"
+	if not (missao_prog & PAVIO):
+		dica = "Pegue a galinha"
+	if postes < 5:
+		dica = "Lanternas %d/5" % postes
+	return {"tipo": "evento", "obj": "Preparativos: %d/3 • %s" % [feitas, dica]}
+
+
 func passo_atual() -> Dictionary:
 	var m := missao_atual()
 	var ps: Array = m.get("passos", [])
 	if missao_estado >= 0 and missao_estado < ps.size():
-		return ps[missao_estado]
+		var passo: Dictionary = ps[missao_estado]
+		if passo.has("preparar") and missao_prog > 0:
+			return _preparativos(passo)
+		return passo
 	return {}
 
 

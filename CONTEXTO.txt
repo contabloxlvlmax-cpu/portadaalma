@@ -1729,3 +1729,7 @@ Teste no celular: escolha A Noite das Lanternas, veja a praça, passe pela ponte
 15/12/2026 — Estrada do Leste, detalhes do caminho (Codex)
 aventura/estrada_leste.gd monta aventura/detalhes_estrada.gd em _extras e usa o próprio tecido da bandeira para desenhar o bordado. Lampiões nas pontas da ponte, feixes de trigo junto à fazenda, lona nas pás, flores, hera, manta e jarros. As 15 malhas compartilham um material, com alcance por trecho e sem sombras ou luzes extras.
 Como testar: saia de Arinar depois do prólogo. Cruze a ponte, observe as pás girando e confira o chão junto à fogueira e a torre pelo oeste. Compare o FPS na ponte e no acampamento com os mesmos ajustes gráficos.
+
+15/12/2026 — Preparativos da Noite das Lanternas (Codex)
+Em data/missoes.json e aventura/{estado,missoes,prologo,arinar,dia_noite,hud}.gd, o passo zero usa missao_prog para guardar os postes, o pavio, a cesta, a entrega e a conversa com Carlota. Do passo 1 em diante os índices antigos continuam valendo. A tarde avança até 18h30 e o banco leva o relógio às 20h.
+Teste em teste/teste_prologo_lore.gd ou no celular. Fale com Mirtes e Carlota, pendure uma lanterna, busque a cesta e reabra a vila. Termine os preparativos, volte à Carlota, use o banco ao sul da fonte e siga para a Parede dos Nomes.

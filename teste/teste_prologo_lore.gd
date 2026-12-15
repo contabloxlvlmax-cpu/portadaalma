@@ -26,7 +26,7 @@ func _ready() -> void:
 	for i in e.missoes.size():
 		if str(e.missoes[i]["id"]) == "lanternas":
 			e.missao = i
-	e.falou_missao = true
+	e.falou_missao = OS.get_environment("SO_PARTIDA") != "" or OS.get_environment("FOTO_FOGO") != "" or OS.get_environment("SO_CHAMAS") != ""
 	e.salvar()
 	if OS.get_environment("FOTO_FOGO") != "":
 		for i in e.missoes.size():
@@ -78,12 +78,45 @@ func _abrir_vila() -> void:
 	await _esperar(2.0)
 
 
+func _usar_ponto(chave: int) -> void:
+	var pr = vila.prologo
+	_checar(pr._pontos.has(chave), "ponto disponível", chave)
+	if not pr._pontos.has(chave):
+		return
+	vila.heroi.global_position = pr._pontos[chave][0] + Vector3(0.4, 0.2, 0)
+	await _esperar(0.1)
+	if pr.interagir_festa(vila.heroi.global_position):
+		vila.hud._acao_inter.call()
+	await _esperar(0.15)
+
+
 func _lanternas() -> void:
 	await _abrir_vila()
 	var pr = vila.prologo
 	_checar(pr != null and pr.fase == "lanternas", "fase: Noite das Lanternas", pr.fase if pr else "-")
-	_checar(vila.ciclo.e_noite(), "é noite na festa", vila.ciclo.hora)
+	_checar(not vila.ciclo.e_noite() and pr._luzes_festa.is_empty(), "tarde sem festa", vila.ciclo.hora)
+	await _falar_com("Anciã Mirtes")
+	_checar(not vila.estado.precisa_quadro(), "Mirtes pediu ajuda", vila.estado.falou_missao)
 	await _falar_com("Dona Carlota")
+	await _foto("preparo_dia")
+	await _usar_ponto(vila.estado.CESTA)
+	await _usar_ponto(1)
+	await _abrir_vila()
+	pr = vila.prologo
+	_checar(pr._papeis.size() == 1 and pr._pontos.has(vila.estado.MESA), "recuperou cesta e poste", vila.estado.missao_prog)
+	await _usar_ponto(vila.estado.PAVIO)
+	await _usar_ponto(vila.estado.MESA)
+	for i in range(1, 5):
+		await _usar_ponto(1 << i)
+	_checar(vila.estado.texto_objetivo().contains("3/3"), "preparativos completos", vila.estado.texto_objetivo())
+	await _falar_com("Dona Carlota")
+	await _usar_ponto(vila.estado.BANCO)
+	await _esperar(1.8)
+	await _foto("preparo_entardecer")
+	await _esperar(2.4)
+	await _foto("preparo_acendendo")
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 5.0)
+	_checar(vila.ciclo.e_noite() and not pr._luzes_festa.is_empty(), "festa à noite", vila.ciclo.hora)
 	_checar(vila.estado.missao_estado == 1, "Carlota deu a lanterna", vila.estado.missao_estado)
 	await _foto("l1_festa_praca")
 	await _ir_lugar("Parede dos Nomes")
