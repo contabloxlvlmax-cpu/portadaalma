@@ -72,7 +72,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	await _esperar(1.5)
 	_checar(hud.controles.so_estes.is_empty(), "botões voltam depois do treino", hud.controles.so_estes)
-	_checar(str(cena.estado.missao_atual().get("id", "")) == "galinhas", "próxima missão: Fuga das Galinhas", cena.estado.missao_atual().get("id", ""))
+	_checar(str(cena.estado.missao_atual().get("id", "")) == "lanternas", "próxima missão: A Noite das Lanternas", cena.estado.missao_atual().get("id", ""))
 	_checar(cena.estado.equip.get("h") != null, "ganhou o elmo do Roderic", cena.estado.equip.get("h"))
 	# ---------------- POÇÃO com animação
 	var est = cena.estado
@@ -91,49 +91,9 @@ func _ready() -> void:
 	# ---------------- loja do Doutor Cardo
 	var ouro0: int = est.ouro
 	_checar(est.comprar_pocao() and est.ouro == ouro0 - est.PRECO_POCAO, "comprar poção no Doutor Cardo", "%d -> %d" % [ouro0, est.ouro])
-	# ---------------- galinhas
-	var carlota: Node3D = cena.npcs["Dona Carlota"]
-	h.global_position = carlota.global_position + Vector3(0, 0.3, 1.8)
-	await _esperar(0.5)
-	_checar(m.quer_falar("Dona Carlota"), "Dona Carlota tem o '?'", m.quer_falar("Dona Carlota"))
-	m.conversar_com("Dona Carlota")
-	await _esperar_ate(func(): return hud.dialogo.ativo, 5.0)
-	await _passar_dialogo(hud)
-	await _esperar(1.5)
-	_checar(m._cristais.size() == 5, "5 galinhas soltas pela vila", m._cristais.size())
-	if m._cristais.size() > 0:
-		var g: Node3D = m._cristais[0][1]
-		var casa: Vector3 = g.get_meta("casa")
-		h.global_position = casa + Vector3(3.0, 0.4, 0.0)
-		await _esperar(0.6)
-		await _foto("05_galinha")
-		# chega correndo: ela foge
-		var antes := g.global_position
-		h.velocity = Vector3(-6, 0, 0)
-		h.entrada = Vector2(-1, 0)
-		await _esperar(0.5)
-		h.entrada = Vector2.ZERO
-		_checar(g.global_position.distance_to(antes) > 0.5, "galinha foge de quem chega correndo", snappedf(g.global_position.distance_to(antes), 0.01))
-	# pega todas (como o botão "Pegar galinha")
-	var voltas := 0
-	while m._cristais.size() > 0 and voltas < 60:
-		voltas += 1
-		if hud.dialogo.ativo:
-			await _passar_dialogo(hud)        # o Thalion comenta quando vê a primeira galinha
-		var c: Array = m._cristais[0]
-		h.global_position = (c[1] as Node3D).global_position + Vector3(0.8, 0.3, 0)
-		await _esperar(0.3)
-		m._pegar(c)
-		await _esperar(0.3)
-	await _esperar(1.0)
-	h.global_position = carlota.global_position + Vector3(0, 0.3, 1.8)
-	await _esperar(0.5)
-	m.conversar_com("Dona Carlota")
-	await _esperar_ate(func(): return hud.dialogo.ativo, 5.0)
-	await _passar_dialogo(hud)
-	await _esperar(2.0)
+	# ---------------- (14/12) a Fuga das Galinhas saiu do prólogo: os ovos vêm direto para testar a comida
+	est.dar_item("ovos", 3)
 	_checar(est.quantos("ovos") == 3, "ganhou 3 ovos cozidos na mochila", est.quantos("ovos"))
-	_checar(str(est.missao_atual().get("id", "")) == "luz_roxa", "depois vem a Luz Roxa", est.missao_atual().get("id", ""))
 	est.hp = est.hp_max * 0.5
 	var i_ovos := -1
 	for i in est.mochila.size():

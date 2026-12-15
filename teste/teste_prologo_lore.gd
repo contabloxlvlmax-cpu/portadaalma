@@ -1,0 +1,273 @@
+extends Node
+# Teste do PRÓLOGO DA LORE (14/12/2026): Noite das Lanternas -> Noite em Chamas (Carrasco, Roderic, fúria)
+# -> (cripta: teste separado) -> Partida ao amanhecer -> "Fim do Prólogo".
+# Robô: teleporta o herói, conversa, passa as falas e bate nos inimigos. Fotos com env SHOTS.
+const SAVE := preload("res://aventura/save.gd")
+var falhas: Array = []
+var pasta := ""
+var vila: Node3D
+
+
+func _checar(ok: bool, nome: String, valor) -> void:
+	printerr("TESTE %-52s %s  (%s)" % [nome, "ok" if ok else "FALHOU", str(valor)])
+	if not ok:
+		falhas.append(nome)
+
+
+func _ready() -> void:
+	pasta = OS.get_environment("SHOTS")
+	Engine.set_meta("teste_ir_para", "")
+	SAVE.apagar_tudo()
+	var e = preload("res://aventura/estado.gd").new()
+	e.carregar()
+	e.marcos["acordou"] = true
+	e.receber_kit()
+	e.nivel = 6
+	for i in e.missoes.size():
+		if str(e.missoes[i]["id"]) == "lanternas":
+			e.missao = i
+	e.falou_missao = true
+	e.salvar()
+	if OS.get_environment("FOTO_FOGO") != "":
+		for i in e.missoes.size():
+			if str(e.missoes[i]["id"]) == "chamas":
+				e.missao = i
+		e.missao_estado = 4
+		e.salvar()
+		await _abrir_vila()
+		vila.prologo.carrasco.set_physics_process(false)
+		vila.heroi.global_position = Vector3(20.0, vila.altura(20.0, 75.0) + 0.3, 75.0)
+		var cam := Camera3D.new()
+		vila.add_child(cam)
+		var pr = vila.prologo
+		var y: float = vila.altura(58.0, 62.0)
+		for k in 3:
+			var pos: Vector3 = [Vector3(46.0, y + 9.0, 98.0), Vector3(62.0, y + 5.0, 84.0), Vector3(56.0, y + 2.0, 80.0)][k]
+			var alvo: Vector3 = [Vector3(60.0, y + 3.0, 58.0), Vector3(55.0, y + 3.0, 52.0), pr.carrasco.global_position + Vector3(0, 1.8, 0)][k]
+			cam.global_position = pos
+			cam.look_at(alvo)
+			cam.current = true
+			await _esperar(1.5)
+			await _foto("fogo_%d" % k)
+		get_tree().quit()
+		return
+	if OS.get_environment("SO_CHAMAS") != "":
+		for i in e.missoes.size():
+			if str(e.missoes[i]["id"]) == "chamas":
+				e.missao = i
+		e.salvar()
+		await _abrir_vila()
+		await _chamas()
+		printerr("TESTE RESULTADO: ", "OK" if falhas.is_empty() else "FALHAS " + str(falhas))
+		get_tree().quit(0 if falhas.is_empty() else 1)
+		return
+	if OS.get_environment("SO_PARTIDA") == "":
+		await _lanternas()
+		await _chamas()
+	await _partida()
+	printerr("TESTE RESULTADO: ", "OK" if falhas.is_empty() else "FALHAS " + str(falhas))
+	get_tree().quit(0 if falhas.is_empty() else 1)
+
+
+func _abrir_vila() -> void:
+	if vila:
+		vila.queue_free()
+		await _esperar(0.3)
+	vila = load("res://aventura/arinar.tscn").instantiate()
+	add_child(vila)
+	await _esperar(2.0)
+
+
+func _lanternas() -> void:
+	await _abrir_vila()
+	var pr = vila.prologo
+	_checar(pr != null and pr.fase == "lanternas", "fase: Noite das Lanternas", pr.fase if pr else "-")
+	_checar(vila.ciclo.e_noite(), "é noite na festa", vila.ciclo.hora)
+	await _falar_com("Dona Carlota")
+	_checar(vila.estado.missao_estado == 1, "Carlota deu a lanterna", vila.estado.missao_estado)
+	await _foto("l1_festa_praca")
+	await _ir_lugar("Parede dos Nomes")
+	_checar(vila.estado.missao_estado == 2, "leu a Parede dos Nomes", vila.estado.missao_estado)
+	await _foto("l2_parede")
+	await _falar_com("Nina")
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 8.0)
+	await _esperar(1.0)
+	await _foto("l3_lanterna_teo")
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 15.0)
+	_checar(vila.estado.missao_estado == 3, "soltou a lanterna do Teo", vila.estado.missao_estado)
+	await _falar_com("Bóris, o Queijeiro")
+	_checar(vila.estado.missao_estado == 4, "Bóris contou da cantoria", vila.estado.missao_estado)
+	await _esperar(0.5)
+	var mirtes: Node3D = vila.npcs.get("Anciã Mirtes")
+	_checar(mirtes != null and mirtes.visible, "Mirtes apareceu na porta da Guilda", mirtes)
+	await _ir_lugar("Porta da Guilda")
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
+	await _foto("l4_sino")
+	await _passar()
+	await _esperar_ate(func(): return str(vila.estado.missao_atual().get("id", "")) == "chamas", 10.0)
+	_checar(str(vila.estado.missao_atual().get("id", "")) == "chamas", "o sino levou para a Noite em Chamas", vila.estado.missao_atual().get("id", ""))
+
+
+func _chamas() -> void:
+	await _esperar(1.0)
+	var pr = vila.prologo
+	_checar(pr.fase == "chamas", "fase: Noite em Chamas", pr.fase)
+	await _foto("c0_incendio")
+	await _ir_lugar("Portão da vila")
+	await _esperar(0.6)
+	_checar(vila.estado.missao_estado == 1, "Edgar confessou no portão", vila.estado.missao_estado)
+	await _esperar(0.5)
+	_checar(pr._profanados.size() == 4, "4 Profanados entraram", pr._profanados.size())
+	await _foto("c1_profanados")
+	for p in pr._profanados:
+		if is_instance_valid(p):
+			p.receber_dano(9999.0, vila.heroi)
+			await _esperar(0.3)
+	await _esperar(1.0)
+	_checar(vila.estado.missao_estado == 2, "Profanados derrotados", vila.estado.missao_estado)
+	await _ir_lugar("Padaria")
+	_checar(vila.estado.missao_estado == 3, "salvou a Carlota", vila.estado.missao_estado)
+	await _foto("c2_padaria")
+	await _ir_lugar("Poço")
+	_checar(vila.estado.missao_estado == 4, "achou a Nina no poço", vila.estado.missao_estado)
+	await _esperar(0.5)
+	var c = pr.carrasco
+	_checar(c != null, "o Carrasco está na praça", c)
+	if c == null:
+		return
+	var h: CharacterBody3D = vila.heroi
+	var cp: Vector3 = c.global_position
+	h.global_position = cp + Vector3(-7.5, 0.3, 0.0)
+	h.rumo = PI * 0.5
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 8.0)
+	await _esperar(0.8)
+	await _foto("c3_carrasco_entrada")
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 6.0)
+	await _esperar(1.0)
+	await _foto("c4_luta")
+	c.receber_dano(c.vida_max * 0.5, h)
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
+	await _passar()
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 8.0)
+	await _esperar(0.6)
+	await _foto("c5_roderic_caiu")
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 6.0)
+	_checar(h.furia, "Thalion entrou em fúria", h.furia)
+	await _esperar(0.8)
+	await _foto("c6_furia")
+	c.receber_dano(c.vida_max, h)
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
+	await _passar()
+	await _esperar(2.4)
+	await _foto("c7_olhos_roxos")
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 8.0)
+	_checar(vila.estado.missao_estado == 5 and not h.furia, "Carrasco fugiu e a fúria passou", "%d %s" % [vila.estado.missao_estado, h.furia])
+	await _foto("c8_roderic_ferido")
+	await _falar_com("Anciã Mirtes")
+	await _esperar(3.0)
+	_checar(str(Engine.get_meta("teste_ir_para")) == "res://aventura/cripta.tscn", "a Mirtes leva para a cripta", Engine.get_meta("teste_ir_para"))
+	_checar(str(vila.estado.missao_atual().get("id", "")) == "partida", "próxima missão: a Partida", vila.estado.missao_atual().get("id", ""))
+
+
+func _partida() -> void:
+	var e = preload("res://aventura/estado.gd").new()
+	e.carregar()
+	if OS.get_environment("SO_PARTIDA") != "":
+		for i in e.missoes.size():
+			if str(e.missoes[i]["id"]) == "partida":
+				e.missao = i
+		e.missao_estado = 0
+	e.marcos["cripta"] = true
+	e.salvar()
+	Engine.set_meta("veio_da_cripta", true)
+	Engine.set_meta("teste_ir_para", "")
+	await _abrir_vila()
+	var pr = vila.prologo
+	_checar(pr.fase == "partida", "fase: Partida", pr.fase)
+	_checar(not vila.ciclo.e_noite(), "amanheceu", vila.ciclo.hora)
+	await _foto("p0_amanhecer")
+	for quem in ["Dona Carlota", "Nina", "Tomás, o Ferreiro", "Guarda Roderic", "Anciã Mirtes"]:
+		var antes: int = vila.estado.missao_estado
+		await _falar_com(quem)
+		_checar(vila.estado.missao_estado == antes + 1, "despediu de " + quem, vila.estado.missao_estado)
+		if quem == "Guarda Roderic":
+			await _foto("p1_roderic_maca")
+	var m_antes: int = vila.estado.missao
+	await _ir_lugar("Fim da Ponte Velha")
+	await _esperar(2.0)
+	await _foto("p2_fim_prologo")
+	_checar(vila.estado.missao > m_antes, "atravessou a ponte: Fim do Prólogo", vila.estado.missao)
+
+
+# ---------------------------------------------------------------- ajudantes
+func _falar_com(nome: String) -> void:
+	var n: Node3D = vila.npcs.get(nome)
+	if n == null:
+		_checar(false, "existe " + nome, null)
+		return
+	var h: CharacterBody3D = vila.heroi
+	var frente := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y))
+	h.global_position = n.global_position + frente * 1.4 + Vector3(0, 0.3, 0)
+	await _esperar(0.3)
+	vila.missoes.conversar_com(nome)
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 4.0)
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 6.0)
+	await _esperar(0.4)
+
+
+func _ir_lugar(nome: String) -> void:
+	var p = vila._lugar_pos(nome)
+	if p == null:
+		_checar(false, "lugar " + nome, null)
+		return
+	vila.heroi.global_position = p + Vector3(0, 0.4, 0)
+	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 6.0)
+	await _esperar(0.4)
+
+
+var _n_fala := 0
+func _passar() -> void:
+	var d = vila.hud.dialogo
+	var n := 0
+	var ultimo := -1
+	while n < 400:
+		n += 1
+		if d.ativo and OS.get_environment("FOTO_FALAS") != "" and d._i != ultimo:
+			ultimo = d._i
+			await _esperar(0.6)
+			_n_fala += 1
+			await _foto("fala_%02d" % _n_fala)
+		if d.ativo:
+			if d._esperando_opcao:
+				d._escolher(0)
+			else:
+				d._avancar()
+		elif n > 3 and not vila.missoes.ocupado:
+			break
+		await _esperar(0.1)
+
+
+func _esperar(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _esperar_ate(cond: Callable, maximo: float) -> void:
+	var t := 0.0
+	while t < maximo and not cond.call():
+		await get_tree().create_timer(0.1).timeout
+		t += 0.1
+
+
+func _foto(nome: String) -> void:
+	if pasta == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [pasta, nome])

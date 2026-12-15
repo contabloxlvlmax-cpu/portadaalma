@@ -128,6 +128,8 @@ func _chegou(p: Dictionary) -> void:
 	if camera and "guia" in get_parent() and get_parent().guia and get_parent().guia.ativo:
 		get_parent().guia.parar()
 	hud.cena_iniciar()
+	if p.has("encarar"):
+		_encarar(npcs.get(str(p["encarar"])))
 	await get_tree().create_timer(0.4).timeout
 	await hud.dialogo.falar(p.get("fala", []))
 	if p.has("ganha"):
@@ -157,6 +159,12 @@ func _avancar() -> void:
 			pass   # as falas aparecem quando ele chega perto dos fragmentos
 
 
+# o último passo da missão foi contado (caça/evento): entrega a recompensa e passa para a próxima
+func checar_fim() -> void:
+	if estado and not estado.missao_atual().is_empty() and estado.passo_atual().is_empty() and not estado.precisa_quadro():
+		await concluir()
+
+
 func concluir() -> void:
 	var m: Dictionary = estado.missao_atual()
 	var itens: Array = []
@@ -172,7 +180,16 @@ func concluir() -> void:
 	hud._atualizar_textos()
 	if bool(m.get("fim", false)):
 		await get_tree().create_timer(1.0).timeout
-		hud.cartao_titulo("Fim do Capítulo 1", "O Portão das Almas espera por Thalion...", 5.0)
+		await hud.cartao_titulo(str(m.get("fim_titulo", "Fim do Capítulo 1")), str(m.get("fim_sub", "O Portão das Almas espera por Thalion...")), 6.0)
+		if m.has("fim_depois"):
+			await hud.cartao_titulo(str(m["fim_depois"]), "", 3.0)
+		hud.tela_preta(false, 1.5)
+		return
+	# 14/12: missão que termina levando para outra cena (a Noite em Chamas leva para a cripta da Guilda)
+	if m.has("depois"):
+		hud.faixa_grande("Missão cumprida: " + str(m.get("nome", "")), "", "missao")
+		await get_tree().create_timer(2.2).timeout
+		hud.ir_para(str(m["depois"]))
 		return
 	# a próxima missão NÃO começa sozinha: quem dá fica com a "?" amarela
 	hud.faixa_grande("Missão cumprida: " + str(m.get("nome", "")), estado.texto_objetivo(), "missao")

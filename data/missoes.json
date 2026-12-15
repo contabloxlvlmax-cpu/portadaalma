@@ -1,1114 +1,1644 @@
 {
- "missoes": [
-  {
-   "id": "acordar",
-   "nome": "Atrasado de Novo",
-   "ouro": 0,
-   "xp": 0,
-   "texto": "Hoje você faz quinze anos e finalmente pode se alistar na Guilda dos Aventureiros... mas dormiu demais. Desça do mezanino e fale com a Anciã Mirtes antes que ela desista de você.",
-   "local": "Guilda dos Aventureiros — Anciã Mirtes, perto do Quadro de Missões",
-   "passos": [
-    {
-     "tipo": "falar",
-     "quem": "Anciã Mirtes",
-     "script": "alistamento",
-     "obj": "Fale com a Anciã Mirtes na Guilda"
-    }
-   ]
-  },
-  {
-   "id": "javalis",
-   "nome": "Javalis Corrompidos",
-   "ouro": 60,
-   "xp": 300,
-   "quadro": true,
-   "texto": "PROCURA-SE: javalis com cristais nas costas estão destruindo as hortas perto do Pasto da Ribeira e já feriram um pastor. Derrote 5 deles. Dica da Guilda: quando o javali raspa a pata no chão, ele vai investir. Saia da frente e bata enquanto ele estiver cansado.",
-   "local": "Pasto da Ribeira — atravesse a Ponte Velha, ao sul da vila, e siga para o leste",
-   "passos": [
-    {
-     "tipo": "caca",
-     "alvo_tipo": "javali",
-     "alvo": "Javalis Corrompidos",
-     "qtd": 5,
-     "lugar": "Pasto da Ribeira",
-     "dica": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "Os javalis ficam no Pasto da Ribeira: atravesse a Ponte Velha, ao sul da vila, e siga para o leste."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "E lembre: javali raspando a pata no chão vai investir. Saia da frente e bata enquanto ele estiver cansado."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Anciã Mirtes",
-     "obj": "Volte à Guilda e fale com a Anciã Mirtes",
-     "fala": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "Voltou inteiro! E com cheiro de javali."
-      },
-      {
-       "q": "Thalion",
-       "t": "Eles tinham cristais roxos nas costas, Anciã. Quando morriam, o cristal quebrava e subia uma luz."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "...Pedaços de alma. Então já chegaram no Pasto da Ribeira."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Bom trabalho, novato. Aqui está a sua recompensa."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "pastor",
-   "nome": "O Pastor Ferido",
-   "ouro": 30,
-   "xp": 150,
-   "texto": "O Tonho, lavrador do Moinho, foi ferido por um javali corrompido. Pegue um remédio com o Doutor Cardo na praça e leve até ele.",
-   "local": "Praça da fonte (Doutor Cardo) e depois o Moinho, a leste",
-   "passos": [
-    {
-     "tipo": "falar",
-     "quem": "Doutor Cardo",
-     "obj": "Pegue o remédio com o Doutor Cardo na praça",
-     "fala": [
-      {
-       "q": "Doutor Cardo",
-       "t": "Ah, o novato da Mirtes. Veio pelo Tonho, não é? Aquele teimoso não quis descer do Moinho."
-      },
-      {
-       "q": "Doutor Cardo",
-       "t": "Tome este unguento de arnica. Passe na ferida duas vezes por dia, e diga a ele para ficar deitado."
-      },
-      {
-       "q": "Doutor Cardo",
-       "t": "E rapaz... se vir mais um desses bichos com cristal, não deixe ele chegar perto de você. Essas feridas demoram a fechar. Parece que a carne esquece como sarar."
-      }
-     ],
-     "ganha": "Unguento de Arnica"
-    },
-    {
-     "tipo": "falar",
-     "quem": "Tonho, o Lavrador",
-     "obj": "Leve o unguento para o Tonho, no Moinho",
-     "fala": [
-      {
-       "q": "Tonho, o Lavrador",
-       "t": "Ai, ai... Remédio do Cardo? Que cheiro horrível. Deve ser bom, então."
-      },
-      {
-       "q": "Thalion",
-       "t": "O doutor mandou o senhor ficar deitado."
-      },
-      {
-       "q": "Tonho, o Lavrador",
-       "t": "Deitado, com as hortas sendo comidas? Hah."
-      },
-      {
-       "q": "Tonho, o Lavrador",
-       "t": "Escuta, menino. Antes do javali me pegar, eu vi uma coisa. De noite, lá no Pasto da Ribeira, uma luz roxa saindo do chão."
-      },
-      {
-       "q": "Tonho, o Lavrador",
-       "t": "Como brasa de fogueira, só que fria. Os bichos ficavam em volta dela, quietinhos, como se estivessem rezando."
-      },
-      {
-       "q": "Tonho, o Lavrador",
-       "t": "Conta isso pra Mirtes, ela vai saber o que fazer. E toma uns trocados pelo remédio."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Anciã Mirtes",
-   "inicio": [
-    {
-     "q": "Anciã Mirtes",
-     "t": "Ah, Thalion, ainda bem que você está aqui. Fiquei sabendo de uma coisa."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "O Tonho, o lavrador do Moinho, levou uma chifrada de um desses javalis ontem. E o teimoso não quer descer pra se tratar."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Passe no Doutor Cardo, na praça, pegue um remédio e leve para ele. Aventureiro também cuida de gente."
-    }
-   ]
-  },
-  {
-   "id": "aparo",
-   "nome": "Treino de Aparo",
-   "ouro": 40,
-   "xp": 500,
-   "texto": "A Mirtes acha que você ainda é muito ruim de briga. O Guarda Roderic vai te treinar ali mesmo, na frente da Guilda.",
-   "local": "Frente da Guilda (Guarda Roderic)",
-   "itens": [
-    {
-     "s": "h",
-     "n": "Elmo de Couro do Guarda",
-     "a": 0,
-     "d": 4,
-     "h": 15,
-     "v": 0
-    }
-   ],
-   "passos": [
-    {
-     "tipo": "falar",
-     "quem": "Guarda Roderic",
-     "obj": "Fale com o Guarda Roderic na porta da Guilda",
-     "fala": [
-      {
-       "q": "Guarda Roderic",
-       "t": "A Mirtes mandou você? Hmpf. Pois bem. Fica aí, na minha frente."
-      },
-      {
-       "q": "Thalion",
-       "t": "Aqui? Na frente da Guilda? Todo mundo vai ver!"
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Ótimo. Vergonha ensina rápido."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas APARAR... aparar vira a luta."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Vou te atacar com esta espada de madeira. Quando ela DESCER, você bate o escudo nela. Nem antes, nem depois."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Sem correr, sem pular, sem bater em mim. Só o escudo. Três aparos e eu te libero."
-      }
-     ]
-    },
-    {
-     "tipo": "evento",
-     "evento": "aparo",
-     "treino": "Guarda Roderic",
-     "qtd": 3,
-     "lugar": "Frente da Guilda",
-     "obj": "Apare os golpes do Roderic: %d/%d",
-     "dica": [
-      {
-       "q": "Guarda Roderic",
-       "t": "Volte aqui, novato! O treino ainda não acabou."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Guarda Roderic",
-     "obj": "Fale com o Guarda Roderic",
-     "fala": [
-      {
-       "q": "Guarda Roderic",
-       "t": "Hah! Três! Meu joelho achou que ia ter que esperar até o inverno."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Lembre: todo golpe avisa antes. O ombro sobe, a lâmina brilha, o corpo para um instante. Leia o aviso."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Tome. Esse elmo era meu quando eu tinha a sua idade. Tem um amassado de clava aqui do lado. Longa história."
-      },
-      {
-       "q": "Guarda Roderic",
-       "t": "Agora sim você parece um aventureiro. Ah, e a Dona Carlota estava gritando na praça. Vá ver o que é, antes que ela grite comigo."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Anciã Mirtes",
-   "inicio": [
-    {
-     "q": "Thalion",
-     "t": "Anciã, o Tonho viu uma luz roxa saindo do chão no pasto. Eu quero ir ver o que é!"
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Calma lá, herói. Eu vi você brigando com aqueles javalis pela janela."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Você ainda é muito ruim de briga, Thalion. Bate de olho fechado e defende com a cara."
-    },
-    {
-     "q": "Thalion",
-     "t": "Mas eu ganhei, não ganhei?"
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Ganhou de javali. O que está mexendo naquele pasto não é javali."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Agora você precisa treinar com o guarda da vila. O Roderic, lá na porta da Guilda. Aquele de cara fechada."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Ele foi o melhor espadachim de Arinar, sabia? Dizem que aparava flecha no ar. Eu digo que eram só duas, e uma era de brinquedo."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Se alguém consegue enfiar juízo nesse seu braço, é ele. E não ligue para os gritos: ele gosta de você. Só não sabe mostrar."
-    }
-   ],
-   "area": "arinar"
-  },
-  {
-   "id": "galinhas",
-   "nome": "Fuga das Galinhas",
-   "ouro": 25,
-   "xp": 180,
-   "area": "arinar",
-   "dado_por": "Dona Carlota",
-   "texto": "As cinco galinhas da Dona Carlota fugiram pela vila. Pegue todas antes que alguém as transforme em ensopado.",
-   "local": "Ruas da vila, perto da praça",
-   "consumiveis": {
-    "ovos": 3
-   },
-   "inicio": [
-    {
-     "q": "Dona Carlota",
-     "t": "Menino! Menino da Guilda! Graças aos Antigos!"
-    },
-    {
-     "q": "Dona Carlota",
-     "t": "Minhas galinhas! As cinco! Alguém deixou o portão aberto e elas saíram correndo pela vila."
-    },
-    {
-     "q": "Thalion",
-     "t": "Galinhas? Eu achei que aventureiro lutava com monstro."
-    },
-    {
-     "q": "Dona Carlota",
-     "t": "E quem você acha que bota os ovos do seu café da manhã? Monstro?"
-    },
-    {
-     "q": "Dona Carlota",
-     "t": "Elas são rápidas e bem desconfiadas. Chegue devagar... ou corra mais que elas."
-    }
-   ],
-   "passos": [
-    {
-     "tipo": "coletar",
-     "visual": "galinha",
-     "item": "Galinha",
-     "acao": "Pegar galinha",
-     "qtd": 5,
-     "pontos": [
-      [
-       73.85,
-       78.52
-      ],
-      [
-       80.59,
-       92.81
-      ],
-      [
-       36.71,
-       68.94
-      ],
-      [
-       21.77,
-       73.63
-      ],
-      [
-       66.0,
-       74.5
-      ]
-     ],
-     "lugar": "Ruas da vila",
-     "obj": "Galinhas pegas: %d/%d",
-     "fala_inicio": [
-      {
-       "q": "Thalion",
-       "t": "Lá está uma! Ela me viu... e já está fugindo."
-      },
-      {
-       "q": "Thalion",
-       "t": "Galinha esperta. Vou ter que chegar de mansinho."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Dona Carlota",
-     "obj": "Devolva as galinhas para a Dona Carlota, na praça",
-     "fala": [
-      {
-       "q": "Dona Carlota",
-       "t": "Minhas meninas! Todas as cinco! Olha a Pintada, toda descabelada..."
-      },
-      {
-       "q": "Thalion",
-       "t": "Uma delas me bicou três vezes."
-      },
-      {
-       "q": "Dona Carlota",
-       "t": "Essa é a Rainha. Ela bica até o Roderic."
-      },
-      {
-       "q": "Dona Carlota",
-       "t": "Tome uns ovos cozidos pela viagem, meu filho. Cura fome e machucado pequeno. Estão na sua mochila."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "luz_roxa",
-   "nome": "Luz Roxa no Pasto",
-   "ouro": 50,
-   "xp": 400,
-   "texto": "O Tonho viu uma luz roxa saindo do chão do Pasto da Ribeira. Descubra o que é.",
-   "local": "Pasto da Ribeira, depois da Ponte Velha",
-   "passos": [
-    {
-     "tipo": "coletar",
-     "item": "Fragmento de cristal",
-     "qtd": 4,
-     "pontos": [
-      [
-       97.0,
-       176.0
-      ],
-      [
-       111.0,
-       169.0
-      ],
-      [
-       122.0,
-       186.0
-      ],
-      [
-       106.0,
-       190.0
-      ]
-     ],
-     "lugar": "Pasto da Ribeira",
-     "obj": "Fragmentos de cristal: %d/%d",
-     "fala_inicio": [
-      {
-       "q": "Thalion",
-       "t": "Ali no chão... pedaços de cristal brilhando, iguais aos das costas dos javalis."
-      },
-      {
-       "q": "Thalion",
-       "t": "Estão mornos. Melhor levar todos para alguém que entenda disso."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Mestre Edgar",
-     "obj": "Leve os fragmentos ao Mestre Edgar, perto da Guilda",
-     "fala": [
-      {
-       "q": "Mestre Edgar",
-       "t": "Por todos os Antigos... não toque nisso com a mão nua, garoto! Ponha aqui, na mesa."
-      },
-      {
-       "q": "Mestre Edgar",
-       "t": "Fragmentos de alma. Pequenos, mas vivos. Está vendo como a luz dentro deles se mexe?"
-      },
-      {
-       "q": "Thalion",
-       "t": "Ela vai sempre para o mesmo lado."
-      },
-      {
-       "q": "Mestre Edgar",
-       "t": "Para o norte. Para o Mirante... e para o que fica depois dele. O Salão do Uivo."
-      },
-      {
-       "q": "Mestre Edgar",
-       "t": "Alguma coisa lá em cima está chamando esses pedaços. E tudo o que eles tocam, corrompe."
-      },
-      {
-       "q": "Mestre Edgar",
-       "t": "Vou estudar isso. Enquanto isso, fique de olho no Quadro de Missões. Coisa ruim costuma chegar em grupo."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Anciã Mirtes",
-   "inicio": [
-    {
-     "q": "Anciã Mirtes",
-     "t": "O Roderic me contou: três aparos seguidos. E a Carlota anda dizendo que você é o melhor pegador de galinha da vila."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Hm. Nada mal para quem dormiu até o meio-dia no dia do alistamento."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Agora sim. Lembra da luz roxa que o Tonho viu no Pasto da Ribeira?"
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Vá lá dar uma olhada. Mas olhe com os olhos, não com as mãos."
-    }
-   ]
-  },
-  {
-   "id": "ervas",
-   "nome": "Ervas para o Doutor",
-   "ouro": 20,
-   "xp": 260,
-   "area": "arinar",
-   "dado_por": "Doutor Cardo",
-   "pocoes": 2,
-   "texto": "O Doutor Cardo precisa de Erva-de-sangue para fazer poções. Ela cresce na beira do rio, do lado da vila.",
-   "local": "Beira do rio, do lado de cá da Ponte Velha",
-   "inicio": [
-    {
-     "q": "Doutor Cardo",
-     "t": "Thalion! Espere. O Edgar me mostrou os seus fragmentos de cristal."
-    },
-    {
-     "q": "Doutor Cardo",
-     "t": "Se essas coisas corrompem tudo o que tocam, você vai voltar machucado. Muito machucado."
-    },
-    {
-     "q": "Doutor Cardo",
-     "t": "Preciso fazer poções. E para isso preciso de Erva-de-sangue: uma folhinha vermelha que nasce na beira do rio."
-    },
-    {
-     "q": "Doutor Cardo",
-     "t": "Traga quatro. Não arranque pela raiz, senão não nasce mais! Ou nasce torta. Pior ainda."
-    }
-   ],
-   "passos": [
-    {
-     "tipo": "coletar",
-     "visual": "erva",
-     "item": "Erva-de-sangue",
-     "acao": "Colher",
-     "qtd": 4,
-     "pontos": [
-      [
-       44.0,
-       138.0
-      ],
-      [
-       70.0,
-       139.0
-      ],
-      [
-       86.0,
-       136.0
-      ],
-      [
-       100.0,
-       131.0
-      ]
-     ],
-     "lugar": "Beira do rio",
-     "obj": "Erva-de-sangue: %d/%d",
-     "fala_inicio": [
-      {
-       "q": "Thalion",
-       "t": "Folhas vermelhas, bem na beira da água... Igualzinho o doutor falou."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Doutor Cardo",
-     "obj": "Leve as ervas ao Doutor Cardo, na praça",
-     "fala": [
-      {
-       "q": "Doutor Cardo",
-       "t": "Ótimo, ótimo. Folhas inteiras, raiz no chão. Você leva jeito para herbalista."
-      },
-      {
-       "q": "Doutor Cardo",
-       "t": "Pronto, duas poções fresquinhas. Vermelhas como a erva."
-      },
-      {
-       "q": "Doutor Cardo",
-       "t": "Na luta, toque no frasco vermelho que fica em cima do seu joystick. Você bebe na hora."
-      },
-      {
-       "q": "Doutor Cardo",
-       "t": "Mas cuidado: beber leva um instante. Se apanhar no meio do gole, perde o gole. Beba quando o inimigo der espaço."
-      },
-      {
-       "q": "Doutor Cardo",
-       "t": "E quando acabarem, passe aqui. Eu vendo mais. Barato! Bom... quase barato."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cavaleiros",
-   "nome": "Sombras no Campo de Treino",
-   "ouro": 120,
-   "xp": 900,
-   "quadro": true,
-   "texto": "PROCURA-SE: cavaleiros de armadura preta tomaram o Campo de treino, do outro lado da Ponte Velha. Eles batem forte, mas ficam abertos depois de um aparo. Derrote 3.",
-   "local": "Campo de treino — atravesse a Ponte Velha, ao sul da vila",
-   "passos": [
-    {
-     "tipo": "caca",
-     "alvo_tipo": "cavaleiro",
-     "alvo": "Cavaleiros Sombrios",
-     "qtd": 3,
-     "lugar": "Campo de treino",
-     "dica": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "Os cavaleiros estão no Campo de treino, depois da Ponte Velha. Use o que o Roderic te ensinou."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Anciã Mirtes",
-     "obj": "Volte à Guilda e fale com a Anciã Mirtes",
-     "fala": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "Três cavaleiros sombrios. Sozinho. Eu teria apostado contra você, sabia?"
-      },
-      {
-       "q": "Thalion",
-       "t": "Anciã... quando a armadura de um deles caiu, tinha um brasão gravado nela. Um portão com uma chama em cima."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "...O brasão da Guarda do Portão das Almas."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Eram os guardiões do Portão, Thalion. Gente como nós. A corrupção não quebra só bichos."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Aqui está a sua recompensa."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "couro",
-   "nome": "Couro Para a Ilma",
-   "ouro": 30,
-   "xp": 350,
-   "area": "arinar",
-   "dado_por": "Ilma, a Tecelã",
-   "texto": "A Ilma quer fazer um gibão de couro para você. Traga o couro de 3 javalis corrompidos do Pasto da Ribeira.",
-   "local": "Pasto da Ribeira (javalis) e depois a praça (Ilma)",
-   "itens": [
-    {
-     "s": "a",
-     "n": "Gibão de Couro de Javali",
-     "a": 0,
-     "d": 9,
-     "h": 45,
-     "v": 0,
-     "r": 1
-    }
-   ],
-   "inicio": [
-    {
-     "q": "Ilma, a Tecelã",
-     "t": "Olha só você, todo arranhado de cavaleiro. Essa túnica da Guilda não segura nem espinho."
-    },
-    {
-     "q": "Ilma, a Tecelã",
-     "t": "Eu faço um gibão de couro para você. Couro de javali é duro que só ele."
-    },
-    {
-     "q": "Ilma, a Tecelã",
-     "t": "Traga o couro de três daqueles javalis do pasto. Os corrompidos têm o couro mais grosso. Não pergunte por quê."
-    }
-   ],
-   "passos": [
-    {
-     "tipo": "caca",
-     "alvo_tipo": "javali",
-     "alvo": "Couro de Javali",
-     "qtd": 3,
-     "lugar": "Pasto da Ribeira",
-     "obj": "Couro de javali: %d/%d",
-     "dica": [
-      {
-       "q": "Ilma, a Tecelã",
-       "t": "Três couros de javali, meu bem. O pasto fica depois da Ponte Velha, a leste."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Ilma, a Tecelã",
-     "obj": "Leve o couro para a Ilma, na praça",
-     "fala": [
-      {
-       "q": "Ilma, a Tecelã",
-       "t": "Que couro bonito! Fedido, mas bonito."
-      },
-      {
-       "q": "Ilma, a Tecelã",
-       "t": "Pronto. Costura dupla, reforço no ombro e um bolso secreto para guardar ovo cozido."
-      },
-      {
-       "q": "Thalion",
-       "t": "Como a senhora sabe dos ovos?"
-      },
-      {
-       "q": "Ilma, a Tecelã",
-       "t": "A Carlota conta tudo para todo mundo, querido. Vista e vá se exibir."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "nina",
-   "nome": "O Que a Nina Viu",
-   "ouro": 20,
-   "xp": 300,
-   "texto": "A Nina viu alguma coisa perto da Ribeira e só quer contar para você.",
-   "local": "Ribeira (Nina) e depois o Mirante, no alto da vila",
-   "passos": [
-    {
-     "tipo": "falar",
-     "quem": "Nina",
-     "obj": "Fale com a Nina na Ribeira",
-     "fala": [
-      {
-       "q": "Nina",
-       "t": "Você é o aventureiro novo? Que bom! Ninguém acredita em mim."
-      },
-      {
-       "q": "Nina",
-       "t": "Ontem de noite eu fugi pra ver os vaga-lumes e vi um homem de capuz subindo a trilha do Mirante."
-      },
-      {
-       "q": "Nina",
-       "t": "Ele carregava uma lanterna com luz AZUL. Azul! Lanterna não é azul!"
-      },
-      {
-       "q": "Nina",
-       "t": "Ele parou lá em cima, ficou um tempão olhando pra vila... e depois sumiu."
-      },
-      {
-       "q": "Thalion",
-       "t": "Uma luz azul... Obrigado, Nina. Eu vou ver o que tem lá."
-      },
-      {
-       "q": "Nina",
-       "t": "Mas não conta pra minha mãe que eu fugi, tá?"
-      }
-     ]
-    },
-    {
-     "tipo": "ir",
-     "lugar": "Mirante",
-     "raio": 7.0,
-     "obj": "Investigue o Mirante, no alto da vila",
-     "fala": [
-      {
-       "q": "Thalion",
-       "t": "Ninguém aqui... mas tem alguma coisa riscada nesta pedra."
-      },
-      {
-       "q": "Thalion",
-       "t": "Uma lua. Uma lua cheia, pintada de azul... ainda brilhando, como se fosse feita hoje."
-      },
-      {
-       "q": "Thalion",
-       "t": "É igual à do meu sonho."
-      },
-      {
-       "q": "Thalion",
-       "t": "Quem desenharia isso aqui, de frente para a Guilda? A Vó Zefa mora aqui desde sempre. Se alguém sabe, é ela."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Vó Zefa",
-     "obj": "Fale com a Vó Zefa, a oeste da praça",
-     "fala": [
-      {
-       "q": "Vó Zefa",
-       "t": "Uma lua azul na pedra do Mirante?"
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "...Ah, menino. Então chegou a hora."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Anciã Mirtes",
-   "inicio": [
-    {
-     "q": "Anciã Mirtes",
-     "t": "Ah, antes que eu me esqueça: a pequena Nina esteve aqui procurando você."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "Disse que viu uma coisa na Ribeira e que só conta para o \"aventureiro novo\". Vá lá ver o que ela quer."
-    }
-   ]
-  },
-  {
-   "id": "lua_azul",
-   "nome": "A Noite da Lua Azul",
-   "ouro": 0,
-   "xp": 300,
-   "texto": "A Vó Zefa sabe alguma coisa sobre a noite em que você chegou à Guilda.",
-   "local": "Casa da Vó Zefa, a oeste da praça",
-   "itens": [
-    {
-     "s": "r",
-     "n": "Meio Pingente da Lua Azul",
-     "a": 2,
-     "d": 2,
-     "h": 30,
-     "v": 0
-    }
-   ],
-   "passos": [
-    {
-     "tipo": "falar",
-     "quem": "Vó Zefa",
-     "obj": "Ouça a história da Vó Zefa",
-     "fala": [
-      {
-       "q": "Vó Zefa",
-       "t": "Era noite de lua azul. Dessas que aparecem uma vez na vida. Eu não conseguia dormir e fiquei na janela."
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "Aí vi um homem subindo a rua correndo. A armadura dele estava rachada e ele sangrava de um lado."
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "E no colo... um bebê enrolado num pano. Quietinho. Nem chorava."
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "Lá do norte vinham uns uivos. Não era lobo, menino. Lobo não uiva daquele jeito."
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "Ele deixou o bebê num cesto na porta da Guilda, se ajoelhou um instante... e voltou correndo para o norte. Na direção dos uivos."
-      },
-      {
-       "q": "Thalion",
-       "t": "...E depois?"
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "Nunca mais voltou. Mas de manhã, eu achei isto na rua, bem onde ele tinha passado."
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "Metade de um pingente. Uma lua, partida ao meio. Guardei todos esses anos sem saber por quê."
-      },
-      {
-       "q": "Vó Zefa",
-       "t": "Acho que agora eu sei. É seu, Thalion."
-      },
-      {
-       "q": "Thalion",
-       "t": "Ele voltou para enfrentar o que estava atrás de nós... Para que eu pudesse ficar."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Vó Zefa",
-   "inicio": [
-    {
-     "q": "Vó Zefa",
-     "t": "Senta aqui do meu lado, Thalion. Faz quinze anos que eu espero alguém me perguntar isso."
-    },
-    {
-     "q": "Vó Zefa",
-     "t": "Me dá um minutinho pra lembrar direito... e aí eu te conto tudo."
-    }
-   ]
-  },
-  {
-   "id": "aco",
-   "nome": "Aço para o Norte",
-   "ouro": 0,
-   "xp": 400,
-   "texto": "Se você vai mesmo para o Salão do Uivo, precisa de uma arma de verdade. O Tomás, o ferreiro, deve um favor à Vó Zefa.",
-   "local": "Ferraria do Tomás, a sudoeste da praça, e depois a Guilda",
-   "itens": [
-    {
-     "s": "w",
-     "n": "Espada de Aço do Tomás",
-     "a": 16,
-     "d": 0,
-     "h": 0,
-     "v": 0
-    }
-   ],
-   "pocoes": 3,
-   "passos": [
-    {
-     "tipo": "ir",
-     "lugar": "Ferraria",
-     "raio": 4.5,
-     "obj": "Vá até a Ferraria do Tomás",
-     "fala": [
-      {
-       "q": "Tomás, o Ferreiro",
-       "t": "A Zefa te mandou? Então já sei. Ela me avisou que um dia isso ia acontecer."
-      },
-      {
-       "q": "Tomás, o Ferreiro",
-       "t": "Essa espada de novato não corta nem manteiga fria. Me dá isso aqui."
-      },
-      {
-       "q": "Tomás, o Ferreiro",
-       "t": "...Pronto. Aço de verdade, temperado três vezes no rio. Pesa um pouco mais, mas não vai quebrar na primeira cabeçada."
-      },
-      {
-       "q": "Tomás, o Ferreiro",
-       "t": "Agora vai lá falar com a Mirtes. Ela não vai gostar nada disso."
-      }
-     ],
-     "ganha": "Espada de Aço do Tomás"
-    },
-    {
-     "tipo": "falar",
-     "quem": "Anciã Mirtes",
-     "obj": "Conte à Anciã Mirtes que você vai ao Salão do Uivo",
-     "fala": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "Ao Salão do Uivo? Você ficou maluco, Thalion?"
-      },
-      {
-       "q": "Thalion",
-       "t": "A Vó Zefa me contou tudo, Anciã. O homem da armadura. O pingente. Os uivos vindo do norte."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "...Eu sei. Eu estava na porta naquela manhã. Fui eu que peguei o cesto."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Escondi isso porque eu queria que você crescesse sem esse peso. Pelo jeito, ele te achou mesmo assim."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Leve estas poções. Mas antes de subir, me escute com atenção."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Vó Zefa",
-   "inicio": [
-    {
-     "q": "Vó Zefa",
-     "t": "Eu conheço esse olhar. Você vai atrás dos uivos, não vai?"
-    },
-    {
-     "q": "Vó Zefa",
-     "t": "Então não vai com essa espadinha de novato. Passe na Ferraria do Tomás. Ele me deve um favor."
-    }
-   ]
-  },
-  {
-   "id": "vorhal",
-   "nome": "O Uivo do Salão",
-   "ouro": 500,
-   "xp": 3000,
-   "fim": true,
-   "texto": "Suba a trilha do norte, depois do Mirante, e enfrente Vorhal, o Cavaleiro Uivante, no Salão do Uivo.",
-   "local": "Salão do Uivo — fim da trilha do norte, depois do Mirante",
-   "passos": [
-    {
-     "tipo": "caca",
-     "alvo_tipo": "chefe",
-     "alvo": "Vorhal",
-     "qtd": 1,
-     "lugar": "Salão do Uivo",
-     "obj": "Derrote Vorhal no Salão do Uivo",
-     "dica": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "O portal do Salão fica no fim da trilha do norte, depois do Mirante. Aparar, rolar, e paciência."
-      }
-     ],
-     "fala_fim": [
-      {
-       "q": "Vorhal",
-       "t": "Grrr... esse cheiro..."
-      },
-      {
-       "q": "Vorhal",
-       "t": "Eu conheço esse cheiro. Da noite da lua azul."
-      },
-      {
-       "q": "Vorhal",
-       "t": "O menino... o menino que ele levou. Você cresceu."
-      },
-      {
-       "q": "Thalion",
-       "t": "O que aconteceu com ele? Com o homem que me salvou?"
-      },
-      {
-       "q": "Vorhal",
-       "t": "Hah... Pergunte ao Portão, filhote. Ele também está esperando por você..."
-      }
-     ]
-    },
-    {
-     "tipo": "falar",
-     "quem": "Anciã Mirtes",
-     "obj": "Volte à Guilda e conte tudo à Anciã Mirtes",
-     "fala": [
-      {
-       "q": "Anciã Mirtes",
-       "t": "Thalion! Você voltou... Você voltou mesmo."
-      },
-      {
-       "q": "Thalion",
-       "t": "Vorhal está morto, Anciã. Mas antes ele me reconheceu. Disse que o Portão está esperando por mim."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "O Portão das Almas..."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "Então isso é maior do que nós dois imaginávamos. Descanse esta noite, Thalion. Amanhã a gente pensa no que fazer."
-      },
-      {
-       "q": "Anciã Mirtes",
-       "t": "E... estou orgulhosa de você. Não conta para ninguém que eu disse isso."
-      }
-     ]
-    }
-   ],
-   "dado_por": "Anciã Mirtes",
-   "inicio": [
-    {
-     "q": "Anciã Mirtes",
-     "t": "Lá em cima vive Vorhal, o Cavaleiro Uivante. Foi ele que uivou naquela noite. Tenho certeza."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "O portal do Salão fica no fim da trilha do norte, depois do Mirante. Aparar, rolar, e paciência."
-    },
-    {
-     "q": "Anciã Mirtes",
-     "t": "E volte. Isso não é um pedido, é uma ordem da Guilda."
-    }
-   ]
-  }
- ],
- "missoes_antigas": [
-  {
-   "nome": "Um Começo Humilde",
-   "tipo": "kit",
-   "qtd": 1,
-   "ouro": 30,
-   "xp": 40,
-   "area": "in_armaria",
-   "texto": "Ninguém da Guilda sai por aí de mãos vazias. Vá até a Ferraria e peça seu kit inicial ao Tomás, o Ferreiro. Diga que fui eu que mandei.",
-   "local": "Ferraria do Tomás, a sudoeste da praça"
-  },
-  {
-   "nome": "Uivos na Floresta",
-   "tipo": "lobo_c",
-   "qtd": 4,
-   "ouro": 60,
-   "xp": 250,
-   "area": "floresta",
-   "texto": "Lobos cinzentos andam atacando quem passa pela floresta. Derrote 4 Lobos.",
-   "local": "Floresta dos Batedores, a oeste da vila",
-   "alvo": "Lobos"
-  },
-  {
-   "nome": "Pragas Verdes",
-   "tipo": "gob",
-   "qtd": 3,
-   "ouro": 120,
-   "xp": 600,
-   "area": "floresta",
-   "texto": "Goblins estão roubando as armadilhas dos caçadores. Derrote 3 Goblins na floresta.",
-   "local": "Floresta dos Batedores, a oeste da vila",
-   "alvo": "Goblins"
-  },
-  {
-   "nome": "Saqueadores do Bosque",
-   "tipo": "goblin",
-   "qtd": 4,
-   "ouro": 250,
-   "xp": 1600,
-   "area": "bosque",
-   "texto": "Orcs Saqueadores tomaram o Bosque Dourado. Derrote 4 deles.",
-   "local": "Bosque Dourado, a leste da vila",
-   "alvo": "Orcs Saqueadores"
-  },
-  {
-   "nome": "O Rei Orc",
-   "tipo": "boss",
-   "qtd": 1,
-   "ouro": 800,
-   "xp": 5000,
-   "area": "neve",
-   "texto": "Grumbak, o Rei Orc, comanda todos esses ataques. Suba aos Picos Gelados e derrube-o. Não vá sem preparo.",
-   "local": "Picos Gelados, ao norte da vila",
-   "alvo": "Grumbak"
-  }
- ],
- "kit_aventureiro": {
-  "itens": [
-   {
-    "s": "w",
-    "n": "Espada do Aventureiro",
-    "a": 6,
-    "d": 0,
-    "h": 0,
-    "v": 0
-   },
-   {
-    "s": "a",
-    "n": "Túnica da Guilda",
-    "a": 0,
-    "d": 3,
-    "h": 20,
-    "v": 0
-   }
-  ],
-  "pocoes": 3
- },
- "ordem_antiga": [
-  "acordar",
-  "javalis",
-  "pastor",
-  "luz_roxa",
-  "aparo",
-  "cavaleiros",
-  "nina",
-  "lua_azul",
-  "aco",
-  "vorhal"
- ]
+	"missoes": [
+		{
+			"id": "acordar",
+			"nome": "Atrasado de Novo",
+			"ouro": 0,
+			"xp": 0,
+			"texto": "Hoje você faz quinze anos e finalmente pode se alistar na Guilda dos Aventureiros... mas dormiu demais. Desça do mezanino e fale com a Anciã Mirtes antes que ela desista de você.",
+			"local": "Guilda dos Aventureiros — Anciã Mirtes, perto do Quadro de Missões",
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"script": "alistamento",
+					"obj": "Fale com a Anciã Mirtes na Guilda"
+				}
+			]
+		},
+		{
+			"id": "javalis",
+			"nome": "Javalis Corrompidos",
+			"ouro": 60,
+			"xp": 300,
+			"quadro": true,
+			"texto": "PROCURA-SE: javalis com cristais nas costas estão destruindo as hortas perto do Pasto da Ribeira e já feriram um pastor. Derrote 5 deles. Dica da Guilda: quando o javali raspa a pata no chão, ele vai investir. Saia da frente e bata enquanto ele estiver cansado.",
+			"local": "Pasto da Ribeira — atravesse a Ponte Velha, ao sul da vila, e siga para o leste",
+			"passos": [
+				{
+					"tipo": "caca",
+					"alvo_tipo": "javali",
+					"alvo": "Javalis Corrompidos",
+					"qtd": 5,
+					"lugar": "Pasto da Ribeira",
+					"dica": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Os javalis ficam no Pasto da Ribeira: atravesse a Ponte Velha, ao sul da vila, e siga para o leste."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "E lembre: javali raspando a pata no chão vai investir. Saia da frente e bata enquanto ele estiver cansado."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"obj": "Volte à Guilda e fale com a Anciã Mirtes",
+					"fala": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Voltou inteiro! E com cheiro de javali."
+						},
+						{
+							"q": "Thalion",
+							"t": "Eles tinham cristais roxos nas costas, Anciã. Quando morriam, o cristal quebrava e subia uma luz."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "...Pedaços de alma. Então já chegaram no Pasto da Ribeira."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Bom trabalho, novato. Aqui está a sua recompensa."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "aparo",
+			"nome": "Treino de Aparo",
+			"ouro": 40,
+			"xp": 500,
+			"texto": "A Mirtes acha que você ainda é muito ruim de briga. O Guarda Roderic vai te treinar ali mesmo, na frente da Guilda.",
+			"local": "Frente da Guilda (Guarda Roderic)",
+			"itens": [
+				{
+					"s": "h",
+					"n": "Elmo de Couro do Guarda",
+					"a": 0,
+					"d": 4,
+					"h": 15,
+					"v": 0
+				}
+			],
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Guarda Roderic",
+					"obj": "Fale com o Guarda Roderic na porta da Guilda",
+					"fala": [
+						{
+							"q": "Guarda Roderic",
+							"t": "A Mirtes mandou você? Hmpf. Pois bem. Fica aí, na minha frente."
+						},
+						{
+							"q": "Thalion",
+							"t": "Aqui? Na frente da Guilda? Todo mundo vai ver!"
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Ótimo. Vergonha ensina rápido."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas APARAR... aparar vira a luta."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Vou te atacar com esta espada de madeira. Quando ela DESCER, você bate o escudo nela. Nem antes, nem depois."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Sem correr, sem pular, sem bater em mim. Só o escudo. Três aparos e eu te libero."
+						}
+					]
+				},
+				{
+					"tipo": "evento",
+					"evento": "aparo",
+					"treino": "Guarda Roderic",
+					"qtd": 3,
+					"lugar": "Frente da Guilda",
+					"obj": "Apare os golpes do Roderic: %d/%d",
+					"dica": [
+						{
+							"q": "Guarda Roderic",
+							"t": "Volte aqui, novato! O treino ainda não acabou."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Guarda Roderic",
+					"obj": "Fale com o Guarda Roderic",
+					"fala": [
+						{
+							"q": "Guarda Roderic",
+							"t": "Hah! Três! Meu joelho achou que ia ter que esperar até o inverno."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Lembre: todo golpe avisa antes. O ombro sobe, a lâmina brilha, o corpo para um instante. Leia o aviso."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "E segura o escudo mais perto do peito. Assim. Do jeito que um amigo meu fazia."
+						},
+						{
+							"q": "Thalion",
+							"t": "Que amigo?"
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "...Um que aparava melhor do que você. Próxima pergunta."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Tome. Esse elmo era meu quando eu tinha a sua idade. Tem um amassado de clava aqui do lado. Longa história."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Agora sim você parece um aventureiro. Ah, e a Dona Carlota estava gritando na praça. Vá ver o que é, antes que ela grite comigo."
+						}
+					]
+				}
+			],
+			"dado_por": "Anciã Mirtes",
+			"inicio": [
+				{
+					"q": "Thalion",
+					"t": "Anciã, o Tonho viu uma luz roxa saindo do chão no pasto. Eu quero ir ver o que é!"
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Calma lá, herói. Eu vi você brigando com aqueles javalis pela janela."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Você ainda é muito ruim de briga, Thalion. Bate de olho fechado e defende com a cara."
+				},
+				{
+					"q": "Thalion",
+					"t": "Mas eu ganhei, não ganhei?"
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Ganhou de javali. O que está mexendo naquele pasto não é javali."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Agora você precisa treinar com o guarda da vila. O Roderic, lá na porta da Guilda. Aquele de cara fechada."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Ele foi o melhor espadachim de Arinar, sabia? Dizem que aparava flecha no ar. Eu digo que eram só duas, e uma era de brinquedo."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Se alguém consegue enfiar juízo nesse seu braço, é ele. E não ligue para os gritos: ele gosta de você. Só não sabe mostrar."
+				}
+			],
+			"area": "arinar"
+		},
+		{
+			"id": "lanternas",
+			"nome": "A Noite das Lanternas",
+			"ouro": 30,
+			"xp": 450,
+			"area": "arinar",
+			"dado_por": "Anciã Mirtes",
+			"noite": true,
+			"texto": "Hoje faz vinte anos da Queda. A vila inteira vai para a praça soltar lanternas no rio, uma para cada nome que ninguém quer esquecer. A Mirtes pediu que você soltasse a do Teo junto com a Nina.",
+			"local": "Praça da fonte e beira do rio, perto da Ponte Velha",
+			"inicio": [
+				{
+					"q": "Anciã Mirtes",
+					"t": "Treinou com o Roderic? Ótimo. Hoje à noite não tem mais treino."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Hoje é a Noite das Lanternas. Faz vinte anos da Queda."
+				},
+				{
+					"q": "Thalion",
+					"t": "A festa do rio! Vai ter pão de mel do Anselmo!"
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Festa e velório, menino. Cada lanterna é um nome que a gente não quer esquecer."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Vá para a praça. A Carlota está precisando de braço... e de alguém que aguente ouvir ela falar."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "E Thalion... a Nina vai estar lá. Este ano, solte a lanterna com ela."
+				},
+				{
+					"q": "Thalion",
+					"t": "...Eu sei, Anciã."
+				}
+			],
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Dona Carlota",
+					"obj": "Ajude a Dona Carlota com a festa, na praça",
+					"ganha": "Lanterna de Passagem",
+					"fala": [
+						{
+							"q": "Dona Carlota",
+							"t": "Thalion! Graças às Lanternas! Segura aqui. Não, ali. Isso! Não, do outro lado!"
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "O Bento queria fazer a sopa da festa. Eu escondi as panelas. Às vezes salvar a vila é só isso."
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "Pronto. Essa é a sua Lanterna de Passagem. Pensa no nome de quem você quer lembrar e solta no rio."
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "Mas antes passa na Parede dos Nomes, ali na beira da praça. É costume ler os nomes do ano."
+						}
+					]
+				},
+				{
+					"tipo": "ir",
+					"lugar": "Parede dos Nomes",
+					"raio": 3.2,
+					"obj": "Leia a Parede dos Nomes, na beira da praça",
+					"fala": [
+						{
+							"q": "Thalion",
+							"t": "Tobias, o pescador. Ana Rosa. Severino, o pai do Bento..."
+						},
+						{
+							"q": "Thalion",
+							"t": "..."
+						},
+						{
+							"q": "Thalion",
+							"t": "Teo."
+						},
+						{
+							"q": "Thalion",
+							"t": "Cinco anos. Eu disse que era só até a árvore torta. Que ninguém ia saber."
+						},
+						{
+							"q": "Thalion",
+							"t": "Ninguém vai ficar para trás. Nunca mais."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Nina",
+					"obj": "Encontre a Nina na beira do rio, perto da Ponte Velha",
+					"evento_fim": "lanterna_teo",
+					"fala": [
+						{
+							"q": "Nina",
+							"t": "Você veio. Achei que ia fingir que esqueceu de novo."
+						},
+						{
+							"q": "Thalion",
+							"t": "Nina... eu nunca esqueci."
+						},
+						{
+							"q": "Nina",
+							"t": "Eu sei. Você passa pela parede todo dia e olha para o chão."
+						},
+						{
+							"q": "Thalion",
+							"t": "Fui eu que chamei ele para ir até a árvore torta. Se eu não tivesse chamado..."
+						},
+						{
+							"q": "Thalion",
+							"t": "Desculpa, Nina. Eu devia ter falado isso há cinco anos."
+						},
+						{
+							"q": "Nina",
+							"t": "Ele escolheu ir, Thalion. Não foi você."
+						},
+						{
+							"q": "Nina",
+							"t": "Agora segura a lanterna comigo. No três. Um... dois..."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Bóris, o Queijeiro",
+					"obj": "Volte para a festa e fale com o Bóris, na praça",
+					"fala": [
+						{
+							"q": "Bóris, o Queijeiro",
+							"t": "Thalion! Você que dorme na Guilda... me diz que eu não estou ficando doido."
+						},
+						{
+							"q": "Bóris, o Queijeiro",
+							"t": "Eu curo meus queijos no porão da Guilda, certo? Hoje, antes do galo, ouvi alguém CANTANDO atrás da parede."
+						},
+						{
+							"q": "Thalion",
+							"t": "Atrás da parede? Do outro lado só tem terra."
+						},
+						{
+							"q": "Bóris, o Queijeiro",
+							"t": "Pois é! Uma cantiga de ninar, bem baixinho. Os queijos ficaram todos arrepiados."
+						},
+						{
+							"q": "Bóris, o Queijeiro",
+							"t": "Se for fantasma, que pelo menos pague o aluguel do porão."
+						}
+					]
+				},
+				{
+					"tipo": "ir",
+					"lugar": "Porta da Guilda",
+					"raio": 4.0,
+					"obj": "Procure a Anciã Mirtes na porta da Guilda",
+					"fala": [
+						{
+							"q": "Thalion",
+							"t": "Anciã? A senhora não vai descer para a festa?"
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "...Já vou. Estava só arrumando umas coisas lá embaixo."
+						},
+						{
+							"q": "Thalion",
+							"t": "Seus olhos estão vermelhos."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "É a fumaça das lanternas. Velha chora fácil com fumaça."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Thalion. Você sabe que eu tenho orgulho de você, não sabe? Mesmo quando você dorme até o meio-dia."
+						},
+						{
+							"q": "Thalion",
+							"t": "...Sei, Anciã."
+						}
+					],
+					"encarar": "Anciã Mirtes"
+				},
+				{
+					"tipo": "evento",
+					"evento": "sino",
+					"qtd": 1,
+					"lugar": "Porta da Guilda",
+					"obj": "O sino da torre está tocando..."
+				}
+			]
+		},
+		{
+			"id": "chamas",
+			"nome": "A Noite em Chamas",
+			"ouro": 200,
+			"xp": 1500,
+			"area": "arinar",
+			"noite": true,
+			"texto": "Alguém abriu o portão da vila. Profanados e feras corrompidas entraram em Arinar, e as casas estão pegando fogo. Salve quem puder.",
+			"local": "Portão da vila (perto da Ponte Velha), padaria, poço e praça",
+			"passos": [
+				{
+					"tipo": "ir",
+					"lugar": "Portão da vila",
+					"raio": 7.0,
+					"obj": "Corra até o portão da vila, perto da Ponte Velha",
+					"fala": [
+						{
+							"q": "Mestre Edgar",
+							"t": "Fica longe, Thalion. Fica longe daqui."
+						},
+						{
+							"q": "Thalion",
+							"t": "Mestre Edgar? O portão... foi o senhor que abriu?"
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "Ele prometeu, menino. Prometeu que devolvia a minha Clara. Com a voz dela, com o riso dela..."
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "\"Ninguém mais vai ser esquecido.\" Foi isso que ele disse."
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "Me perdoa. Eles só vieram buscar o menino do cesto."
+						},
+						{
+							"q": "Thalion",
+							"t": "...Eu?"
+						}
+					],
+					"encarar": "Mestre Edgar"
+				},
+				{
+					"tipo": "caca",
+					"alvo_tipo": "profanado",
+					"alvo": "Profanados",
+					"qtd": 4,
+					"lugar": "Portão da vila",
+					"obj": "Derrote os Profanados no portão: %d/%d"
+				},
+				{
+					"tipo": "ir",
+					"lugar": "Padaria",
+					"raio": 4.0,
+					"obj": "A padaria está pegando fogo! Salve a Dona Carlota",
+					"fala": [
+						{
+							"q": "Dona Carlota",
+							"t": "SOCORRO! A porta emperrou! E o meu pão de mel está queimando!"
+						},
+						{
+							"q": "Thalion",
+							"t": "Afasta da porta, Dona Carlota!"
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "Ai, menino! Ai, menino! Cadê o Bento? Ele foi buscar água no poço!"
+						},
+						{
+							"q": "Thalion",
+							"t": "Corre para a Guilda! O Roderic está segurando a porta lá."
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "E a Nina? A Nina estava comigo! Ela correu para o lado do poço!"
+						}
+					],
+					"encarar": "Dona Carlota"
+				},
+				{
+					"tipo": "ir",
+					"lugar": "Poço",
+					"raio": 3.6,
+					"obj": "Encontre a Nina perto do poço, a oeste da praça",
+					"fala": [
+						{
+							"q": "Thalion",
+							"t": "Nina! NINA!"
+						},
+						{
+							"q": "Nina",
+							"t": "Aqui embaixo! Eu me escondi no balde!"
+						},
+						{
+							"q": "Thalion",
+							"t": "Segura a corda. Te peguei!"
+						},
+						{
+							"q": "Nina",
+							"t": "Eles passaram aqui do lado. Um era enorme, todo de brasa, com um machado..."
+						},
+						{
+							"q": "Nina",
+							"t": "Ele falou de você, Thalion. \"O menino do cesto\". E foi para a praça."
+						},
+						{
+							"q": "Thalion",
+							"t": "Vai para a Guilda. Corre e não olha para trás."
+						}
+					],
+					"encarar": "Nina"
+				},
+				{
+					"tipo": "caca",
+					"alvo_tipo": "carrasco",
+					"alvo": "Carrasco de Cinzas",
+					"qtd": 1,
+					"lugar": "Praça",
+					"obj": "Enfrente o Carrasco de Cinzas na praça"
+				},
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"obj": "Fale com a Anciã Mirtes, perto do Roderic",
+					"fala": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Ele vai viver. O Cardo já estancou o sangue. Esse teimoso aguenta mais do que parece."
+						},
+						{
+							"q": "Thalion",
+							"t": "Ele entrou na frente do golpe. Era para mim, Anciã. Era para MIM."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Eu vi. Eu vi tudo."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Vi a raiva também. Cuidado com ela, menino. A raiva também corrompe."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Mas você lutou por alguém, e não por você."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "...Está pronto. Venha comigo. Tem uma coisa que eu guardo há quinze anos."
+						}
+					]
+				}
+			],
+			"depois": "res://aventura/cripta.tscn"
+		},
+		{
+			"id": "partida",
+			"nome": "Vai. Mas Volta",
+			"ouro": 0,
+			"xp": 300,
+			"area": "arinar",
+			"amanhecer": true,
+			"requer_marco": "cripta",
+			"fim": true,
+			"fim_titulo": "Fim do Prólogo",
+			"fim_sub": "Thalion segue para o leste, rumo à Mata de Aurelle...",
+			"texto": "Amanheceu. Antes de atravessar a Ponte Velha e seguir para o leste, despeça-se de quem ficou.",
+			"local": "Começo da Ponte Velha, ao sul da vila",
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Dona Carlota",
+					"obj": "Despeça-se da Dona Carlota, na Ponte Velha",
+					"ganha": "Pão de Mel da Carlota",
+					"fala": [
+						{
+							"q": "Dona Carlota",
+							"t": "Nem pense em sair sem comer! Pão de mel. O último que sobrou do incêndio."
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "Está meio queimado do lado de cá. Come devagar. E volta para comer o próximo, ouviu?"
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Nina",
+					"obj": "Despeça-se da Nina",
+					"ganha": "Estilingue do Teo",
+					"fala": [
+						{
+							"q": "Nina",
+							"t": "Toma. Era do Teo."
+						},
+						{
+							"q": "Thalion",
+							"t": "Nina, eu não posso..."
+						},
+						{
+							"q": "Nina",
+							"t": "Pode. Ele sempre quis sair daqui. O estilingue também merece ver o mundo."
+						},
+						{
+							"q": "Nina",
+							"t": "Só não acerta nenhuma galinha. A Carlota te acha até na Mata de Aurelle."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Tomás, o Ferreiro",
+					"obj": "Fale com o Tomás, o Ferreiro",
+					"fala": [
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "A Mirtes me mostrou o cabo. Fazia muitos anos que eu não via aquilo."
+						},
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "Meu mestre tentou refazer a lâmina com o melhor aço de Valtheria. O aço derreteu na mão dele."
+						},
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "Não é metal que falta nessa espada, Thalion. São os três sopros dos Antigos."
+						},
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "E o coração mais perto caiu no leste, na Mata de Aurelle. Atravesse a ponte e siga o sol nascendo."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Guarda Roderic",
+					"obj": "Fale com o Roderic, na maca",
+					"fala": [
+						{
+							"q": "Anita",
+							"t": "Eu vou junto com ele. Não adianta me olhar assim."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Não vai, não. Com a Guilda quebrada e eu nesta maca, quem guarda a ponte?"
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Treina. Todo dia. Quando ele voltar, quero que ele apanhe de você."
+						},
+						{
+							"q": "Anita",
+							"t": "...Tá. Mas só porque você pediu deitado."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "Thalion. Lá fora, todo golpe avisa antes. Leia o aviso."
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "E você apara igualzinho àquele amigo meu. Ele também não sabia parar de proteger os outros."
+						},
+						{
+							"q": "Thalion",
+							"t": "Quem era ele, Roderic?"
+						},
+						{
+							"q": "Guarda Roderic",
+							"t": "...Outro dia eu conto. Vai."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"obj": "Despeça-se da Anciã Mirtes",
+					"fala": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Comeu? Levou as poções? Está com a capa?"
+						},
+						{
+							"q": "Thalion",
+							"t": "Sim, sim e sim, Anciã."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "..."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Vai. Mas volta."
+						}
+					]
+				},
+				{
+					"tipo": "ir",
+					"lugar": "Fim da Ponte Velha",
+					"raio": 4.5,
+					"obj": "Atravesse a Ponte Velha",
+					"fala": [
+						{
+							"q": "Thalion",
+							"t": "..."
+						},
+						{
+							"q": "Thalion",
+							"t": "Ninguém vai ficar para trás."
+						}
+					]
+				}
+			],
+			"fim_depois": "Ato 1: O Coração da Vida — em breve"
+		}
+	],
+	"missoes_antigas": [
+		{
+			"nome": "Um Começo Humilde",
+			"tipo": "kit",
+			"qtd": 1,
+			"ouro": 30,
+			"xp": 40,
+			"area": "in_armaria",
+			"texto": "Ninguém da Guilda sai por aí de mãos vazias. Vá até a Ferraria e peça seu kit inicial ao Tomás, o Ferreiro. Diga que fui eu que mandei.",
+			"local": "Ferraria do Tomás, a sudoeste da praça"
+		},
+		{
+			"nome": "Uivos na Floresta",
+			"tipo": "lobo_c",
+			"qtd": 4,
+			"ouro": 60,
+			"xp": 250,
+			"area": "floresta",
+			"texto": "Lobos cinzentos andam atacando quem passa pela floresta. Derrote 4 Lobos.",
+			"local": "Floresta dos Batedores, a oeste da vila",
+			"alvo": "Lobos"
+		},
+		{
+			"nome": "Pragas Verdes",
+			"tipo": "gob",
+			"qtd": 3,
+			"ouro": 120,
+			"xp": 600,
+			"area": "floresta",
+			"texto": "Goblins estão roubando as armadilhas dos caçadores. Derrote 3 Goblins na floresta.",
+			"local": "Floresta dos Batedores, a oeste da vila",
+			"alvo": "Goblins"
+		},
+		{
+			"nome": "Saqueadores do Bosque",
+			"tipo": "goblin",
+			"qtd": 4,
+			"ouro": 250,
+			"xp": 1600,
+			"area": "bosque",
+			"texto": "Orcs Saqueadores tomaram o Bosque Dourado. Derrote 4 deles.",
+			"local": "Bosque Dourado, a leste da vila",
+			"alvo": "Orcs Saqueadores"
+		},
+		{
+			"nome": "O Rei Orc",
+			"tipo": "boss",
+			"qtd": 1,
+			"ouro": 800,
+			"xp": 5000,
+			"area": "neve",
+			"texto": "Grumbak, o Rei Orc, comanda todos esses ataques. Suba aos Picos Gelados e derrube-o. Não vá sem preparo.",
+			"local": "Picos Gelados, ao norte da vila",
+			"alvo": "Grumbak"
+		}
+	],
+	"kit_aventureiro": {
+		"itens": [
+			{
+				"s": "w",
+				"n": "Espada do Aventureiro",
+				"a": 6,
+				"d": 0,
+				"h": 0,
+				"v": 0
+			},
+			{
+				"s": "a",
+				"n": "Túnica da Guilda",
+				"a": 0,
+				"d": 3,
+				"h": 20,
+				"v": 0
+			}
+		],
+		"pocoes": 3
+	},
+	"ordem_antiga": [
+		"acordar",
+		"javalis",
+		"pastor",
+		"luz_roxa",
+		"aparo",
+		"cavaleiros",
+		"nina",
+		"lua_azul",
+		"aco",
+		"vorhal"
+	],
+	"missoes_guardadas": [
+		{
+			"id": "pastor",
+			"nome": "O Pastor Ferido",
+			"ouro": 30,
+			"xp": 150,
+			"texto": "O Tonho, lavrador do Moinho, foi ferido por um javali corrompido. Pegue um remédio com o Doutor Cardo na praça e leve até ele.",
+			"local": "Praça da fonte (Doutor Cardo) e depois o Moinho, a leste",
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Doutor Cardo",
+					"obj": "Pegue o remédio com o Doutor Cardo na praça",
+					"fala": [
+						{
+							"q": "Doutor Cardo",
+							"t": "Ah, o novato da Mirtes. Veio pelo Tonho, não é? Aquele teimoso não quis descer do Moinho."
+						},
+						{
+							"q": "Doutor Cardo",
+							"t": "Tome este unguento de arnica. Passe na ferida duas vezes por dia, e diga a ele para ficar deitado."
+						},
+						{
+							"q": "Doutor Cardo",
+							"t": "E rapaz... se vir mais um desses bichos com cristal, não deixe ele chegar perto de você. Essas feridas demoram a fechar. Parece que a carne esquece como sarar."
+						}
+					],
+					"ganha": "Unguento de Arnica"
+				},
+				{
+					"tipo": "falar",
+					"quem": "Tonho, o Lavrador",
+					"obj": "Leve o unguento para o Tonho, no Moinho",
+					"fala": [
+						{
+							"q": "Tonho, o Lavrador",
+							"t": "Ai, ai... Remédio do Cardo? Que cheiro horrível. Deve ser bom, então."
+						},
+						{
+							"q": "Thalion",
+							"t": "O doutor mandou o senhor ficar deitado."
+						},
+						{
+							"q": "Tonho, o Lavrador",
+							"t": "Deitado, com as hortas sendo comidas? Hah."
+						},
+						{
+							"q": "Tonho, o Lavrador",
+							"t": "Escuta, menino. Antes do javali me pegar, eu vi uma coisa. De noite, lá no Pasto da Ribeira, uma luz roxa saindo do chão."
+						},
+						{
+							"q": "Tonho, o Lavrador",
+							"t": "Como brasa de fogueira, só que fria. Os bichos ficavam em volta dela, quietinhos, como se estivessem rezando."
+						},
+						{
+							"q": "Tonho, o Lavrador",
+							"t": "Conta isso pra Mirtes, ela vai saber o que fazer. E toma uns trocados pelo remédio."
+						}
+					]
+				}
+			],
+			"dado_por": "Anciã Mirtes",
+			"inicio": [
+				{
+					"q": "Anciã Mirtes",
+					"t": "Ah, Thalion, ainda bem que você está aqui. Fiquei sabendo de uma coisa."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "O Tonho, o lavrador do Moinho, levou uma chifrada de um desses javalis ontem. E o teimoso não quer descer pra se tratar."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Passe no Doutor Cardo, na praça, pegue um remédio e leve para ele. Aventureiro também cuida de gente."
+				}
+			]
+		},
+		{
+			"id": "galinhas",
+			"nome": "Fuga das Galinhas",
+			"ouro": 25,
+			"xp": 180,
+			"area": "arinar",
+			"dado_por": "Dona Carlota",
+			"texto": "As cinco galinhas da Dona Carlota fugiram pela vila. Pegue todas antes que alguém as transforme em ensopado.",
+			"local": "Ruas da vila, perto da praça",
+			"consumiveis": {
+				"ovos": 3
+			},
+			"inicio": [
+				{
+					"q": "Dona Carlota",
+					"t": "Menino! Menino da Guilda! Graças aos Antigos!"
+				},
+				{
+					"q": "Dona Carlota",
+					"t": "Minhas galinhas! As cinco! Alguém deixou o portão aberto e elas saíram correndo pela vila."
+				},
+				{
+					"q": "Thalion",
+					"t": "Galinhas? Eu achei que aventureiro lutava com monstro."
+				},
+				{
+					"q": "Dona Carlota",
+					"t": "E quem você acha que bota os ovos do seu café da manhã? Monstro?"
+				},
+				{
+					"q": "Dona Carlota",
+					"t": "Elas são rápidas e bem desconfiadas. Chegue devagar... ou corra mais que elas."
+				}
+			],
+			"passos": [
+				{
+					"tipo": "coletar",
+					"visual": "galinha",
+					"item": "Galinha",
+					"acao": "Pegar galinha",
+					"qtd": 5,
+					"pontos": [
+						[
+							73.85,
+							78.52
+						],
+						[
+							80.59,
+							92.81
+						],
+						[
+							36.71,
+							68.94
+						],
+						[
+							21.77,
+							73.63
+						],
+						[
+							66.0,
+							74.5
+						]
+					],
+					"lugar": "Ruas da vila",
+					"obj": "Galinhas pegas: %d/%d",
+					"fala_inicio": [
+						{
+							"q": "Thalion",
+							"t": "Lá está uma! Ela me viu... e já está fugindo."
+						},
+						{
+							"q": "Thalion",
+							"t": "Galinha esperta. Vou ter que chegar de mansinho."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Dona Carlota",
+					"obj": "Devolva as galinhas para a Dona Carlota, na praça",
+					"fala": [
+						{
+							"q": "Dona Carlota",
+							"t": "Minhas meninas! Todas as cinco! Olha a Pintada, toda descabelada..."
+						},
+						{
+							"q": "Thalion",
+							"t": "Uma delas me bicou três vezes."
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "Essa é a Rainha. Ela bica até o Roderic."
+						},
+						{
+							"q": "Dona Carlota",
+							"t": "Tome uns ovos cozidos pela viagem, meu filho. Cura fome e machucado pequeno. Estão na sua mochila."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "luz_roxa",
+			"nome": "Luz Roxa no Pasto",
+			"ouro": 50,
+			"xp": 400,
+			"texto": "O Tonho viu uma luz roxa saindo do chão do Pasto da Ribeira. Descubra o que é.",
+			"local": "Pasto da Ribeira, depois da Ponte Velha",
+			"passos": [
+				{
+					"tipo": "coletar",
+					"item": "Fragmento de cristal",
+					"qtd": 4,
+					"pontos": [
+						[
+							97.0,
+							176.0
+						],
+						[
+							111.0,
+							169.0
+						],
+						[
+							122.0,
+							186.0
+						],
+						[
+							106.0,
+							190.0
+						]
+					],
+					"lugar": "Pasto da Ribeira",
+					"obj": "Fragmentos de cristal: %d/%d",
+					"fala_inicio": [
+						{
+							"q": "Thalion",
+							"t": "Ali no chão... pedaços de cristal brilhando, iguais aos das costas dos javalis."
+						},
+						{
+							"q": "Thalion",
+							"t": "Estão mornos. Melhor levar todos para alguém que entenda disso."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Mestre Edgar",
+					"obj": "Leve os fragmentos ao Mestre Edgar, perto da Guilda",
+					"fala": [
+						{
+							"q": "Mestre Edgar",
+							"t": "Por todos os Antigos... não toque nisso com a mão nua, garoto! Ponha aqui, na mesa."
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "Fragmentos de alma. Pequenos, mas vivos. Está vendo como a luz dentro deles se mexe?"
+						},
+						{
+							"q": "Thalion",
+							"t": "Ela vai sempre para o mesmo lado."
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "Para o norte. Para o Mirante... e para o que fica depois dele. O Salão do Uivo."
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "Alguma coisa lá em cima está chamando esses pedaços. E tudo o que eles tocam, corrompe."
+						},
+						{
+							"q": "Mestre Edgar",
+							"t": "Vou estudar isso. Enquanto isso, fique de olho no Quadro de Missões. Coisa ruim costuma chegar em grupo."
+						}
+					]
+				}
+			],
+			"dado_por": "Anciã Mirtes",
+			"inicio": [
+				{
+					"q": "Anciã Mirtes",
+					"t": "O Roderic me contou: três aparos seguidos. E a Carlota anda dizendo que você é o melhor pegador de galinha da vila."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Hm. Nada mal para quem dormiu até o meio-dia no dia do alistamento."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Agora sim. Lembra da luz roxa que o Tonho viu no Pasto da Ribeira?"
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Vá lá dar uma olhada. Mas olhe com os olhos, não com as mãos."
+				}
+			]
+		},
+		{
+			"id": "ervas",
+			"nome": "Ervas para o Doutor",
+			"ouro": 20,
+			"xp": 260,
+			"area": "arinar",
+			"dado_por": "Doutor Cardo",
+			"pocoes": 2,
+			"texto": "O Doutor Cardo precisa de Erva-de-sangue para fazer poções. Ela cresce na beira do rio, do lado da vila.",
+			"local": "Beira do rio, do lado de cá da Ponte Velha",
+			"inicio": [
+				{
+					"q": "Doutor Cardo",
+					"t": "Thalion! Espere. O Edgar me mostrou os seus fragmentos de cristal."
+				},
+				{
+					"q": "Doutor Cardo",
+					"t": "Se essas coisas corrompem tudo o que tocam, você vai voltar machucado. Muito machucado."
+				},
+				{
+					"q": "Doutor Cardo",
+					"t": "Preciso fazer poções. E para isso preciso de Erva-de-sangue: uma folhinha vermelha que nasce na beira do rio."
+				},
+				{
+					"q": "Doutor Cardo",
+					"t": "Traga quatro. Não arranque pela raiz, senão não nasce mais! Ou nasce torta. Pior ainda."
+				}
+			],
+			"passos": [
+				{
+					"tipo": "coletar",
+					"visual": "erva",
+					"item": "Erva-de-sangue",
+					"acao": "Colher",
+					"qtd": 4,
+					"pontos": [
+						[
+							44.0,
+							138.0
+						],
+						[
+							70.0,
+							139.0
+						],
+						[
+							86.0,
+							136.0
+						],
+						[
+							100.0,
+							131.0
+						]
+					],
+					"lugar": "Beira do rio",
+					"obj": "Erva-de-sangue: %d/%d",
+					"fala_inicio": [
+						{
+							"q": "Thalion",
+							"t": "Folhas vermelhas, bem na beira da água... Igualzinho o doutor falou."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Doutor Cardo",
+					"obj": "Leve as ervas ao Doutor Cardo, na praça",
+					"fala": [
+						{
+							"q": "Doutor Cardo",
+							"t": "Ótimo, ótimo. Folhas inteiras, raiz no chão. Você leva jeito para herbalista."
+						},
+						{
+							"q": "Doutor Cardo",
+							"t": "Pronto, duas poções fresquinhas. Vermelhas como a erva."
+						},
+						{
+							"q": "Doutor Cardo",
+							"t": "Na luta, toque no frasco vermelho que fica em cima do seu joystick. Você bebe na hora."
+						},
+						{
+							"q": "Doutor Cardo",
+							"t": "Mas cuidado: beber leva um instante. Se apanhar no meio do gole, perde o gole. Beba quando o inimigo der espaço."
+						},
+						{
+							"q": "Doutor Cardo",
+							"t": "E quando acabarem, passe aqui. Eu vendo mais. Barato! Bom... quase barato."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "cavaleiros",
+			"nome": "Sombras no Campo de Treino",
+			"ouro": 120,
+			"xp": 900,
+			"quadro": true,
+			"texto": "PROCURA-SE: cavaleiros de armadura preta tomaram o Campo de treino, do outro lado da Ponte Velha. Eles batem forte, mas ficam abertos depois de um aparo. Derrote 3.",
+			"local": "Campo de treino — atravesse a Ponte Velha, ao sul da vila",
+			"passos": [
+				{
+					"tipo": "caca",
+					"alvo_tipo": "cavaleiro",
+					"alvo": "Cavaleiros Sombrios",
+					"qtd": 3,
+					"lugar": "Campo de treino",
+					"dica": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Os cavaleiros estão no Campo de treino, depois da Ponte Velha. Use o que o Roderic te ensinou."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"obj": "Volte à Guilda e fale com a Anciã Mirtes",
+					"fala": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Três cavaleiros sombrios. Sozinho. Eu teria apostado contra você, sabia?"
+						},
+						{
+							"q": "Thalion",
+							"t": "Anciã... quando a armadura de um deles caiu, tinha um brasão gravado nela. Um portão com uma chama em cima."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "...O brasão da Guarda do Portão das Almas."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Eram os guardiões do Portão, Thalion. Gente como nós. A corrupção não quebra só bichos."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Aqui está a sua recompensa."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "couro",
+			"nome": "Couro Para a Ilma",
+			"ouro": 30,
+			"xp": 350,
+			"area": "arinar",
+			"dado_por": "Ilma, a Tecelã",
+			"texto": "A Ilma quer fazer um gibão de couro para você. Traga o couro de 3 javalis corrompidos do Pasto da Ribeira.",
+			"local": "Pasto da Ribeira (javalis) e depois a praça (Ilma)",
+			"itens": [
+				{
+					"s": "a",
+					"n": "Gibão de Couro de Javali",
+					"a": 0,
+					"d": 9,
+					"h": 45,
+					"v": 0,
+					"r": 1
+				}
+			],
+			"inicio": [
+				{
+					"q": "Ilma, a Tecelã",
+					"t": "Olha só você, todo arranhado de cavaleiro. Essa túnica da Guilda não segura nem espinho."
+				},
+				{
+					"q": "Ilma, a Tecelã",
+					"t": "Eu faço um gibão de couro para você. Couro de javali é duro que só ele."
+				},
+				{
+					"q": "Ilma, a Tecelã",
+					"t": "Traga o couro de três daqueles javalis do pasto. Os corrompidos têm o couro mais grosso. Não pergunte por quê."
+				}
+			],
+			"passos": [
+				{
+					"tipo": "caca",
+					"alvo_tipo": "javali",
+					"alvo": "Couro de Javali",
+					"qtd": 3,
+					"lugar": "Pasto da Ribeira",
+					"obj": "Couro de javali: %d/%d",
+					"dica": [
+						{
+							"q": "Ilma, a Tecelã",
+							"t": "Três couros de javali, meu bem. O pasto fica depois da Ponte Velha, a leste."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Ilma, a Tecelã",
+					"obj": "Leve o couro para a Ilma, na praça",
+					"fala": [
+						{
+							"q": "Ilma, a Tecelã",
+							"t": "Que couro bonito! Fedido, mas bonito."
+						},
+						{
+							"q": "Ilma, a Tecelã",
+							"t": "Pronto. Costura dupla, reforço no ombro e um bolso secreto para guardar ovo cozido."
+						},
+						{
+							"q": "Thalion",
+							"t": "Como a senhora sabe dos ovos?"
+						},
+						{
+							"q": "Ilma, a Tecelã",
+							"t": "A Carlota conta tudo para todo mundo, querido. Vista e vá se exibir."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "nina",
+			"nome": "O Que a Nina Viu",
+			"ouro": 20,
+			"xp": 300,
+			"texto": "A Nina viu alguma coisa perto da Ribeira e só quer contar para você.",
+			"local": "Ribeira (Nina) e depois o Mirante, no alto da vila",
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Nina",
+					"obj": "Fale com a Nina na Ribeira",
+					"fala": [
+						{
+							"q": "Nina",
+							"t": "Você é o aventureiro novo? Que bom! Ninguém acredita em mim."
+						},
+						{
+							"q": "Nina",
+							"t": "Ontem de noite eu fugi pra ver os vaga-lumes e vi um homem de capuz subindo a trilha do Mirante."
+						},
+						{
+							"q": "Nina",
+							"t": "Ele carregava uma lanterna com luz AZUL. Azul! Lanterna não é azul!"
+						},
+						{
+							"q": "Nina",
+							"t": "Ele parou lá em cima, ficou um tempão olhando pra vila... e depois sumiu."
+						},
+						{
+							"q": "Thalion",
+							"t": "Uma luz azul... Obrigado, Nina. Eu vou ver o que tem lá."
+						},
+						{
+							"q": "Nina",
+							"t": "Mas não conta pra minha mãe que eu fugi, tá?"
+						}
+					]
+				},
+				{
+					"tipo": "ir",
+					"lugar": "Mirante",
+					"raio": 7.0,
+					"obj": "Investigue o Mirante, no alto da vila",
+					"fala": [
+						{
+							"q": "Thalion",
+							"t": "Ninguém aqui... mas tem alguma coisa riscada nesta pedra."
+						},
+						{
+							"q": "Thalion",
+							"t": "Uma lua. Uma lua cheia, pintada de azul... ainda brilhando, como se fosse feita hoje."
+						},
+						{
+							"q": "Thalion",
+							"t": "É igual à do meu sonho."
+						},
+						{
+							"q": "Thalion",
+							"t": "Quem desenharia isso aqui, de frente para a Guilda? A Vó Zefa mora aqui desde sempre. Se alguém sabe, é ela."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Vó Zefa",
+					"obj": "Fale com a Vó Zefa, a oeste da praça",
+					"fala": [
+						{
+							"q": "Vó Zefa",
+							"t": "Uma lua azul na pedra do Mirante?"
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "...Ah, menino. Então chegou a hora."
+						}
+					]
+				}
+			],
+			"dado_por": "Anciã Mirtes",
+			"inicio": [
+				{
+					"q": "Anciã Mirtes",
+					"t": "Ah, antes que eu me esqueça: a pequena Nina esteve aqui procurando você."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "Disse que viu uma coisa na Ribeira e que só conta para o \"aventureiro novo\". Vá lá ver o que ela quer."
+				}
+			]
+		},
+		{
+			"id": "lua_azul",
+			"nome": "A Noite da Lua Azul",
+			"ouro": 0,
+			"xp": 300,
+			"texto": "A Vó Zefa sabe alguma coisa sobre a noite em que você chegou à Guilda.",
+			"local": "Casa da Vó Zefa, a oeste da praça",
+			"itens": [
+				{
+					"s": "r",
+					"n": "Meio Pingente da Lua Azul",
+					"a": 2,
+					"d": 2,
+					"h": 30,
+					"v": 0
+				}
+			],
+			"passos": [
+				{
+					"tipo": "falar",
+					"quem": "Vó Zefa",
+					"obj": "Ouça a história da Vó Zefa",
+					"fala": [
+						{
+							"q": "Vó Zefa",
+							"t": "Era noite de lua azul. Dessas que aparecem uma vez na vida. Eu não conseguia dormir e fiquei na janela."
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "Aí vi um homem subindo a rua correndo. A armadura dele estava rachada e ele sangrava de um lado."
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "E no colo... um bebê enrolado num pano. Quietinho. Nem chorava."
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "Lá do norte vinham uns uivos. Não era lobo, menino. Lobo não uiva daquele jeito."
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "Ele deixou o bebê num cesto na porta da Guilda, se ajoelhou um instante... e voltou correndo para o norte. Na direção dos uivos."
+						},
+						{
+							"q": "Thalion",
+							"t": "...E depois?"
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "Nunca mais voltou. Mas de manhã, eu achei isto na rua, bem onde ele tinha passado."
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "Metade de um pingente. Uma lua, partida ao meio. Guardei todos esses anos sem saber por quê."
+						},
+						{
+							"q": "Vó Zefa",
+							"t": "Acho que agora eu sei. É seu, Thalion."
+						},
+						{
+							"q": "Thalion",
+							"t": "Ele voltou para enfrentar o que estava atrás de nós... Para que eu pudesse ficar."
+						}
+					]
+				}
+			],
+			"dado_por": "Vó Zefa",
+			"inicio": [
+				{
+					"q": "Vó Zefa",
+					"t": "Senta aqui do meu lado, Thalion. Faz quinze anos que eu espero alguém me perguntar isso."
+				},
+				{
+					"q": "Vó Zefa",
+					"t": "Me dá um minutinho pra lembrar direito... e aí eu te conto tudo."
+				}
+			]
+		},
+		{
+			"id": "aco",
+			"nome": "Aço para o Norte",
+			"ouro": 0,
+			"xp": 400,
+			"texto": "Se você vai mesmo para o Salão do Uivo, precisa de uma arma de verdade. O Tomás, o ferreiro, deve um favor à Vó Zefa.",
+			"local": "Ferraria do Tomás, a sudoeste da praça, e depois a Guilda",
+			"itens": [
+				{
+					"s": "w",
+					"n": "Espada de Aço do Tomás",
+					"a": 16,
+					"d": 0,
+					"h": 0,
+					"v": 0
+				}
+			],
+			"pocoes": 3,
+			"passos": [
+				{
+					"tipo": "ir",
+					"lugar": "Ferraria",
+					"raio": 4.5,
+					"obj": "Vá até a Ferraria do Tomás",
+					"fala": [
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "A Zefa te mandou? Então já sei. Ela me avisou que um dia isso ia acontecer."
+						},
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "Essa espada de novato não corta nem manteiga fria. Me dá isso aqui."
+						},
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "...Pronto. Aço de verdade, temperado três vezes no rio. Pesa um pouco mais, mas não vai quebrar na primeira cabeçada."
+						},
+						{
+							"q": "Tomás, o Ferreiro",
+							"t": "Agora vai lá falar com a Mirtes. Ela não vai gostar nada disso."
+						}
+					],
+					"ganha": "Espada de Aço do Tomás"
+				},
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"obj": "Conte à Anciã Mirtes que você vai ao Salão do Uivo",
+					"fala": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Ao Salão do Uivo? Você ficou maluco, Thalion?"
+						},
+						{
+							"q": "Thalion",
+							"t": "A Vó Zefa me contou tudo, Anciã. O homem da armadura. O pingente. Os uivos vindo do norte."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "...Eu sei. Eu estava na porta naquela manhã. Fui eu que peguei o cesto."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Escondi isso porque eu queria que você crescesse sem esse peso. Pelo jeito, ele te achou mesmo assim."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Leve estas poções. Mas antes de subir, me escute com atenção."
+						}
+					]
+				}
+			],
+			"dado_por": "Vó Zefa",
+			"inicio": [
+				{
+					"q": "Vó Zefa",
+					"t": "Eu conheço esse olhar. Você vai atrás dos uivos, não vai?"
+				},
+				{
+					"q": "Vó Zefa",
+					"t": "Então não vai com essa espadinha de novato. Passe na Ferraria do Tomás. Ele me deve um favor."
+				}
+			]
+		},
+		{
+			"id": "vorhal",
+			"nome": "O Uivo do Salão",
+			"ouro": 500,
+			"xp": 3000,
+			"fim": true,
+			"texto": "Suba a trilha do norte, depois do Mirante, e enfrente Vorhal, o Cavaleiro Uivante, no Salão do Uivo.",
+			"local": "Salão do Uivo — fim da trilha do norte, depois do Mirante",
+			"passos": [
+				{
+					"tipo": "caca",
+					"alvo_tipo": "chefe",
+					"alvo": "Vorhal",
+					"qtd": 1,
+					"lugar": "Salão do Uivo",
+					"obj": "Derrote Vorhal no Salão do Uivo",
+					"dica": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "O portal do Salão fica no fim da trilha do norte, depois do Mirante. Aparar, rolar, e paciência."
+						}
+					],
+					"fala_fim": [
+						{
+							"q": "Vorhal",
+							"t": "Grrr... esse cheiro..."
+						},
+						{
+							"q": "Vorhal",
+							"t": "Eu conheço esse cheiro. Da noite da lua azul."
+						},
+						{
+							"q": "Vorhal",
+							"t": "O menino... o menino que ele levou. Você cresceu."
+						},
+						{
+							"q": "Thalion",
+							"t": "O que aconteceu com ele? Com o homem que me salvou?"
+						},
+						{
+							"q": "Vorhal",
+							"t": "Hah... Pergunte ao Portão, filhote. Ele também está esperando por você..."
+						}
+					]
+				},
+				{
+					"tipo": "falar",
+					"quem": "Anciã Mirtes",
+					"obj": "Volte à Guilda e conte tudo à Anciã Mirtes",
+					"fala": [
+						{
+							"q": "Anciã Mirtes",
+							"t": "Thalion! Você voltou... Você voltou mesmo."
+						},
+						{
+							"q": "Thalion",
+							"t": "Vorhal está morto, Anciã. Mas antes ele me reconheceu. Disse que o Portão está esperando por mim."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "O Portão das Almas..."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "Então isso é maior do que nós dois imaginávamos. Descanse esta noite, Thalion. Amanhã a gente pensa no que fazer."
+						},
+						{
+							"q": "Anciã Mirtes",
+							"t": "E... estou orgulhosa de você. Não conta para ninguém que eu disse isso."
+						}
+					]
+				}
+			],
+			"dado_por": "Anciã Mirtes",
+			"inicio": [
+				{
+					"q": "Anciã Mirtes",
+					"t": "Lá em cima vive Vorhal, o Cavaleiro Uivante. Foi ele que uivou naquela noite. Tenho certeza."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "O portal do Salão fica no fim da trilha do norte, depois do Mirante. Aparar, rolar, e paciência."
+				},
+				{
+					"q": "Anciã Mirtes",
+					"t": "E volte. Isso não é um pedido, é uma ordem da Guilda."
+				}
+			]
+		}
+	],
+	"mapa_saves": {
+		"pastor": "aparo",
+		"_resto": "lanternas"
+	},
+	"_comentario_prologo": "14/12/2026: prólogo da lore (acordar, javalis, aparo, lanternas, chamas, partida). As outras missões estão em missoes_guardadas para virarem secundárias depois."
 }

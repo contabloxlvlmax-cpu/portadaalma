@@ -1,5 +1,5 @@
 extends SceneTree
-# Joga as missões 2 a 13 sozinho na vila (a 1, o juramento, já é testada no teste_prologo).
+# Joga as missões do quadro (javalis e aparo) sozinho na vila (a 1, o juramento, já é testada no teste_prologo).
 # Aceita no quadro, conta abates/aparos pelo hud, teletransporta até lugares/cristais/moradores e passa as falas.
 # A Mirtes fica na Guilda: aqui um "boneco" faz o papel dela perto do herói (a Guilda é testada à parte: FASE=guilda).
 # godot --path . --rendering-driver opengl3 -s res://teste/teste_missoes.gd
@@ -78,7 +78,8 @@ func _process(d: float) -> bool:
 	if espera > 0.0:
 		return false
 	var m: Dictionary = est.missao_atual()
-	if m.is_empty():
+	# 14/12: daqui em diante é o prólogo da lore, com cenas próprias (teste/teste_prologo_lore.tscn)
+	if m.is_empty() or str(m.get("id", "")) == "lanternas":
 		_foto("fim")
 		return _fim("")
 	var p: Dictionary = est.passo_atual()
@@ -169,7 +170,7 @@ func _fase_guilda(d: float) -> bool:
 		cena._falar_mirtes()
 	if f > 60 and not cena._em_conversa and not hud.dialogo.ativo:
 		var marca: String = cena.missoes._marca.text if cena.missoes._marca else "-"
-		var ok: bool = est.missao == 2 and str(est.missao_atual().get("id")) == "pastor" and est.precisa_quadro() and marca == "?"
+		var ok: bool = est.missao == 2 and str(est.missao_atual().get("id")) == "aparo" and est.precisa_quadro() and marca == "?"
 		printerr("MISSOES guilda: próxima espera ser aceita: ", est.precisa_quadro(), " | marca na Mirtes: ", marca)
 		printerr("MISSOES guilda: Mirtes entregou os javalis -> missão ", est.missao + 1, " ", est.missao_atual().get("nome"), " | objetivo: ", est.texto_objetivo())
 		printerr("TESTE MISSOES GUILDA " + ("OK" if ok else "FALHOU"))
@@ -184,7 +185,7 @@ func _fim(erro: String) -> bool:
 		printerr("MISSOES equipamento: ", ", ".join(PackedStringArray([str(eq.get("w", {}).get("n", "-")), str(eq.get("h", {}).get("n", "-")), str(eq.get("a", {}).get("n", "-")), str(eq.get("r", {}).get("n", "-"))])), " | nível ", est.nivel, " | ouro ", est.ouro, " | poções ", est.pocoes)
 	if not falhas.is_empty():
 		printerr("MISSOES problemas: ", falhas)
-	if erro == "" and est and est.missao == est.missoes.size() and falhas.is_empty():
+	if erro == "" and est and (est.missao == est.missoes.size() or str(est.missao_atual().get("id", "")) == "lanternas") and falhas.is_empty():
 		printerr("TESTE MISSOES OK (" + str(est.missoes.size()) + " missões, nenhum passo travou)")
 	else:
 		printerr("TESTE MISSOES FALHOU: ", erro, " missão ", est.missao if est else -1)

@@ -2117,6 +2117,9 @@ func _aquecer() -> void:
 func ir_para(cena: String) -> void:
 	if _indo:
 		return
+	if Engine.has_meta("teste_ir_para"):        # testes: só anota para onde ia (não troca de cena)
+		Engine.set_meta("teste_ir_para", cena)
+		return
 	_indo = true
 	if lugar_id != "":
 		Engine.set_meta("aventura_chegada", lugar_id)

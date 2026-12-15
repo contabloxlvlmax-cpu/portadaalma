@@ -292,6 +292,16 @@ func _chefe() -> void:
 	add_child(chefe)
 	chefe.comecou.connect(_luta_comecou)
 	chefe.morreu.connect(_chefe_morreu)
+	# 14/12: pela lore, o Vorhal saiu de Arinar (volta no Ato 2, nas Terras do Sono). O Salão fica vazio,
+	# a não ser nos testes da luta (env CHEFE_SALAO) ou depois do prólogo, quando o Ato 2 existir (marco "ato2").
+	var liberado: bool = OS.has_environment("CHEFE_SALAO") or OS.has_environment("DEBUG_CHEFE") \
+		or (estado != null and bool(estado.marcos.get("ato2", false)))
+	if not liberado:
+		chefe.visible = false
+		chefe.process_mode = Node.PROCESS_MODE_DISABLED
+		chefe.collision_layer = 0
+		chefe.collision_mask = 0
+		chefe.remove_from_group("inimigos")
 
 
 func _hud() -> void:

@@ -20,6 +20,8 @@ var dano := 150.0          # herói novo (594 de vida, defesa ~57) perde ~95 por
 var classe := "n"                       # modelo e animações de qual herói
 var cor := Color(0.72, 0.66, 0.8)        # tinge o modelo (um pouco mais frio e escuro que o herói)
 var xp := 90
+var tipo := "cavaleiro"               # para a missão contar (Profanados da Noite em Chamas: "profanado")
+var volta := true                       # depois de morto, renasce no lugar (false: some de vez)
 var ouro := 12
 
 var vida := 240.0
@@ -347,8 +349,10 @@ func _physics_process(delta: float) -> void:
 				visual.position.y = -minf((t_estado - 3.5) * 0.6, 2.0)
 			if t_estado > 7.0:
 				visual.visible = false
-			if t_estado > 14.0:
+			if t_estado > 14.0 and volta:
 				_renascer()
+			elif t_estado > 8.0 and not volta:
+				queue_free()
 	if olhar and heroi != null and d_heroi > 0.1:
 		rumo = lerp_angle(rumo, atan2(para_heroi.x, para_heroi.z), clampf(delta * 5.0, 0.0, 1.0))
 	visual.rotation.y = rumo
@@ -385,7 +389,7 @@ func _morrer(_de: Node3D) -> void:
 	_tocar("av_morrer", 1.0, 0.08, true)
 	morreu.emit(self)
 	get_tree().call_group("recompensa", "ganhar", xp, ouro)
-	get_tree().call_group("recompensa", "abateu", "cavaleiro")
+	get_tree().call_group("recompensa", "abateu", tipo)
 
 
 func _renascer() -> void:

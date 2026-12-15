@@ -672,8 +672,12 @@ func _mirtes_alistamento() -> void:
 		{"q": "Anciã Mirtes", "t": "...Sonhos são só sonhos, menino."},
 		{"q": "Anciã Mirtes", "t": "Quinze anos atrás, numa noite de lua azul, alguém deixou um cesto na porta desta Guilda. Dentro dele estava você."},
 		{"q": "Anciã Mirtes", "t": "Hoje, pela lei da Guilda, você pode fazer o juramento e virar aventureiro. Mas antes, escute bem."},
-		{"q": "Anciã Mirtes", "t": "Desde que o Portão das Almas foi profanado, as almas dos Antigos se partiram e caíram sobre Aeldor como pedaços de cristal."},
-		{"q": "Anciã Mirtes", "t": "Tudo que toca esses cristais se corrompe. Bichos mansos viram feras... e a cada lua elas chegam mais perto da vila."},
+		{"q": "Anciã Mirtes", "t": "Desde a Queda, os três corações dos Antigos estão caídos e podres pelos cantos de Valtheria. E os cristais deles corrompem tudo o que tocam."},
+		{"q": "Anciã Mirtes", "t": "Bichos mansos viram feras... e a cada lua elas chegam mais perto da vila."},
+		{"q": "Thalion", "t": "Igual na lenda do Portador! \"Quando o portão sangrar e os três corações caírem...\""},
+		{"q": "Anciã Mirtes", "t": "...Você ainda lembra da história que eu contava para você dormir."},
+		{"q": "Thalion", "t": "Lembro do final também: o Portador fugiu. Eu nunca vou fugir igual o Portador fugiu, Anciã."},
+		{"q": "Anciã Mirtes", "t": "..."},
 		{"q": "Anciã Mirtes", "t": "Ainda quer isso? Depois do juramento, não tem volta.", "op": ["Eu nasci pra isso!", "E se eu não for bom o bastante?"]},
 	])
 	var resposta := "Hah! Essa coragem toda ainda vai te meter em encrenca. Ótimo." if r == 0 \

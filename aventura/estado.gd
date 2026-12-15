@@ -120,9 +120,21 @@ func carregar() -> void:
 		if mid == "" and missao >= 0 and missao < ordem_antiga.size():
 			mid = str(ordem_antiga[missao])
 		if mid != "":
+			var achou := false
 			for i in missoes.size():
 				if str(missoes[i].get("id", "")) == mid:
 					missao = i
+					achou = true
+			# 14/12: o prólogo novo tirou missões; quem estava numa delas vai para a missão certa do prólogo
+			if not achou:
+				var mapa: Dictionary = dm.get("mapa_saves", {})
+				var novo_id := str(mapa.get(mid, mapa.get("_resto", "")))
+				for i in missoes.size():
+					if str(missoes[i].get("id", "")) == novo_id:
+						missao = i
+						cf.set_value("heroi", "missao_estado", 0)
+						cf.set_value("heroi", "missao_prog", 0)
+						cf.set_value("heroi", "falou_missao", false)
 		missao_estado = int(cf.get_value("heroi", "missao_estado", 0))
 		missao_prog = int(cf.get_value("heroi", "missao_prog", 0))
 		falou_missao = bool(cf.get_value("heroi", "falou_missao", false))
@@ -249,7 +261,7 @@ func objetivo() -> String:
 func texto_objetivo() -> String:
 	var m := missao_atual()
 	if m.is_empty():
-		return "Capítulo 1 concluído — o Portão das Almas espera..."
+		return "Prólogo concluído — o Ato 1 chega em breve..."
 	if precisa_quadro():
 		var q := quem_da()
 		if q == "quadro":

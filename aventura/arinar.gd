@@ -55,6 +55,8 @@ var troncos_nav: Array = []          # troncos das árvores (o guia desvia)
 var guia: Node3D                     # guia da missão (aventura/guia.gd)
 var javalis: Array = []
 var npcs: Dictionary = {}             # moradores por nome (missões e conversas)
+var papo_fase: Dictionary = {}        # 14/12: falas soltas que trocam com a fase do prólogo (prologo.gd)
+var prologo: Node3D                   # 14/12: festa, incêndio e despedida do prólogo (aventura/prologo.gd)
 var missoes: Node                    # motor das missões (aventura/missoes.gd)
 var cinema := false                  # abertura narrada: só a vila (sem herói, HUD, moradores e inimigos)
 
@@ -106,10 +108,10 @@ func _ready() -> void:
 	corpo_estatico = StaticBody3D.new()
 	add_child(corpo_estatico)
 	var t := Time.get_ticks_msec()
-	for etapa in ["_terreno", "_vila", "_agua", "_rio", "_portal", "_natureza", "_grama", "_moradores", "_heroi", "_inimigos", "_ciclo", "_hud", "_guia", "_missoes"]:
+	for etapa in ["_terreno", "_vila", "_agua", "_rio", "_portal", "_natureza", "_grama", "_moradores", "_heroi", "_inimigos", "_ciclo", "_hud", "_guia", "_missoes", "_prologo"]:
 		if OS.get_environment("SEM").contains(etapa.substr(1)):
 			continue
-		if cinema and etapa in ["_moradores", "_heroi", "_inimigos", "_hud", "_guia", "_missoes"]:
+		if cinema and etapa in ["_moradores", "_heroi", "_inimigos", "_hud", "_guia", "_missoes", "_prologo"]:
 			continue
 		call(etapa)
 		if OS.is_debug_build():
@@ -1288,6 +1290,7 @@ func _moradores() -> void:
 		f.shape = cs
 		f.position = no.position + Vector3(0, 0.9, 0)
 		corpo_estatico.add_child(f)
+		no.set_meta("colisor", f)
 
 
 func _cores_vertice(raiz: Node) -> void:
@@ -1672,6 +1675,8 @@ func guiar_missao() -> void:
 
 # ---------------------------------------------------------------- missões: lugares, motor e conversas com os moradores
 func _lugar_pos(nome: String):
+	if prologo and prologo.lugares.has(nome):
+		return prologo.lugares[nome]
 	if nome == "Pasto da Ribeira":
 		return Vector3(PASTO.x, altura(PASTO.x, PASTO.y), PASTO.y)
 	if nome == "Ferraria":
@@ -1694,6 +1699,15 @@ func _missoes() -> void:
 	missoes.pos_lugar = _lugar_pos
 	missoes.altura = altura
 	add_child(missoes)
+
+
+func _prologo() -> void:
+	prologo = preload("res://aventura/prologo.gd").new()
+	prologo.name = "Prologo"
+	add_child(prologo)
+	if porta_guilda == Vector2.ZERO:
+		_achar_porta_guilda()
+	prologo.montar(self)
 
 
 # primeira vez perto de um javali na missão dos javalis: congela e mostra o que cada botão faz
@@ -1734,6 +1748,8 @@ func _conversas(h: Vector3) -> void:
 	var perto := ""
 	var dist := 2.4
 	for nome in npcs:
+		if not npcs[nome].visible:
+			continue
 		var d: float = Vector2(h.x, h.z).distance_to(Vector2(npcs[nome].global_position.x, npcs[nome].global_position.z))
 		if d < dist:
 			dist = d
@@ -1754,7 +1770,7 @@ func _conversas(h: Vector3) -> void:
 			if perto in LOJAS:
 				await _loja(perto)
 			else:
-				await hud.conversa([{"q": perto, "t": str(PAPO.get(perto, "..."))}])
+				await hud.conversa([{"q": perto, "t": str(papo_fase.get(perto, PAPO.get(perto, "...")))}])
 			missoes.ocupado = false)
 
 

@@ -33,6 +33,7 @@ const ESCALAR := 2.7
 var entrada := Vector2.ZERO      # joystick: x = direita, y = frente (comprimento 0..1)
 var dir_teste = null             # usado pelos testes: direção direto no mundo
 var dir_auto = null              # guia da missão: anda sozinho (o joystick tem prioridade)
+var furia := false                # 14/12: fúria da Noite em Chamas (prologo.gd liga): bate mais forte, apanha menos
 var em_cena := false             # diálogo/cena: parado, não obedece aos botões (cena() liga/desliga)
 var anim_cena := ""              # animação que a cena mandou tocar ("" = parado)
 var cam_yaw := 0.0
@@ -1554,6 +1555,8 @@ func receber_golpe(dano: float, de: Node3D, tipo := "") -> String:
 		return "nada"                    # no chão / levantando: não apanha de novo (como no Dark Souls)
 	if ficha != null and "defesa" in ficha:
 		dano *= AJ.DEFESA_BASE / (AJ.DEFESA_BASE + float(ficha.defesa))
+	if furia:
+		dano *= 0.55
 	if estado == "rolando" and t_estado > AJ.ROLAR_INVENCIVEL[0] and t_estado < AJ.ROLAR_INVENCIVEL[1]:
 		# desviou no último instante (o golpe chegou logo no começo do rolamento) = ESQUIVA PERFEITA
 		if t_estado <= AJ.ESQUIVA_PERFEITA_ATE and _recarga_esquiva <= 0.0:
@@ -1693,9 +1696,10 @@ func _fisica_luta(delta: float) -> void:
 
 # ---------------------------------------------------------------- golpes no inimigo
 func _dano_base() -> float:
+	var f := 1.8 if furia else 1.0
 	if ficha != null and "forca" in ficha:
-		return maxf(float(ficha.forca), 12.0)
-	return 22.0
+		return maxf(float(ficha.forca), 12.0) * f
+	return 22.0 * f
 
 
 # um inimigo avisa: o golpe dele começou a pegar e o herói estava rolando ali perto

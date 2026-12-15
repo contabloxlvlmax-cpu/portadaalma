@@ -1652,3 +1652,42 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
 - IMPORTANTE: trocar config/name muda a pasta do save no Godot. project.godot agora tem use_custom_user_dir com
   custom_user_dir_name="godot/app_userdata/Soulgate Aventura" = mesma pasta de antes (conferido: OS.get_user_data_dir).
   Se renomear o projeto de novo, manter essas duas linhas.
+
+== PRÓLOGO DA LORE DENTRO DO JOGO (14-15/12/2026) ==
+Lore: doc https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r (Valtheria, Azrhael, Kael, Maren, Lyra, Abismo do Véu).
+MISSÕES (data/missoes.json): acordar -> javalis -> aparo -> lanternas -> chamas -> partida (fim do prólogo).
+  As outras 10 (pastor, galinhas, luz_roxa, ervas, cavaleiros, couro, nina, lua_azul, aco, vorhal) estão em
+  "missoes_guardadas" (viram secundárias depois). Save antigo numa delas: "mapa_saves" (pastor->aparo, resto->lanternas),
+  feito em estado.gd carregar().
+  Campos novos: "noite"/"amanhecer" (info), "encarar" (passo "ir" vira o herói para o morador), "depois" (missão leva para
+  outra cena: chamas -> cripta), "requer_marco", "fim_titulo"/"fim_sub"/"fim_depois" (cartões do fim).
+  missoes.gd: checar_fim() (missão que acaba num evento/caça), concluir() com "depois" e cartões; hud.ir_para respeita
+  Engine meta "teste_ir_para" (testes: só anota).
+aventura/prologo.gd (criado por arinar.gd etapa "_prologo"): monta o mundo pela missão:
+  sempre: Parede dos Nomes (praça oeste, 46.9,63.2, tem o nome do Teo), poço (36,64), portão da vila (58.2,128, antes
+  da Ponte Velha); lugares: "Parede dos Nomes", "Poço", "Portão da vila", "Padaria" (porta da casa 3), "Porta da Guilda",
+  "Fim da Ponte Velha" (arinar._lugar_pos olha prologo.lugares primeiro).
+  lanternas: noite travada (21.3), moradores em roda na praça, Nina na beira do rio, varal de lanternas, lanternas no rio,
+    som amb_festa.ogg; cena da lanterna do Teo (passo 2->3); Mirtes na porta da Guilda (passo 4); cena do sino (passo 5,
+    fumaça sem névoa no portão) -> hud.evento("sino") -> chamas.
+  chamas: noite 22.4, céu/névoa vermelhos, fogo nas cumeeiras das casas 3,4,5,13,11,1 (c[5]+c[2]*0.5), brasas, amb_fogo.ogg;
+    Edgar no portão (passo 0), 4 Profanados (inimigo.gd tipo "profanado", volta=false), Carlota na padaria, Nina no poço,
+    Carrasco de Cinzas (aventura/carrasco.gd, herda chefe.gd: modelo do Vorhal tingido, 1700 de vida, não morre:
+    sinal "meio" a 55% -> cena do Roderic entrando na frente do golpe e caindo; heroi.furia = true (dano x1.8,
+    apanha x0.55, vinheta vermelha); a 12% "fugiu" -> fala "Ainda não, menino da lua azul", olhos roxos, abateu carrasco).
+    Passo 5: Roderic deitado na maca, Cardo e Mirtes -> missão leva para a cripta.
+  partida: amanhecer 6.2; Carlota (pão de mel), Nina (estilingue do Teo), Tomás (Mata de Aurelle), Roderic na maca +
+    Anita, Mirtes ("Vai. Mas volta.") -> atravessar a ponte -> "Fim do Prólogo" + "Ato 1: O Coração da Vida — em breve".
+    Sem o marco "cripta", vai para a cripta primeiro.
+aventura/cripta.tscn/gd: cena de cinema: porão do Bóris (estante corre, porta com veias que acendem na mão do Thalion),
+  Cripta dos Guardiões (lenda + caminho gravado = Escada dos Mil Nomes, sem explicar), cabo da Juramento na capa
+  ("Estava no seu cesto"), brilha; marcos "cripta" e "cabo_juramento"; volta para Arinar (Engine meta veio_da_cripta).
+  Testes: CRIPTA_RAPIDA=1 CRIPTA_FOTOS=/pasta CRIPTA_SAIR=1.
+Abertura (abertura.gd FALAS): narração nova (Azrhael, Valtheria, Portador sumiu na lua azul, Abismo do Véu).
+  Os bonecos de Azrhael/Lyra ainda são os heróis m e s (falta um modelo Corvino).
+Guilda (alistamento): Valtheria, lenda e a frase "Eu nunca vou fugir igual o Portador fugiu".
+Salão do Uivo: Vorhal escondido até o marco "ato2" (testes do chefe usam env CHEFE_SALAO=1).
+heroi.gd: var furia. arinar.gd: papo_fase (falas soltas da fase), npcs invisíveis não conversam, colisor do morador em meta.
+Testes: teste/teste_prologo_lore.tscn (inteiro; SO_CHAMAS=1, SO_PARTIDA=1, FOTO_FALAS=1 tira foto em cada fala,
+  FOTO_FOGO=1 fotos do incêndio). teste_missoes agora para ao chegar nas lanternas; teste_treino espera "lanternas".
+Sons novos (ElevenLabs, flow p99K09zzKLWCjYoyzcZl): amb_fogo.ogg, amb_festa.ogg.

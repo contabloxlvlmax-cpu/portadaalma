@@ -11,6 +11,7 @@ var golpes_vistos := {}
 
 
 func _ready() -> void:
+	OS.set_environment("CHEFE_SALAO", "1")      # 14/12: o Vorhal só aparece no Salão com isto
 	pasta = OS.get_environment("SHOTS")
 	p = load("res://aventura/salao.tscn").instantiate()
 	add_child(p)

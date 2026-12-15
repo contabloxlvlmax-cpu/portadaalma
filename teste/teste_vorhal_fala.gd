@@ -5,6 +5,7 @@ const ESTADO := preload("res://aventura/estado.gd")
 var f := 0
 var falas: Array = []
 func _initialize() -> void:
+	OS.set_environment("CHEFE_SALAO", "1")
 	SAVE.apagar_tudo()
 	var e := ESTADO.new()
 	e.carregar()

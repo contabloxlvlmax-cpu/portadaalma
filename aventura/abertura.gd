@@ -2,12 +2,12 @@ extends Node
 # Soulgate Aventura — ABERTURA NARRADA (passa uma vez, no começo do jogo; dá para pular e rever pelo menu).
 #
 # Parte 1 (Entremundos): o vazio entre os mundos, as almas indo para o Soulgate, os três Antigos virando o
-#   portão (os Selos), Morvanth forçando o portão para trazer a filha Lyra, os Selos rachando (Guerra do Véu),
+#   portão (os Selos), Azrhael forçando o portão para trazer a filha Lyra, os Selos rachando (Guerra do Véu),
 #   os Selos escondidos e o portão afundando.
 # Parte 2 (Arinar à noite): a câmera desce do céu até a porta da Guilda, onde está o cesto com o bebê.
 # Fim: "Mas alguns segredos não ficam enterrados para sempre." e o título SOULGATE.
 #
-# Tudo é feito por código (sem modelos novos, a não ser os heróis m e s do jogo para Morvanth e Lyra).
+# Tudo é feito por código (sem modelos novos, a não ser os heróis m e s do jogo para Azrhael e Lyra).
 # O tempo da abertura anda pelo relógio de verdade (fica junto com a música mesmo se o celular engasgar).
 # Testes: env ABERTURA_PASSO=0.0333 (tempo anda fixo por quadro), ABERTURA_SALTO=60 (começa no segundo 60),
 #         ABERTURA_FOTOS="5,20,40" + ABERTURA_SHOTS=/pasta (salva prints e fecha no último).
@@ -31,14 +31,14 @@ const FALAS := [
 	[23.0, 28.8, "Três Antigos entregaram a própria vida\npara se tornar o portão."],
 	[29.5, 35.5, "Aurelle, a Vida.  Velkar, o Esquecimento.  Ithra, o Caminho."],
 	[36.5, 44.5, "Seus corações viraram os Selos.\nPor eles, cada alma esquece quem foi… e renasce."],
-	[46.0, 51.0, "Por eras, o portão guardou o equilíbrio.\nAté que um homem se recusou a esquecer."],
-	[51.5, 58.5, "Morvanth, sumo-sacerdote dos Luminaris, quis trazer\nsua filha Lyra de volta… com todas as lembranças."],
+	[46.0, 51.0, "Por séculos, o portão guardou o equilíbrio.\nAté que um pai se recusou a esquecer."],
+	[51.5, 58.5, "Azrhael, um cantor de funerais, perdeu a filha Lyra num incêndio.\nE jurou trazê-la de volta… com todas as lembranças."],
 	[59.5, 63.3, "Então ele forçou o portão."],
-	[64.5, 71.2, "Os Selos racharam. Almas corrompidas caíram sobre o mundo,\ne quem se alimentou delas virou Profanado. Era a Guerra do Véu."],
-	[72.0, 77.0, "Os Guardiões venceram, a um preço alto.\nEsconderam os Selos pelos cantos de Aeldor…"],
-	[77.5, 80.4, "…e enterraram o portão sob uma pequena vila."],
-	[88.0, 94.5, "Muitos anos depois, numa noite fria, alguém deixou\num bebê na porta da Guilda… e sumiu na escuridão."],
-	[95.5, 100.5, "Ninguém nunca descobriu de onde aquela criança veio."],
+	[64.5, 71.2, "Os Selos racharam e os três corações caíram sobre Valtheria,\napodrecendo tudo em volta. Era a Guerra do Véu."],
+	[72.0, 77.0, "Um Portador, com a espada Juramento, lutou para fechar a ferida…\ne sumiu numa noite de lua azul."],
+	[77.5, 80.4, "O portão ficou no fundo do Abismo do Véu… esperando."],
+	[88.0, 94.5, "Naquela mesma noite, alguém deixou um bebê na porta\nda Guilda de Arinar… e voltou correndo para a escuridão."],
+	[95.5, 100.5, "Quinze anos depois, ninguém sabe de onde aquela criança veio."],
 	[102.0, 107.0, "Mas alguns segredos não ficam enterrados para sempre."],
 ]
 
@@ -543,7 +543,7 @@ func _anim_de(n: Node) -> AnimationPlayer:
 
 func _montar_figuras() -> void:
 	var base_y := G.y - RAIO - TUBO + 0.15
-	# Morvanth: de costas para a câmera, olhando o portão (contraluz)
+	# Azrhael: de costas para a câmera, olhando o portão (contraluz)
 	morvanth = _carregar_heroi("m", Color(0.32, 0.22, 0.26))
 	morvanth.position = Vector3(0, base_y, 6.2)
 	morvanth.rotation.y = PI
@@ -674,7 +674,7 @@ func _quadro_a() -> void:
 		var na := _f(29.5 + i * 0.6, 30.5 + i * 0.6) * (1.0 - _f(35.0, 36.5))
 		nome.modulate.a = na
 		nome.outline_modulate.a = na * 0.8
-	# Morvanth e Lyra
+	# Azrhael e Lyra
 	morvanth.visible = t > 44.0 and t < 64.05
 	if t > 59.4 and not _feitos.has("forcar"):
 		_feitos["forcar"] = true
