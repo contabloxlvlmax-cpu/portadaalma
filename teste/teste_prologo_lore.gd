@@ -95,6 +95,7 @@ func _lanternas() -> void:
 	var pr = vila.prologo
 	_checar(pr != null and pr.fase == "lanternas", "fase: Noite das Lanternas", pr.fase if pr else "-")
 	_checar(not vila.ciclo.e_noite() and pr._luzes_festa.is_empty(), "tarde sem festa", vila.ciclo.hora)
+	_checar(pr.find_child("ParedeDosNomes",true,false) == null, "praça livre nos preparativos", pr.fase)
 	await _falar_com("Anciã Mirtes")
 	_checar(not vila.estado.precisa_quadro(), "Mirtes pediu ajuda", vila.estado.falou_missao)
 	await _falar_com("Dona Carlota")
@@ -118,6 +119,10 @@ func _lanternas() -> void:
 	await _esperar_ate(func(): return not vila.missoes.ocupado, 5.0)
 	_checar(vila.ciclo.e_noite() and not pr._luzes_festa.is_empty(), "festa à noite", vila.ciclo.hora)
 	_checar(vila.estado.missao_estado == 1, "Carlota deu a lanterna", vila.estado.missao_estado)
+	var mural: Node3D = pr.find_child("ParedeDosNomes",true,false)
+	_checar(mural != null and mural.find_children("*","StaticBody3D",true,false).size() == 1, "mural com colisão na festa", mural)
+	if mural:
+		_checar(mural.global_position.distance_to(vila.npcs["Anita"].global_position) > 2.5, "Anita longe dos nomes", vila.npcs["Anita"].global_position)
 	await _foto("l1_festa_praca")
 	await _ir_lugar("Parede dos Nomes")
 	_checar(vila.estado.missao_estado == 2, "leu a Parede dos Nomes", vila.estado.missao_estado)
@@ -146,6 +151,7 @@ func _chamas() -> void:
 	await _esperar(1.0)
 	var pr = vila.prologo
 	_checar(pr.fase == "chamas", "fase: Noite em Chamas", pr.fase)
+	_checar(pr.find_child("ParedeDosNomes",true,false) == null and not pr.lugares.has("Parede dos Nomes"), "mural removido após a festa", pr.fase)
 	await _foto("c0_incendio")
 	await _ir_lugar("Portão da vila")
 	await _esperar(0.6)

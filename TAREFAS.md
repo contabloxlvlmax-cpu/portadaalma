@@ -18,3 +18,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Quarto do Thalion | guilda.gd, quarto.gd, guia.gd e testes | feito |
 | Codex | Reconstrução do mezanino | quarto.gd, guilda.gd e teste do quarto | feito |
 | Codex | Sótão da Guilda | quarto.gd, guilda.gd e testes | feito |
+| Codex | Sombras e Parede dos Nomes | project.godot, arinar.gd, prologo.gd e testes | feito |

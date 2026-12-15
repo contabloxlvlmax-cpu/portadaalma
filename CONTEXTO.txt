@@ -1753,3 +1753,7 @@ Rodar teste/teste_prologo.tscn com TESTAR_ESCADA=1 e teste/teste_camera_guilda.g
 15/12/2026 — Quarto no sótão e escada em L (Codex)
 aventura/quarto.gd abre o forro do salão, cria dois lances com passadeira e leva o quarto para 6,3 m de altura, com paredes em volta e teto próprio. aventura/guilda.gd acompanha a cama na abertura e conduz o herói pela curva até o térreo.
 Rodar teste/teste_prologo.tscn com TESTAR_ESCADA=1 para testar a descida até Mirtes e a subida dos dois lances. Rodar também teste/teste_camera_guilda.gd. No celular conferir a câmera na curva e a iluminação do quarto. O minimapa ainda usa a imagem anterior da Guilda.
+
+15/12/2026 — Sombras e Parede dos Nomes em Arinar (Codex)
+aventura/prologo.gd cria o mural na chegada dos moradores à festa. A placa, as velas, a colisão e o destino do guia saem ao trocar de fase. Os nomes aparecem em duas colunas claras. project.godot ativa o filtro leve de sombras direcionais no celular. aventura/arinar.gd concentra as duas camadas em 32 m, com transição na névoa.
+Passaram teste/teste_prologo.tscn e teste/teste_prologo_lore.tscn sem tela. Conferir no Android a sombra perto do Guarda Roderic, parado e girando a câmera de manhã, e comparar os FPS. A praça deve ficar livre nos javalis e nos preparativos.

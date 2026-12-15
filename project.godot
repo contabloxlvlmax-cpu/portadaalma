@@ -37,5 +37,7 @@ common/max_physics_steps_per_frame=3
 [rendering]
 
 renderer/rendering_method="mobile"
+; Filtro mais leve acima das sombras duras, sem aumentar o mapa de sombras.
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
