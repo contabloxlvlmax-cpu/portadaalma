@@ -35,6 +35,8 @@ func _ready() -> void:
 		nivel = 6
 		vida_max = 1450.0
 		raio_corpo = 0.78
+	if tipo == "profanado":
+		nome = "Profanado Abissal" if e_chefe else "Profanado Espadachim"
 	escala = 1.72 if e_chefe else 0.87
 	origem = position
 	add_to_group("inimigos")
@@ -72,6 +74,8 @@ func _ready() -> void:
 	_renascer()
 
 func _renascer() -> void:
+	if tipo == "profanado" and estado == "morto":
+		return
 	position = origem
 	velocity = Vector3.ZERO
 	vida = vida_max
@@ -120,7 +124,10 @@ func receber_dano(valor: float, _de: Node3D, indice := -1) -> void:
 		collision_layer = 0
 		Efeitos.faiscas(ponto_mira(), Color.ORANGE_RED, 18, 1.4)
 		morreu.emit(self)
-		get_tree().call_group("recompensa", "ganhar", 420 if e_chefe else 55, 65 if e_chefe else 8)
+		if tipo == "profanado":
+			get_tree().call_group("recompensa", "ganhar", 120, 12)
+		else:
+			get_tree().call_group("recompensa", "ganhar", 420 if e_chefe else 55, 65 if e_chefe else 8)
 		get_tree().call_group("recompensa", "abateu", tipo)
 	elif not e_chefe and estado != "tonto":
 		_mudar("recuo")

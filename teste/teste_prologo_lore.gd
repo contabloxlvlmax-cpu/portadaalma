@@ -119,7 +119,23 @@ func _chamas() -> void:
 	_checar(vila.estado.missao_estado == 1, "Edgar confessou no portão", vila.estado.missao_estado)
 	await _esperar(0.5)
 	_checar(pr._profanados.size() == 4, "4 Profanados entraram", pr._profanados.size())
+	for i in pr._profanados.size():
+		var inimigo = pr._profanados[i]
+		var arquivo := "esqueleto.glb" if i == 0 else "esqueleto_menor.glb"
+		_checar(inimigo.visual.scene_file_path.ends_with("/" + arquivo), "modelo no portão", inimigo.visual.scene_file_path)
 	await _foto("c1_profanados")
+	if OS.get_environment("RECARREGAR_PORTAO") != "":
+		var primeiro := 0 if OS.get_environment("RECARREGAR_PORTAO") == "chefe" else 1
+		var alvo = pr._profanados[primeiro]
+		alvo.receber_dano(9999.0, vila.heroi)
+		await _esperar(0.4)
+		alvo._renascer()
+		_checar(not alvo.vivo(), "abate preservado ao reviver", alvo.vida)
+		await _abrir_vila()
+		pr = vila.prologo
+		_checar(pr._profanados.size() == 3, "restam três após carregar", pr._profanados.size())
+		var chefes = pr._profanados.filter(func(p): return p.e_chefe)
+		_checar(chefes.size() == primeiro, "chefes após carregar", chefes.size())
 	for p in pr._profanados:
 		if is_instance_valid(p):
 			p.receber_dano(9999.0, vila.heroi)

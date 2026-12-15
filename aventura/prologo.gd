@@ -674,23 +674,29 @@ func _edgar_foge() -> void:
 func _soltar_profanados() -> void:
 	if not _profanados.is_empty():
 		return
-	var falta: int = 4 - int(estado.missao_prog)
-	var pontos := [Vector2(56.0, 132.0), Vector2(61.0, 133.5), Vector2(57.5, 137.0), Vector2(62.5, 129.0)]
-	for i in maxi(falta, 0):
-		var e: CharacterBody3D = preload("res://aventura/inimigo.gd").new()
-		e.nome = "Profanado"
+	var progresso := clampi(int(estado.missao_prog), 0, 4)
+	if progresso == 0:
+		estado.marcos.erase("abissal_portao_derrotado")
+	var sem_chefe := progresso > 0 and bool(estado.marcos.get("abissal_portao_derrotado", false))
+	var pontos := [Vector2(57.5, 137.0), Vector2(61.0, 133.5), Vector2(56.0, 132.0), Vector2(62.5, 129.0)]
+	for i in 4 - progresso:
+		var posto := i + int(sem_chefe)
+		var e := preload("res://aventura/esqueleto.gd").new()
+		e.posto = posto
 		e.tipo = "profanado"
-		e.volta = false
 		e.nivel = 6
-		e.vida_max = 300.0
-		e.dano = 115.0
-		e.xp = 120
-		e.cor = Color(0.62, 0.42, 0.72)
-		var p: Vector2 = pontos[i]
+		if posto == 0:
+			e.morreu.connect(_abissal_derrotado)
+		var p: Vector2 = pontos[posto]
 		e.position = Vector3(p.x, vila.altura(p.x, p.y) + 0.3, p.y)
-		e.rumo = PI
+		e.rotation.y = PI
 		vila.add_child(e)
 		_profanados.append(e)
+
+
+func _abissal_derrotado(_chefe: Node3D) -> void:
+	# O contador de abates salva este marco junto com o progresso da missão.
+	estado.marcos["abissal_portao_derrotado"] = true
 
 
 func _fogo(pos: Vector3, forca: float, com_luz := true) -> Node3D:
