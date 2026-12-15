@@ -1,0 +1,111 @@
+extends Node
+# Teste da ESTRADA DO LESTE (15/12/2026): abre a área, confere chão, construções, colisões, javalis, placas,
+# e tira fotos (env SHOTS) dos pontos principais, inclusive a mesma vista da imagem de referência.
+# Env: SHOTS=pasta (fotos), SO_FOTO=nome (só uma vista), SAIDA=1 (testa a volta para Arinar).
+const SAVE := preload("res://aventura/save.gd")
+var falhas: Array = []
+var pasta := ""
+var area: Node3D
+
+
+func _checar(ok: bool, nome: String, valor) -> void:
+	printerr("TESTE %-52s %s  (%s)" % [nome, "ok" if ok else "FALHOU", str(valor)])
+	if not ok:
+		falhas.append(nome)
+
+
+func _ready() -> void:
+	pasta = OS.get_environment("SHOTS")
+	Engine.set_meta("teste_ir_para", "")
+	SAVE.apagar_tudo()
+	var e = preload("res://aventura/estado.gd").new()
+	e.carregar()
+	e.marcos["acordou"] = true
+	e.marcos["viu_estrada"] = true
+	e.receber_kit()
+	e.nivel = 6
+	e.missao = e.missoes.size()      # prólogo concluído
+	e.salvar()
+	area = load(OS.get_environment("CENA") if OS.get_environment("CENA") != "" else "res://aventura/estrada_leste.tscn").instantiate()
+	if OS.get_environment("CENA") != "":
+		add_child(area)
+		await _esperar(3.0)
+		var c := Camera3D.new()
+		area.add_child(c)
+		c.global_position = Vector3(150.0, area.altura(150.0, 70.0) + 3.0, 70.0)
+		c.look_at(Vector3(110.0, area.altura(110.0, 50.0) + 2.0, 50.0))
+		c.current = true
+		await _esperar(2.0)
+		await _foto("outra")
+		get_tree().quit()
+		return
+	add_child(area)
+	await _esperar(2.5)
+	_checar(area.heroi != null, "herói criado", area.heroi)
+	var h: Vector3 = area.heroi.global_position
+	_checar(h.x < -50.0 and absf(h.z - 50.5) < 2.0, "herói começa antes da ponte", h)
+	_checar(absf(h.y - area.altura(h.x, h.z)) < 1.0, "herói no chão", h.y - area.altura(h.x, h.z))
+	_checar(area.info["colisoes"].size() > 30, "colisões das construções", area.info["colisoes"].size())
+	_checar(area.javalis.size() >= 5, "javalis nos campos", area.javalis.size())
+	_checar(area.pas_moinho != null, "pás do moinho giram", area.pas_moinho)
+	_checar(area.n_grama > 10000, "grama", area.n_grama)
+	_checar(area.fogo_luz != null, "fogueira acesa", area.fogo_luz)
+	_checar(area.ciclo.hora < 8.0, "chega de manhãzinha", area.ciclo.hora)
+	# a ponte segura o herói
+	area.heroi.global_position = Vector3(-27.0, 4.0, 50.0)
+	await _esperar(1.5)
+	_checar(area.heroi.global_position.y > 1.8, "em cima da ponte (não cai no rio)", area.heroi.global_position.y)
+	# fotos
+	var cam := Camera3D.new()
+	cam.fov = 62.0
+	area.add_child(cam)
+	var vistas := {
+		"referencia": [Vector3(-36.0, 0, 50.0), 3.2, Vector3(60.0, 0, 52.0), 6.0],
+		"heroi": [Vector3(-21.0, 0, 50.0), 2.6, Vector3(20.0, 0, 50.0), 2.0],
+		"ponte": [Vector3(-14.0, 0, 62.0), 3.5, Vector3(-30.0, 0, 50.0), 1.0],
+		"fazenda": [Vector3(12.0, 0, 46.0), 2.6, Vector3(22.0, 0, 18.0), 4.0],
+		"acampamento": [Vector3(30.0, 0, 52.0), 3.0, Vector3(44.0, 0, 70.0), 1.5],
+		"torre": [Vector3(52.0, 0, 62.0), 3.0, Vector3(78.0, 0, 88.0), 6.0],
+		"barreira": [Vector3(130.0, 0, 46.0), 3.0, Vector3(158.0, 0, 40.0), 3.0],
+		"alto": [Vector3(-40.0, 0, 90.0), 40.0, Vector3(80.0, 0, 45.0), 0.0],
+	}
+	var so := OS.get_environment("SO_FOTO")
+	area.heroi.global_position = Vector3(-27.0, 4.0, 50.0)
+	for nome in vistas:
+		if so != "" and so != nome:
+			continue
+		var v: Array = vistas[nome]
+		var p: Vector3 = v[0]
+		var a: Vector3 = v[2]
+		p.y = area.altura(p.x, p.z) + float(v[1])
+		a.y = area.altura(a.x, a.z) + float(v[3])
+		if nome == "heroi":
+			area.heroi.global_position = Vector3(-16.0, area.altura(-16.0, 50.0) + 2.4, 50.0)
+			area.heroi.rumo = deg_to_rad(90.0)
+			area.heroi.visual.rotation.y = area.heroi.rumo
+		if nome == "referencia":
+			area.heroi.global_position = Vector3(-31.0, area.altura(-31.0, 50.0) + 2.6, 50.4)
+			area.heroi.rumo = deg_to_rad(90.0)
+			area.heroi.visual.rotation.y = area.heroi.rumo
+		cam.global_position = p
+		cam.look_at(a)
+		cam.current = true
+		await _esperar(2.0)
+		await _foto(nome)
+	if OS.get_environment("SAIDA") != "":
+		area.heroi.global_position = Vector3(-108.0, area.altura(-108.0, 52.5) + 0.3, 52.5)
+		await _esperar(1.0)
+		_checar(str(Engine.get_meta("teste_ir_para", "")).contains("arinar"), "volta para Arinar pelo oeste", Engine.get_meta("teste_ir_para", ""))
+	printerr("RESULTADO: %s" % ("OK" if falhas.is_empty() else "FALHOU " + str(falhas)))
+	get_tree().quit(0 if falhas.is_empty() else 1)
+
+
+func _esperar(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _foto(nome: String) -> void:
+	if pasta == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [pasta, nome])

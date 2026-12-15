@@ -8,6 +8,7 @@ signal hora_mudou(hora: float)
 const DURACAO := 720.0          # 12 minutos por dia
 var hora := 15.5                # começa no meio da tarde
 var acelerado := false
+var giro_sol := 0.0             # 15/12: a Estrada do Leste vira o sol para nascer no leste (fim da estrada)
 var sol: DirectionalLight3D
 var env: Environment
 var ceu: ShaderMaterial
@@ -91,7 +92,7 @@ func aplicar() -> void:
 	else:
 		ang = fmod(hora + 6.0, 24.0) / 12.0 * PI  # a lua faz o mesmo caminho à noite
 	var elev := maxf(sin(ang), 0.0) * 51.0 + 12.0
-	var azim := -100.0 + rad_to_deg(ang) * 1.1
+	var azim := -100.0 + rad_to_deg(ang) * 1.1 + giro_sol
 	sol.rotation_degrees = Vector3(-elev, azim, 0.0)
 	sol.light_color = (a[3] as Color).lerp(b[3], t)
 	sol.light_energy = lerpf(a[4], b[4], t)

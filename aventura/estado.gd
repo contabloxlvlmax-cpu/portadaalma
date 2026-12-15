@@ -125,6 +125,10 @@ func carregar() -> void:
 				if str(missoes[i].get("id", "")) == mid:
 					missao = i
 					achou = true
+			# 15/12: "fim" = já terminou o prólogo (antes caía no "_resto" e voltava para as Lanternas!)
+			if not achou and mid == "fim":
+				missao = missoes.size()
+				achou = true
 			# 14/12: o prólogo novo tirou missões; quem estava numa delas vai para a missão certa do prólogo
 			if not achou:
 				var mapa: Dictionary = dm.get("mapa_saves", {})

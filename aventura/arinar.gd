@@ -13,6 +13,23 @@ const CAMERA := preload("res://aventura/camera.gd")
 const CONTROLES := preload("res://aventura/controles.gd")
 
 const CHUNK := 32.0
+# 15/12: outras áreas (ex.: aventura/estrada_leste.gd) herdam este script e trocam só os arquivos
+var AREA := "arinar"
+# plantas e grama (a Estrada do Leste usa outros valores)
+var NAT_CENTRO := Vector2(62, 78)      # meio da vila: a mata fica fora deste raio
+var NAT_LIVRE := 62.0
+var NAT_ARVORES := 430
+var NAT_DENTRO := 34                   # árvores (algumas floridas) dentro da vila
+var PINHEIRO_ALTURA := 24.0
+var PINHEIRO_CHANCE := 0.25
+var GRAMA_CENTRO := Vector2(62, 78)
+var GRAMA_RAIO := 118.0
+var GRAMA_PASSO := 0.7
+var ETAPAS := ["_terreno", "_vila", "_agua", "_rio", "_portal", "_natureza", "_grama", "_moradores", "_heroi", "_inimigos", "_ciclo", "_hud", "_guia", "_missoes", "_prologo"]
+
+
+func _arq(fim: String) -> String:
+	return "res://aventura/dados/%s%s" % [AREA, fim]
 const SEMENTE := 7
 
 var ORIGEM := -150.0
@@ -90,17 +107,17 @@ func _ready() -> void:
 	ruido.seed = SEMENTE
 	ruido.frequency = 0.02
 	ruido.fractal_octaves = 3
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://aventura/dados/arinar.json"))
-	plano = JSON.parse_string(FileAccess.get_file_as_string("res://aventura/dados/arinar_plano.json"))
+	info = JSON.parse_string(FileAccess.get_file_as_string(_arq(".json")))
+	plano = JSON.parse_string(FileAccess.get_file_as_string(_arq("_plano.json")))
 	ORIGEM = float(plano["origem"])
 	TAM = float(plano["tam"])
 	PASSO = float(plano["passo"])
 	NG = int(plano["n"])
 	AGUA = float(plano["agua"])
-	alturas = FileAccess.get_file_as_bytes("res://aventura/dados/arinar_altura.bin").to_float32_array()
+	alturas = FileAccess.get_file_as_bytes(_arq("_altura.bin")).to_float32_array()
 	# troca para versões mais simples das malhas mais cedo (longe da câmera): bem mais leve no celular
 	get_viewport().mesh_lod_threshold = 4.0
-	mascara = (load("res://aventura/texturas/arinar_mascara.png") as Texture2D).get_image()
+	mascara = (load("res://aventura/texturas/%s_mascara.png" % AREA) as Texture2D).get_image()
 	if mascara.is_compressed():
 		mascara.decompress()
 	_criar_ruido()
@@ -108,7 +125,8 @@ func _ready() -> void:
 	corpo_estatico = StaticBody3D.new()
 	add_child(corpo_estatico)
 	var t := Time.get_ticks_msec()
-	for etapa in ["_terreno", "_vila", "_agua", "_rio", "_portal", "_natureza", "_grama", "_moradores", "_heroi", "_inimigos", "_ciclo", "_hud", "_guia", "_missoes", "_prologo"]:
+	GRAMA_BIN = _arq("_grama.bin")
+	for etapa in ETAPAS:
 		if OS.get_environment("SEM").contains(etapa.substr(1)):
 			continue
 		if cinema and etapa in ["_moradores", "_heroi", "_inimigos", "_hud", "_guia", "_missoes", "_prologo"]:
@@ -117,16 +135,17 @@ func _ready() -> void:
 		if OS.is_debug_build():
 			print("arinar: %s %d ms" % [etapa, Time.get_ticks_msec() - t])
 		t = Time.get_ticks_msec()
-	if ResourceLoader.exists("res://aventura/jardins.res"):
+	if AREA == "arinar" and ResourceLoader.exists("res://aventura/jardins.res"):
 		var jardins := preload("res://aventura/jardins.gd").new()
 		jardins.name = "Jardins"
 		add_child(jardins)
 		jardins.montar(self)
-	brisa = preload("res://aventura/brisa.gd").new()
-	brisa.name = "Brisa"
-	add_child(brisa)
 	var nivel := preload("res://aventura/graficos.gd").nivel()
-	brisa.montar(arvores_floridas, info["fonte"], info["cais"], nivel)
+	if info.has("fonte") and info.has("cais"):
+		brisa = preload("res://aventura/brisa.gd").new()
+		brisa.name = "Brisa"
+		add_child(brisa)
+		brisa.montar(arvores_floridas, info["fonte"], info["cais"], nivel)
 	ajustar_paisagem(nivel)
 	if cinema:
 		_achar_porta_guilda()
@@ -382,7 +401,7 @@ func _luz_e_ceu() -> void:
 func _terreno() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://aventura/shaders/terreno.gdshader")
-	m.set_shader_parameter("mascara", load("res://aventura/texturas/arinar_mascara.png"))
+	m.set_shader_parameter("mascara", load("res://aventura/texturas/%s_mascara.png" % AREA))
 	m.set_shader_parameter("tex_pedra", load("res://aventura/modelos/arinar/tex/T_UnevenBrick_BaseColor.jpg"))
 	m.set_shader_parameter("normal_pedra", load("res://aventura/modelos/arinar/tex/T_UnevenBrick_Normal.png"))
 	m.set_shader_parameter("ruido", ruido_tex)
@@ -396,7 +415,7 @@ func _terreno() -> void:
 	m.set_shader_parameter("tamanho", TAM)
 	m.set_shader_parameter("agua", AGUA)
 	# malha pronta (feita pelo arinar_plano.py), em blocos de 48 m: o celular só desenha os que aparecem
-	var blocos: Array = bytes_to_var(FileAccess.get_file_as_bytes("res://aventura/dados/arinar_terreno.bin"))
+	var blocos: Array = bytes_to_var(FileAccess.get_file_as_bytes(_arq("_terreno.bin")))
 	for bl in blocos:
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
@@ -411,7 +430,7 @@ func _terreno() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # chão não projeta sombra (desenhava o chão 2x)
 		add_child(mi)
 	# colisão do chão (1 m de resolução)
-	var dados := FileAccess.get_file_as_bytes("res://aventura/dados/arinar_colisao.bin").to_float32_array()
+	var dados := FileAccess.get_file_as_bytes(_arq("_colisao.bin")).to_float32_array()
 	var nc := int(sqrt(float(dados.size())) + 0.5)
 	var hm := HeightMapShape3D.new()
 	hm.map_width = nc
@@ -455,7 +474,7 @@ const PAPEIS := {
 
 
 func _vila() -> void:
-	var cena: Node3D = load("res://aventura/modelos/arinar/arinar.gltf").instantiate()
+	var cena: Node3D = load("res://aventura/modelos/%s/%s.gltf" % [AREA, AREA]).instantiate()
 	add_child(cena)
 	var fachadas := preload("res://aventura/fachadas.gd").new()
 	fachadas.name = "Fachadas"
@@ -784,16 +803,16 @@ func _natureza() -> void:
 	for k in malhas.keys():
 		listas[k] = []
 	var troncos: Array = []
-	var centro := Vector2(62, 78)
+	var centro := NAT_CENTRO
 	# bosques em volta (manchas de mata pelo ruído); pinheiros no alto
 	var tentativas := 0
 	var n_arv := 0
-	while n_arv < 430 and tentativas < 9000:
+	while n_arv < NAT_ARVORES and tentativas < 9000:
 		tentativas += 1
 		var x := rng.randf_range(ORIGEM + 15.0, ORIGEM + TAM - 15.0)
 		var z := rng.randf_range(ORIGEM + 15.0, ORIGEM + TAM - 15.0)
 		var dv := Vector2(x, z).distance_to(centro)
-		if dv < 62.0:
+		if dv < NAT_LIVRE:
 			continue
 		var mata := ruido.get_noise_2d(x * 0.6, z * 0.6)
 		if mata < -0.12 + 0.1 * smoothstep(60.0, 160.0, dv) * -1.0:
@@ -801,14 +820,14 @@ func _natureza() -> void:
 		var h := altura(x, z)
 		if h > 62.0 or not _pode_plantar(x, z, 3.0, 0.85):
 			continue
-		var k: String = pinheiros[rng.randi() % 3] if (h > 24.0 or rng.randf() < 0.25) else comuns[rng.randi() % 5]
+		var k: String = pinheiros[rng.randi() % 3] if (h > PINHEIRO_ALTURA or rng.randf() < PINHEIRO_CHANCE) else comuns[rng.randi() % 5]
 		_add(listas[k], x, z, rng.randf_range(0.9, 1.45))
 		troncos.append(Vector2(x, z))
 		n_arv += 1
 	# árvores dentro da vila (algumas floridas), em cantos gramados
 	tentativas = 0
 	var dentro := 0
-	while dentro < 34 and tentativas < 4000:
+	while dentro < NAT_DENTRO and tentativas < 4000:
 		tentativas += 1
 		var x := rng.randf_range(centro.x - 62.0, centro.x + 62.0)
 		var z := rng.randf_range(centro.y - 68.0, centro.y + 62.0)
@@ -1097,9 +1116,9 @@ func _grama() -> void:
 	var lista: Array = []
 	var flores: Array = []
 	var cores_flor := [Color(0.86, 0.16, 0.14), Color(0.42, 0.36, 0.95), Color(0.97, 0.95, 0.9), Color(0.98, 0.8, 0.2), Color(0.9, 0.45, 0.75)]
-	var passo := 0.7          # era 0.6 (grama densa demais pesava no celular)
-	var centro := Vector2(62, 78)
-	var raio := 118.0
+	var passo := GRAMA_PASSO          # era 0.6 (grama densa demais pesava no celular)
+	var centro := GRAMA_CENTRO
+	var raio := GRAMA_RAIO
 	var x := centro.x - raio
 	while x < centro.x + raio:
 		var z := centro.y - raio
@@ -1143,7 +1162,7 @@ func _grama() -> void:
 		_gravar_grama(gg, gf, n_grama)
 
 
-const GRAMA_BIN := "res://aventura/dados/arinar_grama.bin"
+var GRAMA_BIN := "res://aventura/dados/arinar_grama.bin"   # a área nova troca no _ready
 const GRAMA_VERSAO := 1
 
 func _gravar_grama(gg: Dictionary, gf: Dictionary, n: int) -> void:
@@ -1417,6 +1436,11 @@ func _heroi() -> void:
 		var pos := Vector3(portal[0], 0, portal[2]) - dp * 4.0
 		heroi.position = Vector3(pos.x, altura(pos.x, pos.z) + 0.1, pos.z)
 		heroi.rumo = atan2(-dp.x, -dp.z)
+	elif veio == "estrada":
+		# 15/12: voltando da Estrada do Leste: aparece no fim da estrada do leste, olhando para a vila
+		var pe := Vector2(212.0, 85.2)
+		heroi.position = Vector3(pe.x, altura(pe.x, pe.y) + 0.1, pe.y)
+		heroi.rumo = deg_to_rad(-90.0)
 	elif veio == "guilda" and porta_guilda != Vector2.ZERO:
 		var fora := porta_guilda + porta_normal * 1.6
 		heroi.position = Vector3(fora.x, porta_y + 0.1, fora.y)
@@ -1491,6 +1515,8 @@ func _process(delta: float) -> void:
 	_atualizar_musica(h, delta)
 	_atualizar_ambiente(h, delta)
 	_atualizar_cavaleiros(delta)
+	if AREA == "arinar" and _saida_leste(h):
+		return
 	# atravessar a névoa do portal: vai para o Salão do Uivo
 	if not portal.is_empty():
 		var rp := h - Vector3(portal[0], portal[1], portal[2])
@@ -1522,6 +1548,29 @@ func _process(delta: float) -> void:
 			Engine.set_meta("guia_continuar", true)    # lá dentro ele segue até a Anciã Mirtes
 			guia.parar(true)
 		hud.ir_para("res://aventura/guilda.tscn")
+
+
+# 15/12: fim da estrada do leste (depois da ponte do leste): leva para a Estrada do Leste (Ato 1).
+# Durante o prólogo o caminho fica fechado (o herói volta uns passos e aparece um aviso).
+var _aviso_leste := 0.0
+
+func _saida_leste(h: Vector3) -> bool:
+	_aviso_leste = maxf(0.0, _aviso_leste - get_process_delta_time())
+	if h.x < 222.0 or absf(h.z - 86.0) > 14.0:
+		return false
+	var pronto: bool = estado != null and estado.missao_atual().is_empty()
+	if pronto or OS.get_environment("ESTRADA_LIVRE") != "":
+		entrando = true
+		if guia:
+			guia.parar(true)
+		hud.ir_para("res://aventura/estrada_leste.tscn")
+		return true
+	heroi.global_position.x = 220.5
+	heroi.velocity = Vector3.ZERO
+	if _aviso_leste <= 0.0:
+		_aviso_leste = 3.0
+		hud.mostrar_aviso("A estrada do leste ainda não... Primeiro termine o que começou em Arinar.")
+	return false
 
 
 const PASTO := Vector2(110.0, 178.0)     # Pasto da Ribeira: javalis corrompidos (missão do prólogo)
@@ -1591,7 +1640,7 @@ func _guia() -> void:
 	guia = preload("res://aventura/guia.gd").new()
 	guia.heroi = heroi
 	add_child(guia)
-	var nav := FileAccess.get_file_as_bytes("res://aventura/dados/arinar_nav.bin")
+	var nav := FileAccess.get_file_as_bytes(_arq("_nav.bin"))
 	var nn := int(sqrt(float(nav.size())) + 0.5)
 	guia.montar(Vector2(ORIGEM, ORIGEM), Vector2i(nn, nn), 1.0, nav)
 	for t in troncos_nav:

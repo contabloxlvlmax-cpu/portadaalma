@@ -872,8 +872,9 @@ def main():
     nav_arinar.main(PL, info, colisoes)
 
 
-main()
-
-import subprocess
-subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "otimizar_gltf.py"),
-                os.path.join(SAIDA, "arinar.gltf")])
+# 15/12: só roda sozinho (a Estrada do Leste importa este arquivo para usar Bloco, Geo, moinho...)
+if __name__ == "__main__" and not os.environ.get("SO_BIBLIOTECA"):
+    main()
+    import subprocess
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "otimizar_gltf.py"),
+                    os.path.join(SAIDA, "arinar.gltf")])

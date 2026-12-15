@@ -1691,3 +1691,28 @@ heroi.gd: var furia. arinar.gd: papo_fase (falas soltas da fase), npcs invisíve
 Testes: teste/teste_prologo_lore.tscn (inteiro; SO_CHAMAS=1, SO_PARTIDA=1, FOTO_FALAS=1 tira foto em cada fala,
   FOTO_FOGO=1 fotos do incêndio). teste_missoes agora para ao chegar nas lanternas; teste_treino espera "lanternas".
 Sons novos (ElevenLabs, flow p99K09zzKLWCjYoyzcZl): amb_fogo.ogg, amb_festa.ogg.
+
+=== 15/12/2026 — ESTRADA DO LESTE (primeira área do Ato 1) ===
+Feita a partir da imagem de referência do usuário (ponte de pedra com musgo, placa, estrada de terra rumo ao sol,
+fazenda abandonada + moinho + carroça quebrada à esquerda, torre em ruínas com bandeira vermelha + fogueira com banco
+de tronco + carroça do mercador com toldo listrado e lanternas à direita, mata gigante rosa/verde no horizonte).
+Como gerar:  blender -b --factory-startup -P ferramentas/aventura/estrada_vila.py   (faz TUDO: relevo, malha, json, gltf, máscara)
+  ferramentas/aventura/estrada_plano.py: relevo (mesmo tamanho de mundo de Arinar: ORIGEM -150, TAM 400), rio N-S em x≈-27,
+    ESTRADA (ponte entre x -44 e -10, PONTE_Y 2.3), PLATOS (fazenda 16,22 / moinho 38,8 / carroca 4,37 / acampamento 40,70 /
+    torre 78,88 / barreira 150,40), JAVALIS, MARCAS. Usa arinar_plano.salvar_terreno_bin (separado do método antigo).
+  estrada_vila.py importa vila_arinar (agora main() só roda se for o script principal) para usar Bloco/Geo/moinho.
+    Precisa do scipy do sistema: põe /usr/local/lib/python3.13/site-packages no sys.path.
+    Texturas iguais às da vila: o gltf aponta para ../arinar/tex (só T_Toldo.jpg fica em modelos/estrada/tex).
+  Mapa do HUD (texturas/estrada_mapa.jpg): script inline (relevo sombreado + máscara) — refazer se mudar o relevo.
+Jogo: aventura/estrada_leste.gd/.tscn herda arinar.gd. arinar.gd ganhou: var AREA (nome dos arquivos de dados), ETAPAS,
+  NAT_* / GRAMA_* / PINHEIRO_* (plantas), _saida_leste (x>222 na estrada do leste: vai para a estrada se o prólogo
+  acabou; antes disso volta o herói e mostra aviso; env ESTRADA_LIVRE=1 libera), chegada com meta "estrada".
+  Estrada: sol nasce no leste (dia_noite.giro_sol = 180), chega às 6:20, névoa mais longe (34-98 m), céu com a mata
+  gigante (ceu.gdshader: uniforms floresta, rumo_floresta, cor_mata), fogueira (chamas, fagulhas, fumaça, luz, amb_fogo),
+  bandeira (shader de pano), placas Label3D (Arinar / Vau das Garças), pássaros. Saída oeste x<-104 volta para Arinar.
+  Leste: árvore caída + paredão invisível em x≈153 ("Vau das Garças (caminho fechado)").
+CORREÇÃO DE SAVE: quem terminava o prólogo salvava missao_id "fim" e, ao carregar, caía nas Lanternas (_resto). Agora "fim" = prólogo concluído.
+Fotos de teste: use --rendering-driver vulkan (igual ao celular). No opengl3 o chão sai quase branco (só no teste).
+Teste: teste/teste_estrada.tscn (SHOTS=pasta, SO_FOTO=nome, SAIDA=1, CENA=res://... para foto de outra cena). GERAR_GRAMA=1 refaz estrada_grama.bin.
+Ideias de lore para a área (a decidir com o usuário): fazenda da família que fugiu dos javalis corrompidos, a torre
+  da antiga guarda de Valtheria (quem mantém a bandeira?), o mercador no acampamento (loja + boatos de Aurelle e do Vau).

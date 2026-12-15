@@ -602,10 +602,13 @@ class Plano:
         self.h[::2, ::2].astype(np.float32).tofile(os.path.join(pasta, "arinar_colisao.bin"))
 
     def salvar_terreno(self):
+        salvar_terreno_bin(self.h, os.path.join(RAIZ, "aventura", "dados", "arinar_terreno.bin"), (60, 75))
+
+
+def salvar_terreno_bin(h, caminho, centro):
         """Malha do chão em pedaços de 4 m, cada um com a resolução que precisa (plano = 2 triângulos,
-        degrau de muro = 0,5 m), agrupados em blocos de 48 m (um nó por bloco)."""
+        degrau de muro = 0,5 m), agrupados em blocos de 48 m (um nó por bloco). Usado também pela Estrada do Leste."""
         from scipy.ndimage import map_coordinates
-        h = self.h
         C = 8
         nc = (N - 1) // C
         gz, gx = np.gradient(h, PASSO)
@@ -617,7 +620,7 @@ class Plano:
                 b = h[ci * C:ci * C + C + 1, cj * C:cj * C + C + 1]
                 cx = ORIGEM + (cj + 0.5) * C * PASSO
                 cz = ORIGEM + (ci + 0.5) * C * PASSO
-                dv = math.hypot(cx - 60, cz - 75)
+                dv = math.hypot(cx - centro[0], cz - centro[1])
                 tol = 0.13 if dv < 85 else (0.3 if dv < 120 else (0.8 if dv < 160 else 1.6))
                 # montanhas lá longe: no mínimo 1-2 m por quadrado (ninguém chega perto)
                 esc = 1 if dv < 165 else (2 if dv < 205 else 4)
@@ -680,7 +683,6 @@ class Plano:
         corpo = struct.pack("<II", 28, len(blocos))
         for P, NR, IX in blocos:
             corpo += struct.pack("<II", 28, 3) + arr_v3(P) + arr_v3(NR) + arr_i32(IX)
-        caminho = os.path.join(RAIZ, "aventura", "dados", "arinar_terreno.bin")
         with open(caminho, "wb") as f:
             f.write(corpo)
         tri = sum(len(b[2]) for b in blocos) // 3
