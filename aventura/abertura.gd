@@ -740,7 +740,7 @@ func _carregar_vila() -> void:
 	move_child(cam, -1)
 	vila.ciclo.hora = 22.6
 	vila.ciclo.set_process(false)
-	vila.ciclo.aplicar()
+	vila.ciclo.atualizar_agora()
 	vila.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL   # a abertura mostra a vila de longe (no jogo é névoa por distância)
 	vila.env.fog_density = 0.004
 	porta = Vector3(vila.porta_guilda.x, vila.porta_y, vila.porta_guilda.y)

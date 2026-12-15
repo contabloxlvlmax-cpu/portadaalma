@@ -1627,3 +1627,10 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
   ossos/animações/save sem necessidade). GEMINI.md e CLAUDE.md só apontam para ele.
 - TAREFAS.md = quadro de quem está fazendo o quê (evita duas IAs no mesmo arquivo).
 - Claude pode revisar e testar os pull requests das outras IAs antes do dono aceitar.
+
+== ARINAR E ENCAIXES DO THALION (14/12/2026) ==
+- aventura/fachadas.gd fecha as treliças e completa 18 sacadas. A praça não tem mais mastros nas barracas.
+- aventura/cintura.gd recalcula pesos ao instanciar heroi.glb. heroi.gd usa o pivô da mão e o eixo do antebraço.
+- Visitar Arinar, materiais, luz, vegetação, água e camada artística opcional documentados em ARINAR.md.
+- Testes sem janela com Godot 4.7.2. Rode teste/validar_encaixes.gd e teste/validar_arinar.gd com -s.
+- No celular confira salto, defesa, corrida, janelas da padaria e da praça. Saves e controles preservados.

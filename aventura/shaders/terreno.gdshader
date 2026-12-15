@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode specular_disabled;
 
+uniform bool usar_mosaico = false;
+uniform sampler2D mosaico : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mascara : filter_linear, repeat_disable;   // r = pedra, g = terra, b = casa
 uniform sampler2D tex_pedra : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_pedra : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -16,8 +18,8 @@ uniform vec2 origem = vec2(-150.0, -150.0);
 uniform float tamanho = 400.0;
 uniform float escala_pedra = 0.3;
 uniform float agua = -1.0;
-uniform vec3 grama_escura : source_color = vec3(0.17, 0.37, 0.1);
-uniform vec3 grama_clara : source_color = vec3(0.38, 0.58, 0.18);
+uniform vec3 grama_escura : source_color = vec3(0.13, 0.36, 0.20);
+uniform vec3 grama_clara : source_color = vec3(0.48, 0.66, 0.26);
 uniform vec3 terra_cor : source_color = vec3(0.6, 0.48, 0.32);
 uniform vec3 terra_escura : source_color = vec3(0.45, 0.35, 0.24);
 uniform vec3 pedra_tinta : source_color = vec3(0.86, 0.82, 0.8);
@@ -57,10 +59,10 @@ void fragment() {
 	vec3 terra = mix(terra_escura, terra_cor, r3) * mix(0.9, 1.08, r1);
 	// calçada: lajotas irregulares
 	float p = smoothstep(0.3, 0.55, m.r + (r2 - 0.5) * 0.35);
-	vec2 uv_p = pos_mundo.xz * escala_lajota;
+	vec2 uv_p = pos_mundo.xz * escala_lajota + 0.09*(vec2(r1,r2)-0.5);
 	vec3 pedra = texture(tex_lajota, uv_p).rgb * pedra_tinta * mix(0.88, 1.06, r1);
 	// pé de grama nas juntas, perto da borda da calçada
-	pedra = mix(pedra, grama * 0.8, smoothstep(0.75, 0.45, m.r + (r3 - 0.5) * 0.3) * smoothstep(0.35, 0.2, dot(pedra, vec3(0.33))) * 0.8);
+	pedra = mix(pedra, grama * 0.8, (1.0-smoothstep(0.45, 0.75, m.r + (r3 - 0.5) * 0.3)) * (1.0-smoothstep(0.2, 0.35, dot(pedra, vec3(0.33)))) * 0.8);
 	vec3 c = mix(grama, terra, max(t, m.b * 0.85));
 	// beira do rio: areia/terra molhada
 	float beira = 1.0 - smoothstep(agua + 0.9, agua + 2.2, pos_mundo.y + (r2 - 0.5) * 0.8);
@@ -75,12 +77,23 @@ void fragment() {
 	vec3 pedra_morro = mix(rocha_escura, rocha_clara, camadas * 0.6 + q2 * 0.5) * mix(0.85, 1.08, r1);
 	c = mix(c, pedra_morro, rocha);
 	// neve no topo das montanhas
-	float neve = smoothstep(58.0, 66.0, pos_mundo.y + (r1 - 0.5) * 10.0) * smoothstep(0.55, 0.3, inclin);
+	float neve = smoothstep(58.0, 66.0, pos_mundo.y + (r1 - 0.5) * 10.0) * (1.0-smoothstep(0.3, 0.55, inclin));
 	c = mix(c, vec3(0.92, 0.94, 0.98), neve);
+	// Manchas frias e quentes quebram a repetição das mesmas lajotas.
+	pedra *= mix(vec3(0.82,0.94,0.99),vec3(1.1,1.04,0.87),smoothstep(0.22,0.78,r1));
+	float cinza = dot(pedra,vec3(0.28,0.57,0.15));
+	pedra = mix(pedra,vec3(cinza)*vec3(1.03,1.0,0.97),0.58);
+	vec2 praca = pos_mundo.xz - vec2(58.0,62.0);
+	float disco = usar_mosaico ? 1.0-smoothstep(9.41,11.86,length(praca)+0.24*(r2-0.5)) : 0.0;
+	vec3 calcario = texture(mosaico,praca/24.+0.5).rgb;
+	pedra = mix(pedra,calcario,disco);
 	c = mix(c, pedra, p);
+	// Penumbra na base do muro e nas plataformas.
+	c *= 1.0 - 0.19*smoothstep(0.18,0.87,m.b);
+	c *= mix(0.86,1.04,smoothstep(0.28,0.54,r1));
 	ALBEDO = c;
 	ROUGHNESS = mix(0.95, 0.55, beira * (1.0 - smoothstep(agua, agua + 0.6, pos_mundo.y)));
 	vec3 np = texture(normal_lajota, uv_p).rgb;
 	vec3 nr = vec3(0.5 + (q2 - 0.5) * 0.9, 0.5 + (q1 - 0.5) * 0.9, 1.0);
-	NORMAL_MAP = mix(mix(vec3(0.5, 0.5, 1.0), nr, rocha), np, p * 0.9);
+	NORMAL_MAP = mix(mix(vec3(0.5, 0.5, 1.0), nr, rocha), np, p * mix(0.54,0.085,disco));
 }

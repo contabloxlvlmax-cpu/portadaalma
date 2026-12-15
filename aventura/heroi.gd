@@ -95,6 +95,7 @@ var t_sem_gastar := 9.0
 var defendendo := false                  # dedo no botão do escudo
 var segurando_escudo := false            # escudo levantado de verdade (pode estar defendendo)
 var foco: Node3D = null                  # inimigo focado
+var encaixe_escudo := Transform3D.IDENTITY
 var escudo: Node3D
 var armado := true                       # 13/12: antes de receber o kit da Mirtes ele não tem espada nem escudo
 var camada: SkeletonModifier3D
@@ -203,6 +204,8 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 		var mi := n as MeshInstance3D
 		if mi.mesh == null:
 			continue
+		if caminho == "res://modelos/heroi.glb":
+			preload("res://aventura/cintura.gd").ajustar(mi)
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(s)
 			if mat is StandardMaterial3D:
@@ -212,6 +215,13 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 					m.vertex_color_use_as_albedo = true
 					m.vertex_color_is_srgb = true
 				m.metallic = 0.0
+				if has_meta("luz_arinar"):
+					m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+					m.roughness = 0.74
+					m.metallic_specular = 0.16
+					m.rim_enabled = true
+					m.rim = 0.21
+					m.rim_tint = 0.45
 				mi.set_surface_override_material(s, m)
 	anim = null
 	var aps := modelo.find_children("*", "AnimationPlayer", true, false)
@@ -323,7 +333,8 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 	no.add_child(e)
 	e.transform = reencaixe.descanso_velho("RightHand").affine_inverse()
 	e.set_meta("solta", true)
-	# a mão nova é de outro tamanho: passa o eixo da lâmina pelo meio do punho fechado (sem mexer no comprimento)
+	# Pivô medido no espaço local do GLB. O encaixe do eixo sozinho deixava
+	# a mão deslizar ao longo do objeto e cobrir a guarda.
 	var mi: MeshInstance3D = null
 	for n in e.find_children("*", "MeshInstance3D", true, false):
 		mi = n
@@ -338,22 +349,16 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 		punho += sk.get_bone_global_rest(i).origin / 4.0
 	var quadro_rest := sk.get_bone_global_rest(sk.find_bone("RightHand")) * Transform3D(no.basis, Vector3.ZERO)
 	punho = quadro_rest.affine_inverse() * punho
-	var para_no := e.transform * mi.transform
-	var mao := para_no.affine_inverse() * Vector3.ZERO
-	var vs: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var ponta := vs[0]
-	for v in vs:
-		if v.distance_to(mao) > ponta.distance_to(mao):
-			ponta = v
-	var cabo := vs[0]
-	for v in vs:
-		if v.distance_to(ponta) > cabo.distance_to(ponta):
-			cabo = v
-	var a := para_no * cabo
-	var b := para_no * ponta
-	var eixo := (b - a).normalized()
-	var perto := a + eixo * (punho - a).dot(eixo)
-	e.position += punho - perto
+	var centro_local := Vector3(-0.2902,0.7678,-0.1230)
+	var eixo := Vector3(-0.44504,0.51846,0.73017).normalized()
+	var linha := sk.get_bone_global_rest(sk.find_bone("RightHandIndex1")).origin - sk.get_bone_global_rest(sk.find_bone("RightHandPinky1")).origin
+	linha = (quadro_rest.basis.inverse()*linha).normalized()
+	var atual := (e.basis*mi.basis*eixo).normalized()
+	if linha.dot(atual)<0:
+		linha = -linha
+	e.basis = Basis(Quaternion(atual,atual.slerp(linha,0.42))) * e.basis
+	e.position += punho - e.transform * (mi.transform * centro_local)
+	mi.set_meta("centro_local",centro_local)
 
 
 # rastro da espada: acha a ponta da lâmina (o vértice da malha "espada" mais longe da mão) e prende
@@ -384,7 +389,7 @@ func _montar_rastro() -> void:
 					tm = no.transform * tm
 					no = no.get_parent() as Node3D
 				# tm: malha -> espaço da mão antiga deslocada; a origem da mão antiga, no espaço da malha:
-				var mao_local := (no.transform * tm).affine_inverse() * Vector3.ZERO if no else Vector3.ZERO
+				var mao_local: Vector3 = mi.get_meta("centro_local",Vector3.ZERO)
 				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 				var melhor := -1.0
 				for v in vs:
@@ -440,9 +445,17 @@ func _montar_escudo() -> void:
 	var ba := _anexo(sk, "LeftForeArm")
 	escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
 	ba.add_child(escudo)
-	# no descanso (pose em A) o antebraço desce de lado: o escudo fica do lado de fora, virado para fora
-	escudo.transform = Transform3D(Basis.from_euler(Vector3(0.0, PI * 0.5, 0.0)), Vector3(0.07, -0.13, 0.0))
-	escudo.scale = Vector3.ONE * 0.92
+	encaixe_escudo = Transform3D(Basis(Vector3.UP,PI*0.5),Vector3(0.07,-0.13,0.0))
+	if reencaixe != null and sk.find_bone("LeftHand") >= 0:
+		# O eixo local Y segue o antebraço real, inclusive durante a defesa.
+		var ref := sk.get_bone_global_rest(sk.find_bone("LeftForeArm")) * Transform3D(ba.basis,Vector3.ZERO)
+		var pulso := ref.affine_inverse()*sk.get_bone_global_rest(sk.find_bone("LeftHand")).origin
+		var y := -pulso.normalized()
+		var x := y.cross(Vector3.RIGHT).normalized()
+		var z := x.cross(y).normalized()
+		encaixe_escudo = Transform3D(Basis(x,y,z),pulso*0.68+z*0.054)
+	encaixe_escudo.basis = encaixe_escudo.basis.scaled(Vector3.ONE*0.92)
+	escudo.transform = encaixe_escudo
 	camada = preload("res://aventura/camada_corpo.gd").new()
 	sk.add_child(camada)
 	if reencaixe != null:
@@ -1421,8 +1434,7 @@ func _vida_corpo(delta: float) -> void:
 			var q := atual.get_rotation_quaternion().slerp(fora.get_rotation_quaternion(), b)
 			escudo.global_basis = Basis(q).scaled(Vector3.ONE * 0.92)
 		elif escudo.has_meta("_bebeu"):
-			escudo.transform = Transform3D(Basis.from_euler(Vector3(0.0, PI * 0.5, 0.0)), Vector3(0.07, -0.13, 0.0))
-			escudo.scale = Vector3.ONE * 0.92
+			escudo.transform = encaixe_escudo
 		if b > 0.001:
 			escudo.set_meta("_bebeu", true)
 		elif escudo.has_meta("_bebeu"):

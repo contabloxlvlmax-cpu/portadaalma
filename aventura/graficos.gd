@@ -62,6 +62,14 @@ static func _aplicar_estilo(arvore: SceneTree) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://aventura/filtro_desenho.gdshader")
 	m.render_priority = 100
+	if arvore.current_scene != null and arvore.current_scene.has_method("ajustar_paisagem"):
+		# Desenhar antes da transparência da água, pétalas e efeitos do jogador.
+		m.render_priority = -120
+		m.set_shader_parameter("arinar", true)
+		m.set_shader_parameter("saturacao", 1.15)
+		m.set_shader_parameter("forca_faixas", 0.47)
+		m.set_shader_parameter("grossura", 1.12)
+		m.set_shader_parameter("cor_contorno", Color("192734a3"))
 	mi.material_override = m
 	mi.extra_cull_margin = 16384.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -79,5 +87,7 @@ static func aplicar(arvore: SceneTree) -> void:
 	var cena := arvore.current_scene
 	if cena == null:
 		return
+	if cena.has_method("ajustar_paisagem"):
+		cena.call("ajustar_paisagem", n)
 	for l in cena.find_children("*", "DirectionalLight3D", true, false):
 		(l as DirectionalLight3D).shadow_enabled = n < 2

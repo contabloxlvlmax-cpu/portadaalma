@@ -59,6 +59,24 @@ var missoes: Node                    # motor das missões (aventura/missoes.gd)
 var cinema := false                  # abertura narrada: só a vila (sem herói, HUD, moradores e inimigos)
 
 
+var arvores_floridas: Array = []
+var brisa: Node3D
+var grama_viva: ShaderMaterial
+var lotes_capim: Array[MultiMeshInstance3D] = []
+var _passo_anterior := Vector3.INF
+
+func ajustar_paisagem(n: int) -> void:
+	if brisa:
+		brisa.qualidade(n)
+	if grama_viva:
+		var fim: float = [48.0,42.0,32.0][n]
+		grama_viva.set_shader_parameter("sumir_inicio", [34.0,30.0,22.0][n])
+		grama_viva.set_shader_parameter("sumir_fim", fim)
+		for lote in lotes_capim:
+			lote.visibility_range_end = fim + 3.0
+	env.glow_enabled = n != 2
+	sol.shadow_blur = 1.15 if n == 0 else 0.9
+
 func _ready() -> void:
 	rng.seed = SEMENTE
 	ruido.seed = SEMENTE
@@ -91,6 +109,17 @@ func _ready() -> void:
 		if OS.is_debug_build():
 			print("arinar: %s %d ms" % [etapa, Time.get_ticks_msec() - t])
 		t = Time.get_ticks_msec()
+	if ResourceLoader.exists("res://aventura/jardins.res"):
+		var jardins := preload("res://aventura/jardins.gd").new()
+		jardins.name = "Jardins"
+		add_child(jardins)
+		jardins.montar(self)
+	brisa = preload("res://aventura/brisa.gd").new()
+	brisa.name = "Brisa"
+	add_child(brisa)
+	var nivel := preload("res://aventura/graficos.gd").nivel()
+	brisa.montar(arvores_floridas, info["fonte"], info["cais"], nivel)
+	ajustar_paisagem(nivel)
 	if cinema:
 		_achar_porta_guilda()
 	elif hud and hud.pular_letreiro:
@@ -320,22 +349,22 @@ func _luz_e_ceu() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.04
+	env.glow_intensity = 0.42
+	env.glow_bloom = 0.018
 	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.72, 0.82, 0.95)
-	# névoa por DISTÂNCIA: limpa até 40 m e fecha de vez em 95 m (a câmera não desenha nada além de 100 m)
+	# névoa por DISTÂNCIA: limpa até 19 m e fecha de vez em 95 m (a câmera não desenha nada além de 100 m)
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 40.0
+	env.fog_depth_begin = 19.0
 	env.fog_depth_end = 95.0
-	env.fog_depth_curve = 1.3
+	env.fog_depth_curve = 1.55
 	env.fog_density = 1.0
 	env.fog_sky_affect = 0.0
-	env.fog_aerial_perspective = 0.25
+	env.fog_aerial_perspective = 0.42
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.12
-	env.adjustment_contrast = 1.04
+	env.adjustment_contrast = 1.025
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -351,6 +380,9 @@ func _terreno() -> void:
 	m.set_shader_parameter("ruido", ruido_tex)
 	m.set_shader_parameter("tex_grama", load("res://aventura/texturas/chao_grama.png"))
 	m.set_shader_parameter("tex_lajota", load("res://aventura/texturas/chao_lajota.png"))
+	if ResourceLoader.exists("res://aventura/texturas/rosa.png"):
+		m.set_shader_parameter("mosaico", load("res://aventura/texturas/rosa.png"))
+		m.set_shader_parameter("usar_mosaico",true)
 	m.set_shader_parameter("normal_lajota", load("res://aventura/texturas/chao_lajota_n.png"))
 	m.set_shader_parameter("origem", Vector2(ORIGEM, ORIGEM))
 	m.set_shader_parameter("tamanho", TAM)
@@ -417,6 +449,11 @@ const PAPEIS := {
 func _vila() -> void:
 	var cena: Node3D = load("res://aventura/modelos/arinar/arinar.gltf").instantiate()
 	add_child(cena)
+	var fachadas := preload("res://aventura/fachadas.gd").new()
+	fachadas.name = "Fachadas"
+	add_child(fachadas)
+	fachadas.montar(info["casas"])
+	vidros.append(fachadas.vidro)
 	_sombras_simples()
 	var variantes := {}
 	var shader_casa := load("res://aventura/shaders/casa.gdshader")
@@ -546,6 +583,10 @@ func _sombras_simples() -> void:
 
 
 func _agua() -> void:
+	var praca := preload("res://aventura/praca_arinar.gd").new()
+	praca.name = "PracaArinar"
+	add_child(praca)
+	praca.montar(info)
 	var f: Array = info["fonte"]
 	var centro := Vector2(f[0], f[1])
 	var y0 := float(f[2])
@@ -717,7 +758,7 @@ func _natureza() -> void:
 	cena.free()
 
 	# variantes floridas (rosa e lilás) para dentro da vila
-	for v in [["CommonTree_3", "Cerejeira", Color(1.0, 0.58, 0.74, 0.85)], ["CommonTree_2", "Lilas", Color(0.8, 0.62, 1.0, 0.8)]]:
+	for v in [["CommonTree_3", "Cerejeira", Color(1.0, 0.48, 0.46, 0.94)], ["CommonTree_2", "Lilas", Color(0.8, 0.62, 1.0, 0.8)]]:
 		var orig: ArrayMesh = malhas[v[0]]
 		var nova := orig.duplicate() as ArrayMesh
 		for s2 in nova.get_surface_count():
@@ -772,6 +813,8 @@ func _natureza() -> void:
 		var k: String = "Cerejeira" if r < 0.3 else ("Lilas" if r < 0.42 else comuns[rng.randi() % 5])
 		_add(listas[k], x, z, rng.randf_range(0.75, 1.05))
 		troncos.append(Vector2(x, z))
+		if k == "Cerejeira" or k == "Lilas":
+			arvores_floridas.append([listas[k].back(), k == "Lilas"])
 		dentro += 1
 	# arbustos e flores encostados nas casas
 	for c in info["casas"]:
@@ -1019,6 +1062,7 @@ func _flor() -> ArrayMesh:
 func _grama() -> void:
 	var mesh := _tufo()
 	var m := ShaderMaterial.new()
+	grama_viva = m
 	m.shader = load("res://aventura/shaders/grama.gdshader")
 	m.set_shader_parameter("ruido", ruido_tex)
 	# 13/12: a grama surgia a 18-27 m (via ela "brotando" perto do herói). Agora bem mais longe, conforme os gráficos.
@@ -1157,6 +1201,8 @@ func _instalar(mesh: Mesh, grupos: Dictionary, alcance: float, com_cor: bool, so
 		mm.buffer = grupos[k][1]
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
+		if not com_cor:
+			lotes_capim.append(mmi)
 		mmi.visibility_range_end = alcance
 		mmi.visibility_range_end_margin = 6.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
@@ -1190,7 +1236,8 @@ func _espalhar_cor(mesh: Mesh, lista: Array, alcance: float) -> void:
 func _moradores() -> void:
 	var dm: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/moradores.json"))
 	for d in dm["moradores"]:
-		var cena: PackedScene = load(str(d["modelo"]))
+		var traje := "res://aventura/modelos/trajes/" + str(d["modelo"]).get_file()
+		var cena: PackedScene = load(traje if ResourceLoader.exists(traje) else str(d["modelo"]))
 		if cena == null:
 			continue
 		var no: Node3D = cena.instantiate()
@@ -1219,8 +1266,10 @@ func _moradores() -> void:
 		var rotulo := Label3D.new()
 		rotulo.text = str(d["nome"])
 		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		rotulo.pixel_size = 0.004
-		rotulo.font_size = 40
+		rotulo.pixel_size = 0.0036
+		rotulo.font_size = 34
+		rotulo.visibility_range_end = 10.0
+		rotulo.visibility_range_end_margin = 0.8
 		rotulo.outline_size = 10
 		rotulo.modulate = Color(1.0, 0.93, 0.6)
 		rotulo.outline_modulate = Color(0.1, 0.06, 0.02)
@@ -1345,6 +1394,7 @@ func _heroi() -> void:
 	estado.carregar()
 	classe_i = maxi(0, classes.find(estado.classe_id))
 	heroi = HEROI.new()
+	heroi.set_meta("luz_arinar", true)
 	var ini: Array = plano["inicio"]
 	heroi.position = Vector3(float(ini[0]), float(ini[2]) + 0.1, float(ini[1]))
 	heroi.rumo = deg_to_rad(float(ini[3]))
@@ -1417,6 +1467,11 @@ func _achar_porta_guilda() -> void:
 
 
 func _process(delta: float) -> void:
+	if brisa and ciclo:
+		brisa.atualizar(ciclo.noite_fator())
+	if grama_viva and heroi and heroi.global_position.distance_squared_to(_passo_anterior) > 0.0025:
+		_passo_anterior = heroi.global_position
+		grama_viva.set_shader_parameter("passo", _passo_anterior)
 	if pas_moinho:
 		pas_moinho.rotate_object_local(Vector3(0, 0, 1), -0.45 * delta)
 	if entrando or heroi == null or hud == null:
