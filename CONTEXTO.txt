@@ -1733,3 +1733,7 @@ Como testar: saia de Arinar depois do prólogo. Cruze a ponte, observe as pás g
 15/12/2026 — Preparativos da Noite das Lanternas (Codex)
 Em data/missoes.json e aventura/{estado,missoes,prologo,arinar,dia_noite,hud}.gd, o passo zero usa missao_prog para guardar os postes, o pavio, a cesta, a entrega e a conversa com Carlota. Do passo 1 em diante os índices antigos continuam valendo. A tarde avança até 18h30 e o banco leva o relógio às 20h.
 Teste em teste/teste_prologo_lore.gd ou no celular. Fale com Mirtes e Carlota, pendure uma lanterna, busque a cesta e reabra a vila. Termine os preparativos, volte à Carlota, use o banco ao sul da fonte e siga para a Parede dos Nomes.
+
+15/12/2026 — Conversas por horário (Codex)
+aventura/conversas.gd reúne as falas de 20 personagens. Em arinar.gd, Edgar às vezes lembra da esposa. Na loja do Cardo escolha Só vim conversar. guilda.gd usa a hora de entrada da vila e começa às 8h se o jogo abrir dentro da Guilda. Os dois figurantes reais antigos aparecem como visitantes, conforme a história da família real.
+Teste conversando perto dos moradores em horários diferentes. teste/teste_conversas.tscn verifica a Guilda e o sorteio de Edgar em perfil isolado. teste/teste_prologo_lore.tscn cobre as missões.

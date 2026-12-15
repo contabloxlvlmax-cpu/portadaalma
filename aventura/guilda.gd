@@ -33,12 +33,18 @@ var mirtes: Node3D                  # a Anciã Mirtes (fala com o herói, dá o 
 var _anim_mirtes: AnimationPlayer
 var missoes: Node
 var _em_conversa := false
+var conversas := preload("res://aventura/conversas.gd").new()
+var moradores := {}
+var hora_entrada := 8.0
 const MIRTES_POS := Vector2(11.75, 4.9)     # ao lado do Quadro de Missões (o quadro fica livre para ler)
 const QUADRO_POS := Vector2(13.5, 3.95)     # na frente do quadro
 var CAMA_POS := Vector3(10.15, 3.0, 5.15)    # cama do Thalion no mezanino (vem de guilda.json, peça do kit)
 
 
 func _ready() -> void:
+	if Engine.has_meta("hora_entrada_guilda"):
+		hora_entrada = Engine.get_meta("hora_entrada_guilda")
+		Engine.remove_meta("hora_entrada_guilda")
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://aventura/dados/guilda.json"))
 	sala = info["sala"]
 	tex_brilho = _textura_brilho()
@@ -373,7 +379,11 @@ func _moradores() -> void:
 				if ap.has_animation("talk"):
 					ap.get_animation("talk").loop_mode = Animation.LOOP_LINEAR
 		var rotulo := Label3D.new()
-		rotulo.text = str(d["nome"])
+		# A família real morreu na guerra. Os dois figurantes são visitantes.
+		var titulos := {"rei": "Viajante", "rainha": "Visitante", "dutra": "Dutra"}
+		rotulo.text = titulos.get(d["id"], d["nome"])
+		if no != mirtes:
+			moradores[rotulo.text] = no
 		rotulo.font = fonte
 		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		rotulo.pixel_size = 0.004
@@ -654,9 +664,9 @@ func _falar_mirtes() -> void:
 	elif estado.precisa_quadro() and estado.quem_da() == "quadro":
 		await hud.conversa([{"q": "Anciã Mirtes", "t": "O Quadro de Missões fica bem aqui do meu lado. Tem trabalho novo pregado nele."}])
 	elif not await missoes.conversar_com("Anciã Mirtes"):
-		var fala := "Descanse, Thalion. Logo vai ter mais trabalho no quadro."
+		var fala := conversas.fala("Anciã Mirtes", _hora_local())
 		if not m.is_empty():
-			fala = "Ainda tem trabalho esperando por você lá fora: " + estado.texto_objetivo() + "."
+			fala += " " + estado.texto_objetivo()
 		await hud.conversa([{"q": "Anciã Mirtes", "t": fala}])
 	if _anim_mirtes and _anim_mirtes.has_animation("idle"):
 		_anim_mirtes.play("idle", 0.4)
@@ -711,6 +721,23 @@ func _ler_quadro() -> void:
 	hud.abrir_quadro()
 
 
+func _hora_local() -> float:
+	return fmod(hora_entrada + t * 24.0 / preload("res://aventura/dia_noite.gd").DURACAO, 24.0)
+
+
+func _conversar(nome: String) -> void:
+	if _em_conversa or heroi.em_cena or hud.dialogo.ativo:
+		return
+	_em_conversa = true
+	guia.parar()
+	var pessoa: Node3D = moradores[nome]
+	var direcao := pessoa.rotation.y
+	missoes._encarar(pessoa)
+	await hud.conversa([{"q": nome, "t": conversas.fala(nome, _hora_local())}])
+	pessoa.rotation.y = direcao
+	_em_conversa = false
+
+
 # mostra o botão "Falar"/"Ler o quadro" quando o herói chega perto
 func _interacoes() -> void:
 	if hud == null or heroi == null or _em_conversa or hud.dialogo.ativo or heroi.em_cena:
@@ -718,13 +745,30 @@ func _interacoes() -> void:
 	var h := Vector2(heroi.global_position.x, heroi.global_position.z)
 	var dm := h.distance_to(MIRTES_POS) if mirtes else 99.0
 	var dq := h.distance_to(QUADRO_POS)
-	# o que estiver mais perto (a Mirtes fica do lado do quadro)
-	if heroi.global_position.y < 1.0 and dq < 1.9 and dq < dm:
-		hud.mostrar_interacao("Ler o quadro", _ler_quadro)
-	elif heroi.global_position.y < 1.0 and dm < 2.3:
-		hud.mostrar_interacao("Falar", _falar_mirtes)
-	else:
-		hud.esconder_interacao()
+	var distancia := 2.3
+	var perto := ""
+	if heroi.global_position.y < 1.0:
+		if dm < distancia:
+			distancia = dm
+			perto = "Anciã Mirtes"
+		if dq < 1.9 and dq < distancia:
+			distancia = dq
+			perto = "quadro"
+	for nome in moradores:
+		var pessoa: Node3D = moradores[nome]
+		var d := heroi.global_position.distance_to(pessoa.global_position)
+		if pessoa.visible and d < distancia:
+			distancia = d
+			perto = nome
+	match perto:
+		"quadro":
+			hud.mostrar_interacao("Ler o quadro", _ler_quadro)
+		"Anciã Mirtes":
+			hud.mostrar_interacao("Falar", _falar_mirtes)
+		"":
+			hud.esconder_interacao()
+		_:
+			hud.mostrar_interacao("Falar com " + perto.split(",")[0], _conversar.bind(perto))
 
 
 func _process(delta: float) -> void:
