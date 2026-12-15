@@ -1771,3 +1771,6 @@ da Guilda (2,8 s), o título sobe e encolhe, e aparece o menu (herói salvo, Jog
 enquanto a vila monta. Funções: tocar(), fase ("preparando", "capa", "zoom", "menu"). Env INICIO_CAPA_HORA.
 Teste: teste/teste_inicio_abertura.gd (toca na capa e espera o menu). Fotos: teste/_foto_capa.gd (SHOTS=pasta, SO_CAPA=1),
 com --rendering-driver vulkan. No celular: conferir o tempo de abrir o app (a vila monta na tela inicial) e o FPS da capa.
+15/12/2026 — LOGO NOVO (Claude): o título em texto "SOULGATE / A V E N T U R A" virou imagem aventura/interface/logo_soulgate.png
+(ouro em degradê, contorno bronze, brilho quente, divisor com losango). Gerada por ferramentas/logo/logo.py (PIL + OpenCV, fonte Cinzel).
+Saiu o "AVENTURA" (o dono achou feio). inicio.gd usa um TextureRect com 50% da largura da tela.

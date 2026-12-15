@@ -244,12 +244,16 @@ func _tela() -> void:
 	bloco_titulo.pivot_offset = get_viewport().get_visible_rect().size * 0.5
 	bloco_titulo.position.y = -get_viewport().get_visible_rect().size.y * 0.22   # na capa o título fica no céu, a vila embaixo
 	var caixa := bloco_titulo
-	var titulo := _rotulo("SOULGATE", 104, Color(1.0, 0.86, 0.55), fonte)
-	titulo.add_theme_color_override("font_shadow_color", Color(1.0, 0.55, 0.2, 0.5))
-	titulo.add_theme_constant_override("shadow_outline_size", 26)
-	titulo.add_theme_constant_override("shadow_offset_y", 0)
-	caixa.add_child(titulo)
-	caixa.add_child(_rotulo("A V E N T U R A", 26, Color(0.9, 0.86, 0.8), fonte_fina))
+	# logo desenhado (ouro com contorno e brilho; ferramentas/logo/logo.py). Saiu o "AVENTURA" (15/12: o dono achou feio)
+	var logo := TextureRect.new()
+	logo.texture = load("res://aventura/interface/logo_soulgate.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var tam_tela := get_viewport().get_visible_rect().size
+	logo.custom_minimum_size = Vector2(tam_tela.x * 0.5, tam_tela.x * 0.5 * 263.0 / 1200.0)
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caixa.add_child(logo)
 	# "Toque na tela" piscando devagar, embaixo
 	toque = _rotulo("Toque na tela", 26, Color(1.0, 0.93, 0.78), fonte_fina)
 	toque.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
