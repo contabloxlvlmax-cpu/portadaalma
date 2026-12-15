@@ -36,7 +36,7 @@ tiver a ver com a sua tarefa e as últimas seções).
 8. Pense no celular: nada pesado por quadro, poucos objetos novos, sem shaders caros. Todo controle novo precisa
    de botão de toque (`aventura/controles.gd`) e, se der, tecla (`aventura/teclado_mouse.gd`).
 9. Mudanças que o dono pode não gostar (visual, sons, falas, história) têm que ser fáceis de desfazer.
-10. A história (lore) está decidida num documento do dono. Não invente personagens, nomes ou eventos novos da
+10. A história (lore) está decidida e copiada em `LORE.md`. Não invente personagens, nomes ou eventos novos da
     história principal; missões pequenas e falas de figurantes podem.
 
 ## Como testar
@@ -52,3 +52,9 @@ Os principais: `teste_luta`, `teste_prologo`, `teste_treino`, `teste_missoes`, `
 Sem tela (sem xvfb) use `--headless` no lugar de `--rendering-driver opengl3`. Para ver o resultado,
 `teste/_estudio_heroi.tscn` tira fotos do herói em poses (variáveis `SHOTS` e `POSES`; veja o topo do script).
 Se você não conseguir rodar o Godot no seu ambiente, diga isso no pull request.
+
+## Lore
+A história do jogo está em `LORE.md`. Leia antes de escrever falas, missões ou áreas novas, e não contradiga o que está lá.
+
+## Fotos de teste
+Tire fotos com `--rendering-driver vulkan` (igual ao celular). No `opengl3` o chão sai quase branco, mas é só no teste.
