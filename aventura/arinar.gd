@@ -95,7 +95,7 @@ func ajustar_paisagem(n: int) -> void:
 		for lote in lotes_capim:
 			lote.visibility_range_end = fim + 3.0
 	env.glow_enabled = n != 2 and on
-	sol.shadow_blur = 1.15 if n == 0 else 0.9
+	sol.shadow_blur = 1.25 if n == 0 else 1.15
 	# shaders desligados: névoa e cor como eram antes da revisão de Arinar (14/12)
 	env.fog_depth_begin = 19.0 if on else 40.0
 	env.fog_depth_curve = 1.55 if on else 1.3
@@ -353,7 +353,10 @@ func _luz_e_ceu() -> void:
 	sol.light_color = Color(1.0, 0.95, 0.85)
 	sol.shadow_enabled = true
 	sol.shadow_blur = 1.5
-	sol.directional_shadow_max_distance = 40.0
+	# Mais precisão perto dos pés e transição suave na distância da névoa.
+	sol.directional_shadow_max_distance = 32.0
+	sol.directional_shadow_split_1 = 0.30
+	sol.directional_shadow_fade_start = 0.78
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 2 camadas (eram 4: o celular desenhava a cena 4x)
 	sol.directional_shadow_blend_splits = true
 	add_child(sol)

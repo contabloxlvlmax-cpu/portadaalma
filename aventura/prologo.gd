@@ -1,8 +1,8 @@
 extends Node3D
 # Soulgate Aventura — PRÓLOGO NA VILA (14/12/2026). Vai dentro da vila de Arinar (arinar.gd cria).
 # Olha a missão atual e monta o mundo dela:
-#   sempre     : Parede dos Nomes e poço da praça
-#   lanternas  : noite de festa — lanternas na praça e no rio, moradores na praça, Nina na beira do rio,
+#   sempre     : poço da praça
+#   lanternas  : noite de festa — Parede dos Nomes, lanternas na praça e no rio, moradores na praça, Nina na beira do rio,
 #                a lanterna do Teo descendo o rio, a Mirtes na porta da Guilda e o sino tocando sozinho
 #   chamas     : noite em chamas — casas pegando fogo, Edgar no portão, Profanados, Carlota na padaria,
 #                Nina no poço, o Carrasco de Cinzas na praça, o Roderic entrando na frente do golpe e a fúria
@@ -61,7 +61,6 @@ func montar(v: Node3D) -> void:
 	missoes = v.missoes
 	process_priority = 100              # roda depois do ciclo dia/noite (pode travar a hora)
 	_tex_brilho = _textura_brilho()
-	_parede_dos_nomes()
 	_poco()
 	_marcar_lugares()
 	_atualizar_fase(true)
@@ -108,6 +107,7 @@ func _atualizar_fase(inicio: bool) -> void:
 
 
 func _montar_fase() -> void:
+	lugares.erase("Parede dos Nomes")
 	if _no_fase:
 		_no_fase.queue_free()
 	_no_fase = Node3D.new()
@@ -180,12 +180,12 @@ func _parede_dos_nomes() -> void:
 	var y: float = vila.altura(PAREDE.x, PAREDE.y)
 	var raiz := Node3D.new()
 	raiz.name = "ParedeDosNomes"
-	add_child(raiz)
+	_no_fase.add_child(raiz)
 	raiz.position = Vector3(PAREDE.x, y, PAREDE.y)
 	var para := Vector2(PRACA.x - PAREDE.x, PRACA.y - PAREDE.y).normalized()
 	raiz.rotation.y = atan2(para.x, para.y)
 	var pedra := StandardMaterial3D.new()
-	pedra.albedo_color = Color(0.56, 0.54, 0.5)
+	pedra.albedo_color = Color("393441")
 	pedra.roughness = 0.95
 	var muro := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -198,34 +198,54 @@ func _parede_dos_nomes() -> void:
 	var bt := BoxMesh.new()
 	bt.size = Vector3(3.9, 0.2, 0.6)
 	topo.mesh = bt
-	topo.material_override = pedra
+	var acabamento := StandardMaterial3D.new()
+	acabamento.albedo_color = Color("aa8550")
+	topo.material_override = acabamento
 	topo.position = Vector3(0, 2.18, 0)
 	raiz.add_child(topo)
+	var base := MeshInstance3D.new()
+	var pe := BoxMesh.new()
+	pe.size = Vector3(3.83,0.23,0.65)
+	base.mesh = pe
+	base.material_override = acabamento
+	base.position.y = 0.09
+	raiz.add_child(base)
 	var titulo := Label3D.new()
 	titulo.text = "PAREDE DOS NOMES"
 	titulo.font_size = 40
 	titulo.pixel_size = 0.004
-	titulo.modulate = Color(0.25, 0.2, 0.16)
+	titulo.modulate = Color("ffda90")
 	titulo.outline_size = 0
-	titulo.position = Vector3(0, 1.86, 0.235)
+	titulo.position = Vector3(0, 1.86, 0.25)
 	raiz.add_child(titulo)
-	var txt := ""
-	for i in NOMES_PAREDE.size():
-		txt += NOMES_PAREDE[i] + ("\n" if i % 2 == 1 else "      ")
-	var nomes := Label3D.new()
-	nomes.text = txt
-	nomes.font_size = 28
-	nomes.pixel_size = 0.0036
-	nomes.modulate = Color(0.22, 0.18, 0.15)
-	nomes.outline_size = 0
-	nomes.line_spacing = 6
-	nomes.position = Vector3(0, 0.98, 0.235)
-	raiz.add_child(nomes)
+	# Duas colunas alinhadas, com contraste para a leitura à noite.
+	for coluna in 2:
+		var linhas := PackedStringArray()
+		for i in range(coluna, NOMES_PAREDE.size(), 2):
+			linhas.append(NOMES_PAREDE[i])
+		var nomes := Label3D.new()
+		nomes.text = "\n".join(linhas)
+		nomes.font_size = 32
+		nomes.pixel_size = 0.004
+		nomes.modulate = Color("ffe8bf")
+		nomes.outline_size = 0
+		nomes.line_spacing = 6
+		nomes.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		nomes.position = Vector3(-0.84 + coluna*1.68, 1.63, 0.25)
+		raiz.add_child(nomes)
 	# velas e flores no pé da parede
 	for k in 5:
 		var vela := _vela(Vector3(-1.4 + k * 0.7, 0.0, 0.42))
 		raiz.add_child(vela)
-	_colisao_caixa(raiz.global_transform, Vector3(3.6, 2.2, 0.5), Vector3(0, 1.1, 0))
+	# A colisão sai com a fase, junto do texto, da pedra e das velas.
+	var corpo := StaticBody3D.new()
+	raiz.add_child(corpo)
+	var forma := CollisionShape3D.new()
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(3.83, 2.28, 0.72)
+	forma.shape = caixa
+	forma.position.y = 1.14
+	corpo.add_child(forma)
 	var frente := Vector3(PAREDE.x + para.x * 1.8, 0, PAREDE.y + para.y * 1.8)
 	lugares["Parede dos Nomes"] = Vector3(frente.x, vila.altura(frente.x, frente.z), frente.z)
 
@@ -415,6 +435,8 @@ func _animar(nome: String, a: String) -> void:
 
 # ================================================================ NOITE DAS LANTERNAS
 func _chegada() -> void:
+	# Tanto ao anoitecer quanto ao carregar um jogo salvo durante a festa.
+	_parede_dos_nomes()
 	# moradores na praça (em roda, olhando para a fonte), a Nina na beira do rio
 	var roda := {"Dona Carlota": [55.0, 55.2], "Bóris, o Queijeiro": [64.2, 56.6], "Anselmo, o Padeiro": [66.6, 63.5],
 		"Ilma, a Tecelã": [61.5, 70.6], "Dalva, a Feirante": [52.4, 69.0], "Anita": [51.0, 57.6],
@@ -1164,15 +1186,6 @@ func _som_simples(nome: String, db: float) -> void:
 	add_child(s)
 	s.play()
 	s.finished.connect(s.queue_free)
-
-
-func _colisao_caixa(base: Transform3D, tam: Vector3, local: Vector3) -> void:
-	var f := CollisionShape3D.new()
-	var b := BoxShape3D.new()
-	b.size = tam
-	f.shape = b
-	f.transform = base * Transform3D(Basis.IDENTITY, local)
-	vila.corpo_estatico.add_child(f)
 
 
 func _colisao_cilindro(pos: Vector3, r: float, h: float) -> void:

@@ -135,6 +135,8 @@ func _ready() -> void:
 	hud = cena.hud
 	e = cena.estado
 	_checar(e.objetivo() == "lugar:Pasto da Ribeira" and e.falou_missao, "na vila a missão continua (save)", e.texto_objetivo())
+	_checar(cena.prologo.find_child("ParedeDosNomes",true,false) == null and not cena.prologo.lugares.has("Parede dos Nomes"), "praça livre durante os javalis", cena.prologo.fase)
+	_checar(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile") == 1, "filtro de sombras no celular", cena.sol.shadow_blur)
 	var js: Array = get_tree().get_nodes_in_group("javalis")
 	_checar(js.size() >= 5, "javalis no pasto", js.size())
 	var j0 = js[0]
