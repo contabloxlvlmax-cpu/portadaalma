@@ -688,8 +688,10 @@ func _mirtes_alistamento() -> void:
 		{"q": "Thalion", "t": "Juro proteger Arinar e quem não pode se proteger!"},
 		{"q": "Anciã Mirtes", "t": "Bem-vindo à Guilda dos Aventureiros, Thalion."},
 	])
-	var itens: Array = estado.receber_kit()
-	hud.receber_itens("Kit de Aventureiro", itens)
+	# Ao repetir o alistamento pelo ADM, preserve o equipamento atual.
+	if not estado.tem_kit():
+		var itens: Array = estado.receber_kit()
+		hud.receber_itens("Kit de Aventureiro", itens)
 	# a espada e o escudo aparecem na mão dele, com brilho
 	heroi.armar(true)
 	Efeitos.faiscas(heroi.global_position + Vector3(0, 1.1, 0), Color(1.0, 0.85, 0.45), 30, 1.0)
