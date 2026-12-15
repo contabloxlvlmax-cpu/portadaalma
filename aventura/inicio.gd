@@ -3,6 +3,10 @@ extends Node
 # 1ª vez (abertura ainda não vista): vai direto para a abertura narrada.
 # Céu do Entremundos girando devagar, título SOULGATE, o herói salvo e UM botão: Jogar.
 # (14/12/2026) Todo save novo começa pela abertura narrada (a lore); ela tem um "Pular" pequeno no canto.
+# (15/12/2026) CAPA NOVA: a Vila de Arinar de longe, ao entardecer, com a câmera girando devagar (cena 3D de verdade,
+# como no Soulgate Online). "Toque na tela" -> a câmera mergulha até a porta da Guilda e o menu aparece.
+# A vila vem do arinar.gd em modo cinema (sem herói, HUD, moradores, inimigos, grama nem portal).
+# Env para teste: INICIO_CAPA_HORA (hora do dia, padrão 17.6).
 
 const SAVE := preload("res://aventura/save.gd")
 
@@ -18,14 +22,114 @@ var _t_carga := 0.0
 var _pintou := 0
 # música do menu (feita pelo usuário no Gemini, 13/12/2026): entra suave, repete, some ao entrar no jogo
 var musica: AudioStreamPlayer
+# capa
+var vila: Node3D
+var fase := "preparando"        # preparando -> capa -> zoom -> menu
+var t_zoom := 0.0
+const DUR_ZOOM := 2.8
+var centro := Vector3(62.0, 18.0, 78.0)
+var ang0 := 0.0
+var de_pos := Vector3.ZERO
+var de_olho := Vector3.ZERO
+var perto_pos := Vector3.ZERO
+var perto_olho := Vector3.ZERO
+var bloco_titulo: VBoxContainer
+var bloco_menu: VBoxContainer
+var toque: Label
+var cortina: ColorRect
 
 
 func _ready() -> void:
 	SAVE.migrar()
 	_fontes()
-	_ceu()
+	cam = Camera3D.new()
+	cam.fov = 58.0
+	cam.far = 1500.0
+	add_child(cam)
 	_tela()
 	_musica()
+	# primeiro mostra a cortina preta com o título; a vila é montada no quadro seguinte (leva uns segundos no celular)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_montar_vila()
+
+
+func _montar_vila() -> void:
+	vila = preload("res://aventura/arinar.gd").new()
+	vila.cinema = true
+	vila.ETAPAS = ["_terreno", "_vila", "_agua", "_rio", "_natureza", "_ciclo"]
+	add_child(vila)
+	move_child(cam, -1)
+	cam.make_current()
+	var hora := float(OS.get_environment("INICIO_CAPA_HORA")) if OS.get_environment("INICIO_CAPA_HORA") != "" else 17.6
+	vila.ciclo.hora = hora
+	vila.ciclo.set_process(false)
+	vila.ciclo.atualizar_agora()
+	# de longe: névoa leve que cresce com a distância (no jogo a névoa fecha em 95 m)
+	vila.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	vila.env.fog_density = 0.0017
+	vila.env.fog_sky_affect = 0.35
+	# tudo aparece de longe (no jogo, casas e árvores somem depois de ~100 m para ficar leve)
+	for n in vila.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if g.visibility_range_end > 0.0 and g.visibility_range_end < 400.0:
+			g.visibility_range_end = 0.0
+	if vila.porta_guilda == Vector2.ZERO:
+		vila._achar_porta_guilda()
+	centro.y = vila.altura(centro.x, centro.z) + 4.0
+	var porta := Vector3(vila.porta_guilda.x, vila.porta_y, vila.porta_guilda.y)
+	var n: Vector2 = vila.porta_normal
+	var lado := Vector2(-n.y, n.x)
+	var pp := Vector2(porta.x, porta.z) + n * 19.0 + lado * 7.0
+	perto_pos = Vector3(pp.x, porta.y + 7.5, pp.y)
+	perto_olho = porta + Vector3(0, 3.2, 0) - Vector3(lado.x, 0, lado.y) * 2.0
+	# a capa começa olhando a vila do lado da porta da Guilda (o mergulho fica curto e bonito)
+	ang0 = atan2(n.y, n.x) + 0.5
+	t = 0.0
+	_pose_capa()
+	fase = "capa"
+	var tw := create_tween()
+	tw.tween_property(cortina, "color:a", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): cortina.visible = false)
+
+
+func _pose_capa() -> void:
+	var a := ang0 + t * 0.018
+	var p := centro + Vector3(cos(a) * 150.0, 0.0, sin(a) * 150.0)
+	p.y = maxf(vila.altura(p.x, p.z) + 20.0, centro.y + 46.0)
+	cam.global_position = p
+	cam.look_at(centro + Vector3(0, 24.0, 0))
+
+
+# toque/clique em qualquer lugar da capa: mergulha na vila
+func _input(ev: InputEvent) -> void:
+	if fase != "capa":
+		return
+	var tocou: bool = (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed) \
+		or (ev is InputEventKey and ev.pressed and not ev.echo)
+	if tocou:
+		get_viewport().set_input_as_handled()
+		tocar()
+
+
+func tocar() -> void:
+	if fase != "capa":
+		return
+	fase = "zoom"
+	t_zoom = 0.0
+	de_pos = cam.global_position
+	de_olho = centro + Vector3(0, 24.0, 0)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(toque, "modulate:a", 0.0, 0.35)
+	tw.tween_property(bloco_titulo, "position:y", -get_viewport().get_visible_rect().size.y * 0.3, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(bloco_titulo, "scale", Vector2(0.72, 0.72), 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _abrir_menu() -> void:
+	fase = "menu"
+	bloco_menu.visible = true
+	bloco_menu.modulate.a = 0.0
+	create_tween().tween_property(bloco_menu, "modulate:a", 1.0, 0.6)
 
 
 func _musica() -> void:
@@ -115,20 +219,55 @@ func _botao(txt: String, acao: Callable) -> Button:
 func _tela() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	var caixa := VBoxContainer.new()
-	caixa.set_anchors_preset(Control.PRESET_FULL_RECT)
-	caixa.alignment = BoxContainer.ALIGNMENT_CENTER
-	caixa.add_theme_constant_override("separation", 14)
-	ui.add_child(caixa)
+	# degradê escuro em cima e embaixo (o título e os botões ficam legíveis sobre a vila)
+	var sombra := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0, 0, 0, 0.55))
+	gr.set_color(1, Color(0, 0, 0, 0.6))
+	gr.add_point(0.35, Color(0, 0, 0, 0.0))
+	gr.add_point(0.62, Color(0, 0, 0, 0.0))
+	gt.gradient = gr
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	sombra.texture = gt
+	sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sombra.stretch_mode = TextureRect.STRETCH_SCALE
+	sombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(sombra)
+	bloco_titulo = VBoxContainer.new()
+	bloco_titulo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bloco_titulo.alignment = BoxContainer.ALIGNMENT_CENTER
+	bloco_titulo.add_theme_constant_override("separation", 6)
+	bloco_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(bloco_titulo)
+	bloco_titulo.pivot_offset = get_viewport().get_visible_rect().size * 0.5
+	bloco_titulo.position.y = -get_viewport().get_visible_rect().size.y * 0.22   # na capa o título fica no céu, a vila embaixo
+	var caixa := bloco_titulo
 	var titulo := _rotulo("SOULGATE", 104, Color(1.0, 0.86, 0.55), fonte)
 	titulo.add_theme_color_override("font_shadow_color", Color(1.0, 0.55, 0.2, 0.5))
 	titulo.add_theme_constant_override("shadow_outline_size", 26)
 	titulo.add_theme_constant_override("shadow_offset_y", 0)
 	caixa.add_child(titulo)
 	caixa.add_child(_rotulo("A V E N T U R A", 26, Color(0.9, 0.86, 0.8), fonte_fina))
-	var esp := Control.new()
-	esp.custom_minimum_size = Vector2(0, 26)
-	caixa.add_child(esp)
+	# "Toque na tela" piscando devagar, embaixo
+	toque = _rotulo("Toque na tela", 26, Color(1.0, 0.93, 0.78), fonte_fina)
+	toque.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	toque.offset_top = -120
+	toque.offset_bottom = -70
+	ui.add_child(toque)
+	var pisca := create_tween().set_loops()
+	pisca.tween_property(toque, "self_modulate:a", 0.25, 1.1).set_trans(Tween.TRANS_SINE)
+	pisca.tween_property(toque, "self_modulate:a", 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+	# menu (aparece depois do mergulho)
+	bloco_menu = VBoxContainer.new()
+	bloco_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bloco_menu.alignment = BoxContainer.ALIGNMENT_END
+	bloco_menu.add_theme_constant_override("separation", 14)
+	bloco_menu.offset_bottom = -56
+	bloco_menu.visible = false
+	ui.add_child(bloco_menu)
+	caixa = bloco_menu
 	# o herói salvo
 	var slot := SAVE.escolher_slot()
 	var cf := SAVE.ler(slot)
@@ -160,6 +299,13 @@ func _tela() -> void:
 			get_tree().reload_current_scene())
 		linha.add_child(b)
 		caixa.add_child(linha)
+	# cortina preta do começo (some quando a vila fica pronta)
+	cortina = ColorRect.new()
+	cortina.color = Color(0.02, 0.015, 0.01, 1.0)
+	cortina.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(cortina)
+	ui.move_child(cortina, 1)
 
 
 func _carregar(cena: String) -> void:
@@ -226,7 +372,24 @@ func _seguir_carga(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _indo != "":
 		_seguir_carga(delta)
-	if cam == null:
+	if cam == null or vila == null or not cam.is_inside_tree():
 		return
 	t += delta
-	cam.rotation = Vector3(0.25 + sin(t * 0.05) * 0.05, t * 0.02, 0.0)
+	if fase == "capa":
+		_pose_capa()
+	elif fase == "zoom":
+		t_zoom += delta
+		var u := clampf(t_zoom / DUR_ZOOM, 0.0, 1.0)
+		var e := u * u * u * (u * (u * 6.0 - 15.0) + 10.0)      # começa e termina devagar
+		# arco: sobe um pouco no meio antes de descer na porta da Guilda
+		var p := de_pos.lerp(perto_pos, e) + Vector3(0, sin(e * PI) * 18.0, 0)
+		cam.global_position = p
+		cam.look_at(de_olho.lerp(perto_olho, e))
+		cam.fov = lerpf(58.0, 52.0, e)
+		if u >= 1.0:
+			t = 0.0
+			_abrir_menu()
+	elif fase == "menu":
+		# respira de leve perto da Guilda
+		cam.global_position = perto_pos + Vector3(sin(t * 0.3) * 0.6, sin(t * 0.21) * 0.25, cos(t * 0.27) * 0.4)
+		cam.look_at(perto_olho)

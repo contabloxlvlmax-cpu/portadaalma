@@ -20,7 +20,18 @@ func _process(_d: float) -> bool:
 	var c := current_scene
 	if c == null:
 		return f > 3000
-	if fase == 0 and f > 90:
+	# (15/12) capa nova: espera a vila, toca na tela e espera o mergulho até o menu
+	if fase == 0 and c.get("fase") == "capa" and f > 60:
+		if DisplayServer.get_name() != "headless":
+			root.get_texture().get_image().save_png("/tmp/menu_capa.png")
+		c.tocar()
+		fase = -1
+		f = 0
+		return false
+	if fase == -1 and c.get("fase") == "menu" and f > 20:
+		fase = 0
+		f = 91
+	if fase == 0 and f > 90 and c.get("fase") == "menu":
 		if DisplayServer.get_name() != "headless":
 			root.get_texture().get_image().save_png("/tmp/menu_inicio.png")
 		var textos := []

@@ -1761,3 +1761,13 @@ Passaram teste/teste_prologo.tscn e teste/teste_prologo_lore.tscn sem tela. Conf
 15/12/2026 — Voo até a Guilda na abertura (Codex)
 aventura/abertura.gd pede o modelo das casas em segundo plano aos 50 s. aventura/arinar.gd usa voo_abertura só nessa cena. Mantém 12 dos 81 blocos de terreno, casas visíveis desde o alto, céu, janelas, luzes da Guilda e cesto. Dispensa colisões, mata, jardins, grama, rio, portal, fumaça e sombras dinâmicas durante o voo. O passeio livre e o jogo normal continuam com a vila completa.
 Teste com TESTAR_VOO=1 ABERTURA_PASSO=0.065 godot --headless --max-fps 150 -s teste/teste_inicio_abertura.gd em perfil isolado. Conferir também Pular e teste_prologo.tscn. No Android, observar a fluidez da descida, o horizonte e a porta com o bebê. Sem medição de FPS no aparelho.
+
+15/12/2026 — CAPA NOVA DA TELA INICIAL (Claude)
+aventura/inicio.gd: a tela inicial agora é a Vila de Arinar de verdade (arinar.gd em modo cinema, só _terreno, _vila,
+_agua, _rio, _natureza e _ciclo; sem grama, herói, HUD, moradores, inimigos e portal), ao entardecer (17h36), vista de
+longe com a câmera girando devagar (raio 150 m). Névoa exponencial leve e sem limite de distância nas casas e árvores
+(só nesta tela). Título no céu + "Toque na tela" piscando. Toque/clique/tecla -> a câmera mergulha em arco até a porta
+da Guilda (2,8 s), o título sobe e encolhe, e aparece o menu (herói salvo, Jogar, Novo jogo). Cortina preta no começo
+enquanto a vila monta. Funções: tocar(), fase ("preparando", "capa", "zoom", "menu"). Env INICIO_CAPA_HORA.
+Teste: teste/teste_inicio_abertura.gd (toca na capa e espera o menu). Fotos: teste/_foto_capa.gd (SHOTS=pasta, SO_CAPA=1),
+com --rendering-driver vulkan. No celular: conferir o tempo de abrir o app (a vila monta na tela inicial) e o FPS da capa.
