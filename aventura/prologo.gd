@@ -1,7 +1,7 @@
 extends Node3D
 # Soulgate Aventura — PRÓLOGO NA VILA (14/12/2026). Vai dentro da vila de Arinar (arinar.gd cria).
 # Olha a missão atual e monta o mundo dela:
-#   sempre     : Parede dos Nomes (praça), poço (oeste da praça) e o portão da vila (antes da Ponte Velha)
+#   sempre     : Parede dos Nomes e poço da praça
 #   lanternas  : noite de festa — lanternas na praça e no rio, moradores na praça, Nina na beira do rio,
 #                a lanterna do Teo descendo o rio, a Mirtes na porta da Guilda e o sino tocando sozinho
 #   chamas     : noite em chamas — casas pegando fogo, Edgar no portão, Profanados, Carlota na padaria,
@@ -48,7 +48,7 @@ var roderic_caiu := false
 var _extras := {}                # moradores criados aqui (Mirtes, Tomás) -> Node3D
 var _maca: MeshInstance3D
 var _tex_brilho: Texture2D
-var _portas_portao: Array = []
+
 var _no_fase: Node3D                # tudo o que a fase monta (some quando a fase muda)
 
 
@@ -63,7 +63,7 @@ func montar(v: Node3D) -> void:
 	_tex_brilho = _textura_brilho()
 	_parede_dos_nomes()
 	_poco()
-	_portao()
+	_marcar_lugares()
 	_atualizar_fase(true)
 	if heroi:
 		heroi.morreu.connect(_heroi_morreu)
@@ -300,48 +300,8 @@ func _poco() -> void:
 	lugares["Poço"] = Vector3(POCO.x + 1.6, vila.altura(POCO.x + 1.6, POCO.y + 0.6), POCO.y + 0.6)
 
 
-func _portao() -> void:
+func _marcar_lugares() -> void:
 	var y: float = vila.altura(PORTAO.x, PORTAO.y)
-	var raiz := Node3D.new()
-	raiz.name = "PortaoDaVila"
-	raiz.position = Vector3(PORTAO.x, y, PORTAO.y)
-	add_child(raiz)
-	var madeira := StandardMaterial3D.new()
-	madeira.albedo_color = Color(0.33, 0.22, 0.13)
-	madeira.roughness = 0.9
-	var pedra := StandardMaterial3D.new()
-	pedra.albedo_color = Color(0.5, 0.48, 0.44)
-	for lado in [-1.0, 1.0]:
-		var torre := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.9, 4.2, 0.9)
-		torre.mesh = bm
-		torre.material_override = pedra
-		torre.position = Vector3(lado * 3.4, 2.1, 0)
-		raiz.add_child(torre)
-		_colisao_caixa(raiz.global_transform, Vector3(0.9, 4.2, 0.9), Vector3(lado * 3.4, 2.1, 0))
-		# folha do portão (fechada de dia, aberta na Noite em Chamas)
-		var dobra := Node3D.new()
-		dobra.position = Vector3(lado * 2.95, 0, 0)
-		raiz.add_child(dobra)
-		var folha := MeshInstance3D.new()
-		var bf := BoxMesh.new()
-		bf.size = Vector3(2.9, 3.2, 0.16)
-		folha.mesh = bf
-		folha.material_override = madeira
-		folha.position = Vector3(-lado * 1.45, 1.6, 0)
-		dobra.add_child(folha)
-		_portas_portao.append([dobra, lado])
-	var arco := MeshInstance3D.new()
-	var ba := BoxMesh.new()
-	ba.size = Vector3(7.7, 0.6, 1.0)
-	arco.mesh = ba
-	arco.material_override = madeira
-	arco.position = Vector3(0, 4.3, 0)
-	raiz.add_child(arco)
-	# portão aberto (sempre: de dia ele fica aberto também, é uma vila em paz)
-	for d in _portas_portao:
-		(d[0] as Node3D).rotation.y = float(d[1]) * deg_to_rad(-95.0)
 	lugares["Portão da vila"] = Vector3(PORTAO.x, y, PORTAO.y - 3.5)
 	var fim := Vector2(58.2, 167.5)
 	lugares["Fim da Ponte Velha"] = Vector3(fim.x, vila.altura(fim.x, fim.y), fim.y)
@@ -482,7 +442,7 @@ func _festa() -> void:
 		var x := PRACA.x + cos(a) * r
 		var z := PRACA.y + sin(a) * r
 		var y: float = vila.altura(x, z) + 3.1 + sin(i * 1.7) * 0.15
-		var l := _lanterna_papel(cores[i % 3], 0.16)
+		var l := _lanterna_papel(cores[i % 3], 0.27)
 		l.position = Vector3(x, y, z)
 		_no_fase.add_child(l)
 	for i in 6:
@@ -507,26 +467,19 @@ func _festa() -> void:
 
 func _lanterna_papel(cor: Color, tam: float) -> Node3D:
 	var raiz := Node3D.new()
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = tam
-	sm.height = tam * 2.6
-	sm.radial_segments = 8
-	sm.rings = 4
-	mi.mesh = sm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = cor
-	m.emission_enabled = true
-	m.emission = cor
-	m.emission_energy_multiplier = 2.2
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	raiz.add_child(mi)
+	var modelo := preload("res://modelos/lanterna_ritual.gltf").instantiate() as Node3D
+	modelo.scale = Vector3.ONE * (tam / 0.131)
+	# Centraliza o papel luminoso, deixando a franja abaixo dele.
+	modelo.position.y = -0.07 * modelo.scale.y
+	for malha in modelo.find_children("*", "MeshInstance3D", true, false):
+		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if modelo is MeshInstance3D:
+		modelo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(modelo)
 	var brilho := Sprite3D.new()
 	brilho.texture = _tex_brilho
 	brilho.pixel_size = tam * 0.045
-	brilho.modulate = Color(cor.r, cor.g, cor.b, 0.55)
+	brilho.modulate = Color(cor.r, cor.g, cor.b, 0.22)
 	brilho.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	brilho.shaded = false
 	brilho.transparent = true
@@ -551,7 +504,7 @@ func _ponto_rio(u: float) -> Vector3:
 	var x := lerpf(float(a[0]), float(b[0]), f - i)
 	var z := lerpf(float(a[1]), float(b[1]), f - i)
 	var y: float = float(vila.AGUA)
-	return Vector3(x, y + 0.12, z)
+	return Vector3(x, y + 0.24, z)
 
 
 func _mexer_lanternas(delta: float) -> void:
@@ -590,8 +543,12 @@ func _cena_lanterna_teo() -> void:
 	tw.parallel().tween_property(_cam, "position", _cam.position + Vector3(6.0, 0.6, 0.0), 6.0)
 	await get_tree().create_timer(3.0).timeout
 	await hud.dialogo.falar([{"q": "Thalion", "t": "Tchau, Teo."}, {"q": "Nina", "t": "...Ele ia rir da gente agora. Dois chorões."}])
-	await tw.finished
+	# A conversa pode durar mais que a viagem da lanterna.
+	if tw.is_running():
+		await tw.finished
 	_fim_camera()
+	if camera and camera.has_method("atras_do_heroi"):
+		camera.atras_do_heroi()
 	l.queue_free()
 	hud.cena_terminar()
 	missoes.ocupado = false
