@@ -75,6 +75,10 @@ var npcs: Dictionary = {}             # moradores por nome (missões e conversas
 var papo_fase: Dictionary = {}        # 14/12: falas soltas que trocam com a fase do prólogo (prologo.gd)
 var prologo: Node3D                   # 14/12: festa, incêndio e despedida do prólogo (aventura/prologo.gd)
 var missoes: Node                    # motor das missões (aventura/missoes.gd)
+# Só a descida narrada. O passeio de câmera livre continua com o mapa inteiro.
+var voo_abertura := false
+var casas_do_voo: PackedScene
+const BAIRRO := Rect2(-6, -6, 144, 192)
 var cinema := false                  # abertura narrada: só a vila (sem herói, HUD, moradores e inimigos)
 
 
@@ -117,6 +121,15 @@ func _ready() -> void:
 	alturas = FileAccess.get_file_as_bytes(_arq("_altura.bin")).to_float32_array()
 	# troca para versões mais simples das malhas mais cedo (longe da câmera): bem mais leve no celular
 	get_viewport().mesh_lod_threshold = 4.0
+	if voo_abertura:
+		_luz_e_ceu()
+		sol.shadow_enabled = false
+		env.glow_enabled = false
+		_terreno()
+		_vila()
+		_achar_porta_guilda()
+		_ciclo()
+		return
 	mascara = (load("res://aventura/texturas/%s_mascara.png" % AREA) as Texture2D).get_image()
 	if mascara.is_compressed():
 		mascara.decompress()
@@ -403,6 +416,46 @@ func _luz_e_ceu() -> void:
 # ---------------------------------------------------------------- chão
 func _terreno() -> void:
 	var m := ShaderMaterial.new()
+	if voo_abertura:
+		# Mantém o calçamento na chegada. Fora do bairro, o último anel de
+		# vértices prolonga o chão até a névoa, sem criar blocos distantes.
+		m.shader = Shader.new()
+		m.shader.code = """
+shader_type spatial;
+render_mode specular_disabled;
+uniform sampler2D mascara : filter_linear, repeat_disable;
+uniform sampler2D grama : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D lajota : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec2 inicio;
+uniform vec2 fim;
+uniform vec2 origem;
+uniform float tamanho;
+varying vec2 pos;
+void vertex() {
+	pos = VERTEX.xz;
+	vec2 borda = step(pos, inicio + vec2(0.01)) - step(fim - vec2(0.01), pos);
+	VERTEX.xz -= borda * 380.0;
+	if (length(borda) > 0.0) { VERTEX.y = -15.0; }
+}
+void fragment() {
+	vec3 mapa = texture(mascara, (pos - origem) / tamanho).rgb;
+	vec3 fundo = mix(texture(grama, pos * 0.25).rgb, vec3(0.24,0.14,0.08), mapa.g);
+	ALBEDO = mix(fundo, texture(lajota, pos * 0.34).rgb, smoothstep(0.3,0.55,mapa.r));
+	ROUGHNESS = 0.95;
+}"""
+		m.set_shader_parameter("inicio", BAIRRO.position)
+		m.set_shader_parameter("fim", BAIRRO.end)
+		m.set_shader_parameter("origem", Vector2(ORIGEM, ORIGEM))
+		m.set_shader_parameter("tamanho", TAM)
+		m.set_shader_parameter("mascara", load("res://aventura/texturas/arinar_mascara.png"))
+		m.set_shader_parameter("grama", load("res://aventura/texturas/chao_grama.png"))
+		m.set_shader_parameter("lajota", load("res://aventura/texturas/chao_lajota.png"))
+	else:
+		_material_terreno(m)
+	_montar_blocos(m)
+
+
+func _material_terreno(m: ShaderMaterial) -> void:
 	m.shader = load("res://aventura/shaders/terreno.gdshader")
 	m.set_shader_parameter("mascara", load("res://aventura/texturas/%s_mascara.png" % AREA))
 	m.set_shader_parameter("tex_pedra", load("res://aventura/modelos/arinar/tex/T_UnevenBrick_BaseColor.jpg"))
@@ -417,9 +470,16 @@ func _terreno() -> void:
 	m.set_shader_parameter("origem", Vector2(ORIGEM, ORIGEM))
 	m.set_shader_parameter("tamanho", TAM)
 	m.set_shader_parameter("agua", AGUA)
+
+
+func _montar_blocos(m: ShaderMaterial) -> void:
 	# malha pronta (feita pelo arinar_plano.py), em blocos de 48 m: o celular só desenha os que aparecem
 	var blocos: Array = bytes_to_var(FileAccess.get_file_as_bytes(_arq("_terreno.bin")))
 	for bl in blocos:
+		if voo_abertura:
+			var canto: Vector3 = bl[0][0]
+			if not BAIRRO.has_point(Vector2(canto.x,canto.z)):
+				continue
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = bl[0]
@@ -430,8 +490,26 @@ func _terreno() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
 		mi.material_override = m
+		if voo_abertura:
+			mi.name = "ChaoDoVoo_%d_%d" % [int(bl[0][0].x),int(bl[0][0].z)]
+			# Só os lados prolongados pelo sombreador precisam de limites extras.
+			var limites := am.get_aabb()
+			var inicio := limites.position
+			var fim := limites.end
+			if inicio.x <= BAIRRO.position.x:
+				inicio.x -= 380.0
+			if inicio.z <= BAIRRO.position.y:
+				inicio.z -= 380.0
+			if fim.x >= BAIRRO.end.x:
+				fim.x += 380.0
+			if fim.z >= BAIRRO.end.y:
+				fim.z += 380.0
+			inicio.y = minf(-15.0,inicio.y)
+			mi.custom_aabb = AABB(inicio, fim-inicio)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # chão não projeta sombra (desenhava o chão 2x)
 		add_child(mi)
+	if voo_abertura:
+		return
 	# colisão do chão (1 m de resolução)
 	var dados := FileAccess.get_file_as_bytes(_arq("_colisao.bin")).to_float32_array()
 	var nc := int(sqrt(float(dados.size())) + 0.5)
@@ -477,14 +555,19 @@ const PAPEIS := {
 
 
 func _vila() -> void:
-	var cena: Node3D = load("res://aventura/modelos/%s/%s.gltf" % [AREA, AREA]).instantiate()
+	var modelo := casas_do_voo
+	if modelo == null:
+		modelo = load("res://aventura/modelos/%s/%s.gltf" % [AREA, AREA])
+	var cena: Node3D = modelo.instantiate()
+	casas_do_voo = null
 	add_child(cena)
 	var fachadas := preload("res://aventura/fachadas.gd").new()
 	fachadas.name = "Fachadas"
 	add_child(fachadas)
 	fachadas.montar(info["casas"])
 	vidros.append(fachadas.vidro)
-	_sombras_simples()
+	if not voo_abertura:
+		_sombras_simples()
 	var variantes := {}
 	var shader_casa := load("res://aventura/shaders/casa.gdshader")
 	for n in cena.find_children("*", "MeshInstance3D", true, false):
@@ -492,7 +575,17 @@ func _vila() -> void:
 		# a sombra vem das formas simples (_sombras_simples): metade do trabalho para o celular
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# longe (além de 100 m) a peça da vila nem é desenhada
-		mi.visibility_range_end = 100.0
+		if voo_abertura:
+			var centro := mi.global_transform * mi.get_aabb().get_center()
+			if not BAIRRO.has_point(Vector2(centro.x, centro.z)):
+				mi.hide()
+				continue
+			# A câmera começa a 160 m da Guilda. Usa as versões simplificadas
+			# mais cedo à distância, mantendo o detalhe da porta no fim.
+			mi.visibility_range_end = 0.0
+			mi.lod_bias = 1.0 if "__guilda" in str(mi.name) else 0.38
+		else:
+			mi.visibility_range_end = 100.0
 		var nome_no := str(mi.name)
 		if nome_no == "" or not nome_no.contains("__"):
 			nome_no = str(mi.get_parent().name)
@@ -512,7 +605,7 @@ func _vila() -> void:
 					var sm := ShaderMaterial.new()
 					sm.shader = shader_casa
 					sm.set_shader_parameter("textura", mat.albedo_texture)
-					sm.set_shader_parameter("tem_relevo", mat.normal_enabled and mat.normal_texture != null)
+					sm.set_shader_parameter("tem_relevo", (not voo_abertura or estilo == "guilda") and mat.normal_enabled and mat.normal_texture != null)
 					if mat.normal_texture:
 						sm.set_shader_parameter("relevo", mat.normal_texture)
 					sm.set_shader_parameter("cor", paleta[papel[0]])
@@ -540,6 +633,8 @@ func _vila() -> void:
 				variantes[chave] = m2
 			mi.set_surface_override_material(s, variantes[chave])
 	pas_moinho = cena.find_child("moinho_pas", true, false) as Node3D
+	if voo_abertura:
+		return
 	# rampas (escadas): a colisão passa na quina dos degraus
 	for r in info.get("rampas", []):
 		var a := Vector3(r[0], r[1], r[2])
@@ -1345,6 +1440,8 @@ func _ciclo() -> void:
 	# lampiões: luz de verdade + um brilho em volta
 	var tex_brilho := _textura_brilho()
 	for p in info["luzes"]:
+		if voo_abertura and Vector2(p[0], p[2]).distance_to(porta_guilda) > 16.0:
+			continue
 		var l := OmniLight3D.new()
 		l.position = Vector3(p[0], p[1], p[2])
 		l.light_color = Color(1.0, 0.72, 0.4)
@@ -1368,6 +1465,9 @@ func _ciclo() -> void:
 		add_child(g)
 		g.visibility_range_end = 60.0
 		ciclo.brilhos.append(g)
+	if voo_abertura:
+		add_child(ciclo)
+		return
 	# fumaça nas chaminés
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.9, 0.9)
