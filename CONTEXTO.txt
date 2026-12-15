@@ -1737,3 +1737,7 @@ Teste em teste/teste_prologo_lore.gd ou no celular. Fale com Mirtes e Carlota, p
 15/12/2026 — Conversas por horário (Codex)
 aventura/conversas.gd reúne as falas de 20 personagens. Em arinar.gd, Edgar às vezes lembra da esposa. Na loja do Cardo escolha Só vim conversar. guilda.gd usa a hora de entrada da vila e começa às 8h se o jogo abrir dentro da Guilda. Os dois figurantes reais antigos aparecem como visitantes, conforme a história da família real.
 Teste conversando perto dos moradores em horários diferentes. teste/teste_conversas.tscn verifica a Guilda e o sorteio de Edgar em perfil isolado. teste/teste_prologo_lore.tscn cobre as missões.
+
+15/12/2026 — Abissal no portão e na Estrada do Leste (Codex)
+aventura/esqueleto.gd fornece rumo e distância para a estocada do herói. aventura/abismo.gd desenha a esfera de magia negra, os espinhos e as ondas. A 50% de vida, o chefe solta um grito uma vez por luta. Empurra até 7 m de alcance e invoca dois soldados sem recompensa nem progresso de missão.
+Testar parry seguido de ataque, afastar-se a 8 m, desviar da esfera, observar o círculo antes dos espinhos e conferir a vida durante o grito. Testes com ESQUELETOS=1 em teste_estrada e SO_CHAMAS=1 em teste_prologo_lore.
