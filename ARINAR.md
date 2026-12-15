@@ -4,9 +4,9 @@ Extraia o ZIP em uma pasta nova. No gerenciador da Godot 4.7, importe o arquivo 
 
 ## Para ver a vila
 
-Na tela inicial, toque em **Visitar Arinar**. O passeio usa a vila da campanha, sem carregar o personagem, as missões ou os inimigos. O botão com o nome do lugar troca entre fonte, mercado, Guilda, Ponte Velha e vista panorâmica. O relógio alterna entre amanhecer, meio-dia, tarde, pôr do sol e noite. Oculte o painel para tirar fotos e toque na imagem para recuperá-lo. **Voltar** retorna ao título.
+(14/12: o botão **Visitar Arinar** saiu da tela inicial a pedido do dono; a cena aventura/passeio_arinar.tscn ficou só para o teste validar_arinar.) O passeio usa a vila da campanha, sem carregar o personagem, as missões ou os inimigos. O botão com o nome do lugar troca entre fonte, mercado, Guilda, Ponte Velha e vista panorâmica. O relógio alterna entre amanhecer, meio-dia, tarde, pôr do sol e noite. Oculte o painel para tirar fotos e toque na imagem para recuperá-lo. **Voltar** retorna ao título.
 
-Experimente o mercado às 17h30 e a fonte às 22h. Para explorar a pé, use **Jogar**. No menu da campanha, experimente **Opções → Estilo → Desenho** para contornos leves e tons em faixas. O estilo Normal mantém as mudanças de cenário e luz. A opção Leve desativa sombras solares, brilho de pós-processamento, pétalas e vaga-lumes. O passeio usa as preferências de qualidade, sem o filtro Desenho da campanha.
+Experimente o mercado às 17h30 e a fonte às 22h. Para explorar a pé, use **Jogar**. No menu da campanha, experimente **Opções → Estilo → Desenho** para contornos leves e tons em faixas. O estilo Normal mantém as mudanças de cenário e luz. A opção Leve desativa sombras solares, brilho de pós-processamento, pétalas e vaga-lumes. Em **Opções → Shaders** dá para desligar brilho, pétalas, vaga-lumes, filtro Desenho e o sombreado de desenho do herói. O passeio usa as preferências de qualidade, sem o filtro Desenho da campanha.
 
 ## Projeto e atualização
 

@@ -2038,6 +2038,10 @@ func _aba_opcoes() -> void:
 		gr.trocar_estilo()
 		gr.aplicar(get_tree())
 		_mostrar_aba()))
+	v.add_child(_botao_texto("Shaders: " + ("Ligados" if gr.shaders() else "Desligados"), "icone_lupa", func():
+		gr.trocar_shaders()
+		gr.aplicar(get_tree())
+		_mostrar_aba()))
 	v.add_child(_botao_texto("Tremor da câmera: " + ("Sim" if Efeitos.tremor_ligado else "Não"), "icone_lupa", func():
 		Efeitos.trocar_opcao("tremor")
 		_mostrar_aba()))

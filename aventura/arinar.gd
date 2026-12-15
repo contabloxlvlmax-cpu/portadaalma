@@ -66,16 +66,22 @@ var lotes_capim: Array[MultiMeshInstance3D] = []
 var _passo_anterior := Vector3.INF
 
 func ajustar_paisagem(n: int) -> void:
+	var on: bool = preload("res://aventura/graficos.gd").shaders()
 	if brisa:
-		brisa.qualidade(n)
+		brisa.qualidade(n if on else 2)
 	if grama_viva:
 		var fim: float = [48.0,42.0,32.0][n]
 		grama_viva.set_shader_parameter("sumir_inicio", [34.0,30.0,22.0][n])
 		grama_viva.set_shader_parameter("sumir_fim", fim)
 		for lote in lotes_capim:
 			lote.visibility_range_end = fim + 3.0
-	env.glow_enabled = n != 2
+	env.glow_enabled = n != 2 and on
 	sol.shadow_blur = 1.15 if n == 0 else 0.9
+	# shaders desligados: névoa e cor como eram antes da revisão de Arinar (14/12)
+	env.fog_depth_begin = 19.0 if on else 40.0
+	env.fog_depth_curve = 1.55 if on else 1.3
+	env.fog_aerial_perspective = 0.42 if on else 0.25
+	env.adjustment_contrast = 1.025 if on else 1.04
 
 func _ready() -> void:
 	rng.seed = SEMENTE

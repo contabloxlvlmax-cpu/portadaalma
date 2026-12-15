@@ -1643,3 +1643,12 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
 - A tela inicial voltou a ter um 2º botão ("Visitar Arinar", passeio sem herói). O dono tinha pedido só "Jogar":
   perguntar se fica.
 - Nome do projeto no Godot: "Soulgate Claudegpt" (project.godot, config/name).
+
+== SEM "VISITAR ARINAR" + OPÇÃO SHADERS + SAVE NA PASTA ANTIGA (14/12/2026) ==
+- Tela inicial de novo só com "Jogar" (o botão do passeio do Codex saiu; passeio_arinar.tscn ficou só p/ validar_arinar).
+- Opções > "Shaders: Ligados/Desligados" (graficos.gd shaders()/trocar_shaders(), config [geral] shaders).
+  Desligados: sem filtro Desenho, sem glow, sem pétalas/vaga-lumes (brisa), névoa/contraste de antes da revisão do
+  Codex (arinar.ajustar_paisagem), herói sem sombreado toon/rim (heroi.gd meta "mats_desenho", grupo mats_desenho_heroi).
+- IMPORTANTE: trocar config/name muda a pasta do save no Godot. project.godot agora tem use_custom_user_dir com
+  custom_user_dir_name="godot/app_userdata/Soulgate Aventura" = mesma pasta de antes (conferido: OS.get_user_data_dir).
+  Se renomear o projeto de novo, manter essas duas linhas.

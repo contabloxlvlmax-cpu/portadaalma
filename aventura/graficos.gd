@@ -42,13 +42,52 @@ static func trocar_estilo() -> int:
 	return n
 
 
+# ---------------------------------------------------------------- SHADERS (14/12/2026): "Ligados" ou "Desligados"
+# Desligados = visual simples para quem não gostar (ou para aliviar o celular): sem filtro Desenho, sem brilho
+# (glow), sem pétalas/vaga-lumes, névoa e luz como antes da revisão de Arinar, herói sem sombreado de desenho.
+static func shaders() -> bool:
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	return bool(conf.get_value("geral", "shaders", true))
+
+
+static func trocar_shaders() -> bool:
+	var n := not shaders()
+	var conf := ConfigFile.new()
+	conf.load("user://config.cfg")
+	conf.set_value("geral", "shaders", n)
+	conf.save("user://config.cfg")
+	return n
+
+
+# liga/desliga o brilho de todos os WorldEnvironment da cena (guarda como estava para poder voltar)
+static func _aplicar_shaders(cena: Node) -> void:
+	var on := shaders()
+	for we in cena.find_children("*", "WorldEnvironment", true, false):
+		var env: Environment = (we as WorldEnvironment).environment
+		if env == null:
+			continue
+		if not env.has_meta("glow0"):
+			env.set_meta("glow0", env.glow_enabled)
+		if not on:
+			env.glow_enabled = false
+		elif not cena.has_method("ajustar_paisagem"):
+			env.glow_enabled = env.get_meta("glow0")
+	for n in cena.get_tree().get_nodes_in_group("mats_desenho_heroi"):
+		if n.has_meta("mats_desenho"):
+			for m in n.get_meta("mats_desenho"):
+				var sm := m as StandardMaterial3D
+				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON if on else BaseMaterial3D.DIFFUSE_BURLEY
+				sm.rim_enabled = on
+
+
 # põe (ou tira) o quadrado com o filtro na frente da câmera da cena
 static func _aplicar_estilo(arvore: SceneTree) -> void:
 	var cam := arvore.root.get_camera_3d()
 	if cam == null:
 		return
 	var velho := cam.get_node_or_null("filtro_desenho")
-	if estilo() == 0:
+	if estilo() == 0 or not shaders():
 		if velho:
 			velho.queue_free()
 		return
@@ -89,5 +128,6 @@ static func aplicar(arvore: SceneTree) -> void:
 		return
 	if cena.has_method("ajustar_paisagem"):
 		cena.call("ajustar_paisagem", n)
+	_aplicar_shaders(cena)
 	for l in cena.find_children("*", "DirectionalLight3D", true, false):
 		(l as DirectionalLight3D).shadow_enabled = n < 2

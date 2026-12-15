@@ -5,6 +5,9 @@ config_version=5
 [application]
 
 config/name="Soulgate Claudegpt"
+; o save continua na pasta antiga ("Soulgate Aventura"): trocar o nome não pode sumir com o save
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/Soulgate Aventura"
 run/main_scene="res://aventura/inicio.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"

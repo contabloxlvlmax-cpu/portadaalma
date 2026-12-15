@@ -195,6 +195,7 @@ var vel_queda := 0.0
 
 
 func trocar_modelo(caminho: String, anims := "") -> void:
+	set_meta("mats_desenho", [])
 	if modelo != null:
 		modelo.queue_free()
 	modelo = load(caminho).instantiate()
@@ -216,12 +217,17 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 					m.vertex_color_is_srgb = true
 				m.metallic = 0.0
 				if has_meta("luz_arinar"):
-					m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+					var on: bool = preload("res://aventura/graficos.gd").shaders()
+					m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON if on else BaseMaterial3D.DIFFUSE_BURLEY
 					m.roughness = 0.74
 					m.metallic_specular = 0.16
-					m.rim_enabled = true
+					m.rim_enabled = on
 					m.rim = 0.21
 					m.rim_tint = 0.45
+					var lista: Array = get_meta("mats_desenho", [])
+					lista.append(m)
+					set_meta("mats_desenho", lista)
+					add_to_group("mats_desenho_heroi")
 				mi.set_surface_override_material(s, m)
 	anim = null
 	var aps := modelo.find_children("*", "AnimationPlayer", true, false)
