@@ -37,7 +37,23 @@ func _ready() -> void:
 		_checar(absf(local.x) < 0.68 and absf(local.z) < 1.0 and local.y > 0.64 and local.y < 1.05, parte + " sobre a cama", local)
 		if parte == "Head":
 			_checar(absf(local.z + 0.83) < 0.2, "cabeça no travesseiro", local.z)
-	_checar(cena.has_node("Quarto") and cena.has_node("LuzDaManha"), "quarto montado", cena.CAMA_POS)
+	var quarto := cena.find_child("Quarto", true, false) as MeshInstance3D
+	_checar(quarto != null, "quarto montado", cena.CAMA_POS)
+	if quarto:
+		var nomes := []
+		for i in quarto.mesh.get_surface_count():
+			var material := quarto.get_active_material(i) as StandardMaterial3D
+			if material and material.albedo_texture:
+				nomes.append(material.resource_name)
+		_checar(nomes == ["MI_WoodTrim", "MI_UnevenBrick", "Guilda_Tapete"], "texturas da Guilda", nomes)
+	var mundo: PhysicsDirectSpaceState3D = cena.get_world_3d().direct_space_state
+	for percurso in [
+		["piso ampliado", Vector3(12,4,5), Vector3(12,2.7,5)],
+		["piso junto ao corrimão", Vector3(7,4,8), Vector3(7,2.7,8)],
+		["parede da escada", Vector3(6,5,8), Vector3(4,5,8)],
+		["parede da mesa", Vector3(12,5,6), Vector3(14,5,6)]]:
+		var toque := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(percurso[1], percurso[2], 1))
+		_checar(not toque.is_empty(), percurso[0], toque.get("position"))
 	await _passar_dialogo(hud)            # Dutra
 	await _esperar(0.7)
 	await _foto("03_levantando")

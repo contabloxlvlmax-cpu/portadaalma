@@ -16,3 +16,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Conversas por horário | arinar.gd, guilda.gd e falas | feito |
 | Codex | Parry e magia do Abissal | esqueleto.gd e efeitos | feito |
 | Codex | Quarto do Thalion | guilda.gd, quarto.gd, guia.gd e testes | feito |
+| Codex | Reconstrução do mezanino | quarto.gd, guilda.gd e teste do quarto | feito |
