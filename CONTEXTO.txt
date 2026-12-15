@@ -1749,3 +1749,7 @@ Teste com TESTAR_ESCADA=1 em teste/teste_prologo.tscn e com teste/teste_camera_g
 15/12/2026 — Reconstrução do mezanino da Guilda (Codex)
 aventura/quarto.gd amplia o piso de 40 para 56 m². Usa o assoalho, o corrimão e os móveis originais da Guilda, fecha as laterais com pedra e madeira e troca as janelas junto à cama por parede e tapeçaria. A escada continua livre. aventura/guilda.gd ajusta o caminho de descida e aproxima a câmera junto à parede.
 Rodar teste/teste_prologo.tscn com TESTAR_ESCADA=1 e teste/teste_camera_guilda.gd. No celular, repetir Atrasado de Novo pelo ADM, girar junto à cama, andar até a mesa e conferir as vigas pelo salão. Testes sem tela no Godot 4.7.2, sem captura Vulkan.
+
+15/12/2026 — Quarto no sótão e escada em L (Codex)
+aventura/quarto.gd abre o forro do salão, cria dois lances com passadeira e leva o quarto para 6,3 m de altura, com paredes em volta e teto próprio. aventura/guilda.gd acompanha a cama na abertura e conduz o herói pela curva até o térreo.
+Rodar teste/teste_prologo.tscn com TESTAR_ESCADA=1 para testar a descida até Mirtes e a subida dos dois lances. Rodar também teste/teste_camera_guilda.gd. No celular conferir a câmera na curva e a iluminação do quarto. O minimapa ainda usa a imagem anterior da Guilda.

@@ -48,10 +48,13 @@ func _ready() -> void:
 		_checar(nomes == ["MI_WoodTrim", "MI_UnevenBrick", "Guilda_Tapete"], "texturas da Guilda", nomes)
 	var mundo: PhysicsDirectSpaceState3D = cena.get_world_3d().direct_space_state
 	for percurso in [
-		["piso ampliado", Vector3(12,4,5), Vector3(12,2.7,5)],
-		["piso junto ao corrimão", Vector3(7,4,8), Vector3(7,2.7,8)],
-		["parede da escada", Vector3(6,5,8), Vector3(4,5,8)],
-		["parede da mesa", Vector3(12,5,6), Vector3(14,5,6)]]:
+		["piso do sótão", Vector3(13,7,5), Vector3(13,6,5)],
+		["patamar", Vector3(4,4,6), Vector3(4,2.7,6)],
+		["parede da escada", Vector3(10,8,8), Vector3(8,8,8)],
+		["parede da mesa", Vector3(18,8,6), Vector3(20,8,6)],
+		["parede da cama", Vector3(14,8,4), Vector3(14,8,2)],
+		["parede do fundo", Vector3(14,8,8), Vector3(14,8,10)],
+		["forro alto", Vector3(14,9.8,6), Vector3(14,11,6)]]:
 		var toque := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(percurso[1], percurso[2], 1))
 		_checar(not toque.is_empty(), percurso[0], toque.get("position"))
 	await _passar_dialogo(hud)            # Dutra
@@ -68,6 +71,20 @@ func _ready() -> void:
 		cena.guiar_missao()
 		await _esperar_ate(func(): return not cena.guia.ativo, 18.0)
 		_checar(h.global_position.y < 0.5 and h.global_position.distance_to(cena.mirtes.global_position) < 2.3, "desceu até a Mirtes", h.global_position)
+		h.global_position = Vector3(4,0.05,12.25)
+		h.velocity = Vector3.ZERO
+		for ponto in [Vector3(4,3,6), Vector3(12,6.3,6)]:
+			var alvo: Vector3 = ponto
+			for i in 300:
+				var dir: Vector3 = alvo - h.global_position
+				dir.y = 0
+				if dir.length() < 0.18:
+					break
+				h.dir_teste = dir.normalized()
+				await get_tree().physics_frame
+			h.dir_teste = null
+			await _esperar(0.2)
+			_checar(h.global_position.distance_to(alvo) < 0.45 and h.is_on_floor(), "subiu até " + str(alvo), h.global_position)
 	if OS.get_environment("SO_ACORDAR") != "":
 		get_tree().quit(0 if falhas.is_empty() else 1)
 		return
