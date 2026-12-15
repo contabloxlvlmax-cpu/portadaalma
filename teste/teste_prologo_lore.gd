@@ -157,6 +157,15 @@ func _chamas() -> void:
 		var arquivo := "esqueleto.glb" if i == 0 else "esqueleto_menor.glb"
 		_checar(inimigo.visual.scene_file_path.ends_with("/" + arquivo), "modelo no portão", inimigo.visual.scene_file_path)
 	await _foto("c1_profanados")
+	var abissal = pr._profanados[0]
+	abissal.vida = abissal.vida_max / 2
+	abissal._mudar("caça")
+	await _esperar(1.2)
+	_checar(abissal.reforcos.size() == 2, "reforços no portão", abissal.reforcos.size())
+	for soldado in abissal.reforcos:
+		soldado.receber_dano(9999, vila.heroi)
+	await _esperar(0.2)
+	_checar(vila.estado.missao_prog == 0, "reforços fora da contagem", vila.estado.missao_prog)
 	if OS.get_environment("RECARREGAR_PORTAO") != "":
 		var primeiro := 0 if OS.get_environment("RECARREGAR_PORTAO") == "chefe" else 1
 		var alvo = pr._profanados[primeiro]

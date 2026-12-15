@@ -27,6 +27,19 @@ var preparo := 0.0
 var atingiu := false
 var escala := 1.0
 var barra := false
+# A estocada do herói usa a mesma orientação que a malha.
+var rumo: float:
+	get:
+		return rotation.y
+var dist_estocada: float:
+	get:
+		return 1.48 if e_chefe else 1.05
+const Abismo := preload("res://aventura/abismo.gd")
+var abismo: Abismo
+var gritou := false
+var recarga := 0.0
+var reforcos: Array[Node3D] = []
+var invocado := false
 
 func _ready() -> void:
 	e_chefe = posto == 0
@@ -58,6 +71,8 @@ func _ready() -> void:
 		var eixo := ossos.get_bone_global_rest(i).basis.get_rotation_quaternion()
 		juntas[chave] = [i, local * eixo.inverse(), eixo]
 	if e_chefe:
+		abismo = Abismo.new()
+		add_child(abismo)
 		aviso = MeshInstance3D.new()
 		var aro := TorusMesh.new()
 		aro.inner_radius = 0.95
@@ -67,7 +82,7 @@ func _ready() -> void:
 		aviso.mesh = aro
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(1, 0.18, 0.035)
+		mat.albedo_color = Abismo.VIOLETA
 		aviso.material_override = mat
 		aviso.position.y = 0.12
 		add_child(aviso)
@@ -76,6 +91,10 @@ func _ready() -> void:
 func _renascer() -> void:
 	if tipo == "profanado" and estado == "morto":
 		return
+	if e_chefe:
+		_limpar()
+		gritou = false
+		recarga = 1.8
 	position = origem
 	velocity = Vector3.ZERO
 	vida = vida_max
@@ -123,7 +142,11 @@ func receber_dano(valor: float, _de: Node3D, indice := -1) -> void:
 		_mudar("morto")
 		collision_layer = 0
 		Efeitos.faiscas(ponto_mira(), Color.ORANGE_RED, 18, 1.4)
+		if e_chefe:
+			_limpar()
 		morreu.emit(self)
+		if invocado:
+			return
 		if tipo == "profanado":
 			get_tree().call_group("recompensa", "ganhar", 120, 12)
 		else:
@@ -151,8 +174,9 @@ func _impacto(h: Node3D, v: Vector3) -> void:
 	var area := golpe == "abalo"
 	var alcance := 4.1 if area else (3.0 if e_chefe else 1.85)
 	if area:
+		abismo.espinhos()
 		Efeitos.tremer(0.28, Vector3.UP, 0.06)
-		Efeitos.faiscas(global_position + Vector3.UP * 0.2, Color.ORANGE_RED, 28, 2.5)
+		Efeitos.faiscas(global_position + Vector3.UP * 0.2, Abismo.VIOLETA, 28, 2.5)
 	if absf(v.y) > 1.6:
 		return
 	v.y = 0
@@ -181,10 +205,18 @@ func _physics_process(dt: float) -> void:
 		visual.rotation.x = smoothstep(0, 0.68, tempo) * 1.53
 		visual.visible = tempo < 2.0
 		return
+	if e_chefe:
+		recarga -= dt
+		if not ativo:
+			abismo.cancelar()
+		elif abismo.voar(dt, h) and h.receber_golpe(88, self) == "aparado":
+			_mudar("tonto")
 	var mover := Vector3.ZERO
 	if estado == "vigia" and perto:
 		_mudar("caça")
-	if estado in ["caça", "ataque"] and (not ativo or v.length() > 24 or position.distance_to(origem) > 23):
+	if estado in ["caça", "ataque", "grito", "magia"] and (not ativo or v.length() > 24 or position.distance_to(origem) > 23):
+		if e_chefe:
+			abismo.cancelar()
 		_mudar("volta")
 	match estado:
 		"volta":
@@ -201,10 +233,29 @@ func _physics_process(dt: float) -> void:
 			var limite := 2.5 if e_chefe else 1.58
 			if e_chefe and sequencia % 5 == 3:
 				limite = 4.6
-			if v.length() > limite:
+			if e_chefe and not gritou and fracao_vida() <= 0.5 and abismo.restante <= 0:
+				_mudar("grito")
+				abismo.som.stream = preload("res://aventura/sons/chefe_uivo.wav")
+				abismo.som.play()
+			elif e_chefe and v.length() > 5 and v.length() < 16 and recarga <= 0 and espera <= 0:
+				_mudar("magia")
+			elif v.length() > limite:
 				mover = basis.z * (2.35 if e_chefe else 3.1)
 			elif espera <= 0:
 				_armar()
+		"magia":
+			abismo.carregar(tempo / 1.15)
+			if tempo >= 1.15:
+				abismo.lancar(h.global_position)
+				recarga = 5.5
+				espera = 0.7
+				_mudar("caça")
+		"grito":
+			if tempo >= 0.88 and not gritou:
+				_gritar(h, v)
+			if tempo >= 1.65:
+				espera = 0.55
+				_mudar("caça")
 		"ataque":
 			var fase := tempo / preparo
 			if golpe == "abalo":
@@ -241,7 +292,14 @@ func _pose(distancia: float) -> void:
 	var arco := 0.0
 	var lado := -1.0 if golpe == "retorno" else 1.0
 	var altura := 0.0
-	if estado == "ataque":
+	if estado in ["magia", "grito"]:
+		var carga := smoothstep(0, 0.72, tempo)
+		var explosao := smoothstep(0.72, 0.92, tempo)
+		var peso := 1.0 - smoothstep(1.0, 1.65, tempo)
+		curvar = (0.48 * carga - 0.92 * explosao) * peso
+		levantar = carga * peso * 1.4
+		arco = carga * peso * (1.1 if estado == "grito" else -0.48)
+	elif estado == "ataque":
 		var f := tempo / preparo
 		var soltar := smoothstep(0.71, 1.24, f)
 		var voltar := smoothstep(0.10, 1.15 if golpe == "abalo" else 0.42, tempo - preparo)
@@ -261,8 +319,40 @@ func _pose(distancia: float) -> void:
 	_girar("Head", -curvar * 0.36, -giro * 0.42, sin(tempo * 5) * 0.06)
 	for sinal in [-1, 1]:
 		var prefixo := "Left" if sinal == 1 else "Right"
-		var uso := 1.0 if sinal == lado or golpe in ["abalo", "salto"] else 0.18
+		var uso := 1.0 if estado in ["magia", "grito"] or sinal == lado or golpe in ["abalo", "salto"] else 0.18
 		_girar(prefixo + "Arm", -levantar * uso - andar * sinal * 0.35, arco * sinal * uso, sinal * levantar * 0.11)
 		_girar(prefixo + "ForeArm", -0.21 * levantar * uso)
 		_girar(prefixo + "UpLeg", andar * sinal * 0.52)
 		_girar(prefixo + "Leg", maxf(0, -andar * sinal) * 0.56)
+
+func _limpar() -> void:
+	abismo.cancelar()
+	for soldado in reforcos:
+		if is_instance_valid(soldado):
+			soldado.remove_from_group("inimigos")
+			soldado.set_physics_process(false)
+			soldado.queue_free()
+	reforcos.clear()
+
+
+func _gritar(h: Node3D, v: Vector3) -> void:
+	gritou = true
+	abismo.onda(7, 1.0)
+	Efeitos.tremer(0.24, Vector3.UP)
+	Efeitos.faiscas(ponto_mira(), Abismo.VIOLETA, 26, 2.0)
+	v.y = 0
+	if v.length() <= 7:
+		h.empurrao = (v.normalized() if v.length() > 0.01 else basis.z) * 11.5
+	# Não contam para os quatro abates do portão nem dão recompensa repetida.
+	for lado in [-1, 1]:
+		var soldado = get_script().new()
+		soldado.posto = 1 if lado < 0 else 2
+		soldado.invocado = true
+		soldado.tipo = "invocado"
+		var p := position + basis.x * float(lado) * 2.2
+		p.y = get_parent().altura(p.x, p.z) + 0.25
+		soldado.position = p
+		get_parent().add_child(soldado)
+		soldado.espera = 1.4
+		reforcos.append(soldado)
+		Efeitos.faiscas(p, Abismo.VIOLETA, 12, 1.2)

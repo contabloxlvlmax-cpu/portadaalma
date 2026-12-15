@@ -120,6 +120,7 @@ func _testar_esqueletos() -> void:
 	var chefe = grupo[0]
 	_checar(chefe.e_chefe and chefe.escala > 1.9 * grupo[1].escala, "escala do chefe", chefe.escala)
 	var jogador = area.heroi
+	await _testar_abissal(chefe, jogador, grupo)
 	jogador.ficha.hp = 20000
 	jogador.global_position = Vector3(74, area.altura(74, 74) + 0.2, 74)
 	await _esperar(13.0)
@@ -131,3 +132,42 @@ func _testar_esqueletos() -> void:
 		inimigo.receber_dano(5000, jogador, 2)
 		_checar(not inimigo.vivo(), "derrota", inimigo.nome)
 	await _esperar(3.0)
+
+func _testar_abissal(chefe, h, grupo: Array) -> void:
+	for inimigo in grupo:
+		inimigo.set_physics_process(false)
+	h.ficha.hp = 20000
+	chefe.rotation.y = PI
+	h.global_position = chefe.global_position + Vector3.FORWARD * 1.65
+	h.rumo = 0
+	h.estado = "aparando"
+	h.t_estado = 0.12
+	chefe.golpe = "garra"
+	chefe._impacto(h, h.global_position - chefe.global_position)
+	_checar(h._inimigo_para_estocada() == chefe, "parry abre contra-ataque", chefe.estado)
+	h._estocada(chefe)
+	await _esperar(1.5)
+	_checar(h.estado == "livre" and chefe.vida < chefe.vida_max, "estocada termina", h.estado)
+	h.global_position = chefe.global_position + Vector3.FORWARD * 8
+	await _esperar(0.55)
+	var antes: float = h.vida_atual()
+	chefe.recarga = 0
+	chefe._mudar("caça")
+	chefe.set_physics_process(true)
+	await _esperar(2.1)
+	_checar(chefe.recarga > 0 and h.vida_atual() < antes, "magia à distância", h.vida_atual())
+	chefe.set_physics_process(false)
+	await _esperar(1.0)
+	h.global_position = chefe.global_position + Vector3.FORWARD * 2
+	antes = h.vida_atual()
+	chefe.vida = chefe.vida_max / 2
+	chefe._mudar("caça")
+	chefe.set_physics_process(true)
+	await _esperar(1.3)
+	_checar(chefe.gritou and chefe.reforcos.size() == 2, "dois reforços", chefe.reforcos.size())
+	_checar(h.vida_atual() == antes and h.global_position.distance_to(chefe.global_position) > 4, "grito afasta sem dano", h.vida_atual())
+	chefe._renascer()
+	await _esperar(0.15)
+	_checar(chefe.reforcos.is_empty(), "reinício limpa reforços", chefe.reforcos.size())
+	for inimigo in grupo:
+		inimigo.set_physics_process(true)
