@@ -108,7 +108,7 @@ func _ambiente() -> void:
 func _sala() -> void:
 	var cena: Node3D = load("res://aventura/modelos/guilda/guilda.gltf").instantiate()
 	add_child(cena)
-	Quarto.new().montar(self, cena.find_child("mezanino", true, false), info)
+	Quarto.new().montar(cena.find_child("mezanino", true, false), info)
 	var feitos := {}
 	for n in cena.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
@@ -295,11 +295,10 @@ void fragment() {
 		if int(j[5]) == 0:
 			continue
 		n_raios += 1
-		var quarto := int(j[5]) == 2
-		var d := Vector3(-1, -0.48, -0.14).normalized() if quarto else SOL_DIR.normalized()
+		var d := SOL_DIR.normalized()
 		var s1 := d.cross(Vector3.UP).normalized()
 		var s2 := d.cross(s1).normalized()
-		var comp := 4.5 if quarto else 7.5
+		var comp := 7.5
 		var ini := Vector3(j[0], j[1], j[2])
 		var fim := ini + d * comp
 		# dois planos cruzados ao longo do raio (UV.x de lado a lado, UV.y da janela até o fim)
@@ -449,6 +448,8 @@ func _heroi() -> void:
 	# 13/12: a câmera bate também nas paredes (camada 4): antes ela atravessava e ficava do lado de fora (tela preta
 	# no mezanino). A distância é suavizada na câmera (encolhe rápido, volta devagar), então não fica pulando.
 	camera.braco.collision_mask = 1 | 4
+	# A esfera cabe na folga entre o herói e a parede ao girar no canto.
+	camera.braco.shape.radius = 0.12
 	heroi.collision_mask = 1 | 2 | 4
 
 
@@ -493,11 +494,11 @@ func _descer_mezanino(pos: Vector3) -> PackedVector3Array:
 	var trecho := PackedVector3Array()
 	if pos.y < 0.15 or pos.x > 13.1 or pos.z > 11.6:
 		return trecho
-	if pos.z > 7.1 and pos.x > 5.0:
+	if pos.z > 9.1 and pos.x > 5.0:
 		return trecho
 	var pontos := [pos]
-	if pos.z <= 7.1:
-		if pos.x > 9.2:
+	if pos.z <= 7.1 or pos.x > 5.0:
+		if pos.x > 9.2 or pos.z > 7.1:
 			pontos.append(Vector3(8.55, 3, 5.63))
 		pontos.append(Vector3(4.05, 3, 5.65))
 	pontos.append(Vector3(4.05, 0, 12.35))
@@ -819,6 +820,10 @@ func _process(delta: float) -> void:
 			p[0].pixel_size = p[1] * (1.0 + n * p[4])
 	# parede entre a câmera e o herói some
 	if camera and camera.cam:
+		# Aproxima aos poucos junto à parede do quarto, antes de girar contra a alvenaria.
+		var pos := heroi.global_position
+		var perto := smoothstep(2.2, 3.0, pos.y) * (1.0 - smoothstep(3.7, 5.3, pos.z))
+		camera.braco.spring_length = lerpf(camera.DIST, 2.15, perto)
 		var c: Vector3 = camera.cam.global_position
 		var m := 0.3
 		if paredes.has("n"):
