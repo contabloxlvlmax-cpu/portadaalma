@@ -14,6 +14,8 @@ var origem := Vector2.ZERO
 var celula := 1.0
 var n := Vector2i.ZERO
 var ativo := false
+var acesso_ao_terreo: Callable
+var fim_acesso := 0
 var caminho: PackedVector3Array = PackedVector3Array()
 var idx := 0
 var destino := Vector3.ZERO
@@ -109,6 +111,11 @@ func ir(para: Vector3, nome: String, reto = null) -> bool:
 
 func _planejar() -> bool:
 	var hp := heroi.global_position
+	var acesso := PackedVector3Array()
+	if acesso_ao_terreo.is_valid():
+		acesso = acesso_ao_terreo.call(hp)
+		if not acesso.is_empty():
+			hp = acesso[-1]
 	var a := _livre_perto(_celula(Vector2(hp.x, hp.z)), 4)
 	var b := _livre_perto(_celula(Vector2(destino.x, destino.z)), 6)
 	if a.x < 0 or b.x < 0:
@@ -116,7 +123,8 @@ func _planejar() -> bool:
 	var pts := astar.get_point_path(a, b)
 	if pts.is_empty():
 		return false
-	caminho = PackedVector3Array()
+	caminho = acesso
+	fim_acesso = acesso.size()
 	for p in pts:
 		caminho.append(Vector3(p.x, 0.0, p.y))
 	idx = 0
@@ -187,7 +195,8 @@ func _physics_process(delta: float) -> void:
 			parar(true)
 		return
 	# mira um pouco à frente no caminho
-	var alvo := caminho[mini(idx + int(LOOKAHEAD / celula), caminho.size() - 1)]
+	var passos := 1 if idx < fim_acesso else int(LOOKAHEAD / celula)
+	var alvo := caminho[mini(idx + passos, caminho.size() - 1)]
 	var dv := Vector3(alvo.x - hp.x, 0.0, alvo.z - hp.z)
 	if dv.length() < 0.05:
 		dv = Vector3(caminho[caminho.size() - 1].x - hp.x, 0.0, caminho[caminho.size() - 1].z - hp.z)

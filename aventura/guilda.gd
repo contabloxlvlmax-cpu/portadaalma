@@ -38,7 +38,9 @@ var moradores := {}
 var hora_entrada := 8.0
 const MIRTES_POS := Vector2(11.75, 4.9)     # ao lado do Quadro de Missões (o quadro fica livre para ler)
 const QUADRO_POS := Vector2(13.5, 3.95)     # na frente do quadro
-var CAMA_POS := Vector3(10.15, 3.0, 5.15)    # cama do Thalion no mezanino (vem de guilda.json, peça do kit)
+const Quarto := preload("res://aventura/quarto.gd")
+const CAMA_POS := Quarto.CAMA
+const AO_LADO := Vector3(8.59, 3.09, 5.48)
 
 
 func _ready() -> void:
@@ -56,8 +58,6 @@ func _ready() -> void:
 	corpo_paredes.collision_mask = 0
 	add_child(corpo_paredes)
 	var t0 := Time.get_ticks_msec()
-	if info.has("cama"):
-		CAMA_POS = Vector3(float(info["cama"][0]), float(info["cama"][1]), float(info["cama"][2]))
 	for etapa in ["_sala", "_luzes", "_chamas", "_fogo", "_janelas", "_poeira", "_moradores", "_heroi", "_hud", "_guia", "_missoes", "_som_ambiente"]:
 		call(etapa)
 		if OS.is_debug_build():
@@ -108,6 +108,7 @@ func _ambiente() -> void:
 func _sala() -> void:
 	var cena: Node3D = load("res://aventura/modelos/guilda/guilda.gltf").instantiate()
 	add_child(cena)
+	Quarto.new().montar(self, cena.find_child("mezanino", true, false), info)
 	var feitos := {}
 	for n in cena.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
@@ -287,9 +288,6 @@ void fragment() {
 }"""
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
-	var d := SOL_DIR.normalized()
-	var s1 := d.cross(Vector3.UP).normalized()
-	var s2 := d.cross(s1).normalized()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n_raios := 0
@@ -297,7 +295,11 @@ void fragment() {
 		if int(j[5]) == 0:
 			continue
 		n_raios += 1
-		var comp := 7.5
+		var quarto := int(j[5]) == 2
+		var d := Vector3(-1, -0.48, -0.14).normalized() if quarto else SOL_DIR.normalized()
+		var s1 := d.cross(Vector3.UP).normalized()
+		var s2 := d.cross(s1).normalized()
+		var comp := 4.5 if quarto else 7.5
 		var ini := Vector3(j[0], j[1], j[2])
 		var fim := ini + d * comp
 		# dois planos cruzados ao longo do raio (UV.x de lado a lado, UV.y da janela até o fim)
@@ -486,9 +488,33 @@ func _missoes() -> void:
 	add_child(missoes)
 
 
+# A grade do salão representa só o térreo. Conduz até o pé da escada antes de usá-la.
+func _descer_mezanino(pos: Vector3) -> PackedVector3Array:
+	var trecho := PackedVector3Array()
+	if pos.y < 0.15 or pos.x > 13.1 or pos.z > 11.6:
+		return trecho
+	if pos.z > 7.1 and pos.x > 5.0:
+		return trecho
+	var pontos := [pos]
+	if pos.z <= 7.1:
+		if pos.x > 9.2:
+			pontos.append(Vector3(8.55, 3, 5.63))
+		pontos.append(Vector3(4.05, 3, 5.65))
+	pontos.append(Vector3(4.05, 0, 12.35))
+	for i in range(1, pontos.size()):
+		var inicio: Vector3 = pontos[i-1]
+		var fim: Vector3 = pontos[i]
+		var n := ceili(inicio.distance_to(fim) / 0.48)
+		for j in n:
+			trecho.append(inicio.lerp(fim, float(j)/n))
+	trecho.append(pontos.back())
+	return trecho
+
+
 func _guia() -> void:
 	guia = preload("res://aventura/guia.gd").new()
 	guia.heroi = heroi
+	guia.acesso_ao_terreo = _descer_mezanino
 	guia.raio_de = 1.6
 	add_child(guia)
 	var cel := 0.5
@@ -573,22 +599,27 @@ func _prologo_precisa_acordar() -> bool:
 
 
 # "ATRASADO DE NOVO": Thalion dormindo na cama acorda com o grito da Dutra, no dia em que faz 15 anos
-const DEITADO_OFS := Vector3(0.0, 0.66, 0.62)   # em cima do colchão; deitado de costas, a cabeça vai para o travesseiro
+const DEITADO_OFS := Vector3(0.0, 0.765, -0.025)   # em cima do colchão; deitado de costas, a cabeça vai para o travesseiro
 const DEITADO_RUMO := 0.0
 func _prologo_acordar() -> void:
 	hud.cena_iniciar()
 	hud.tela_preta(true)
-	# deitado em cima da cama (o corpo do herói fica parado: sem gravidade durante a cena)
+	# A pose já inclui a altura das costas. A gravidade encostaria a origem no colchão.
+	heroi.set_physics_process(false)
 	heroi.global_position = CAMA_POS + DEITADO_OFS
-	heroi.ponto_inicio = CAMA_POS + Vector3(-1.15, 0.08, -0.45)
+	heroi.ponto_inicio = AO_LADO
 	heroi.rumo = DEITADO_RUMO
 	heroi.visual.rotation.y = heroi.rumo
 	heroi.tocar_cena("av_derrubado", 1.0, true)
-	# câmera do lado aberto do mezanino (sobre o salão), olhando de cima para a cama
-	camera.yaw = PI * 0.5 - 0.35
-	camera.pitch = -0.95
-	camera.foco_extra = Vector3(0, -1.0, 0)     # mira no corpo deitado, não no ar acima da cama
-	camera.braco.spring_length = 3.0
+	# A câmera da abertura acompanha a cama, sem esbarrar na grade.
+	var abertura := Camera3D.new()
+	add_child(abertura)
+	abertura.fov = 52
+	abertura.global_position = Vector3(7.52, 5.51, 7.75)
+	abertura.look_at(Vector3(10.72, 4.06, 4.74))
+	abertura.current = true
+	var aproximar := abertura.create_tween()
+	aproximar.tween_property(abertura, "position", Vector3(8.47, 5.12, 6.67), 8.5).set_trans(Tween.TRANS_SINE)
 	var zzz := Label3D.new()
 	zzz.text = "z z Z"
 	zzz.font_size = 64
@@ -613,12 +644,17 @@ func _prologo_acordar() -> void:
 	tz.kill()
 	zzz.queue_free()
 	heroi.tocar_cena("av_levantar", 1.0)
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(0.49).timeout
 	# desce da cama: um piscar de tela e ele já está de pé do lado dela
 	await hud.tela_preta(true, 0.25)
+	abertura.queue_free()
+	camera.cam.current = true
+	camera.yaw = -0.57
+	camera.pitch = -0.32
 	camera.foco_extra = Vector3.ZERO
 	camera.braco.spring_length = camera.DIST
-	heroi.global_position = CAMA_POS + Vector3(-1.15, 0.08, -0.45)
+	heroi.global_position = AO_LADO
+	heroi.set_physics_process(true)
 	heroi.velocity = Vector3.ZERO
 	heroi.anim_cena = ""
 	heroi.rumo = -PI * 0.5 + 0.3          # de pé, vira para a câmera

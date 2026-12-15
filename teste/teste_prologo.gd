@@ -1,6 +1,6 @@
 extends Node
 # Teste do PRÓLOGO inteiro (save zerado):
-#   GUILDA: "Quinze anos depois..." -> Thalion caído ao lado da cama -> Dutra grita -> levanta -> fala com a Mirtes
+#   GUILDA: "Quinze anos depois..." -> Thalion deitado no colchão -> Dutra grita -> levanta -> fala com a Mirtes
 #   (juramento + kit) -> Quadro de Missões -> aceita "Javalis Corrompidos"
 #   VILA: Pasto da Ribeira com javalis -> derrota 5 -> "Volte à Guilda"
 #   GUILDA: entrega para a Mirtes -> recompensa -> "Prólogo concluído"
@@ -31,6 +31,13 @@ func _ready() -> void:
 	await _esperar_ate(func(): return hud.dialogo.ativo, 15.0)
 	await _esperar(1.2)
 	await _foto("02_dutra_grita")
+	var corpo: Skeleton3D = h.visual.find_children("*", "Skeleton3D", true, false)[0]
+	for parte in ["Head", "Hips", "LeftFoot", "RightFoot"]:
+		var local: Vector3 = corpo.global_transform * corpo.get_bone_global_pose(corpo.find_bone(parte)).origin - cena.CAMA_POS
+		_checar(absf(local.x) < 0.68 and absf(local.z) < 1.0 and local.y > 0.64 and local.y < 1.05, parte + " sobre a cama", local)
+		if parte == "Head":
+			_checar(absf(local.z + 0.83) < 0.2, "cabeça no travesseiro", local.z)
+	_checar(cena.has_node("Quarto") and cena.has_node("LuzDaManha"), "quarto montado", cena.CAMA_POS)
 	await _passar_dialogo(hud)            # Dutra
 	await _esperar(0.7)
 	await _foto("03_levantando")
@@ -39,8 +46,14 @@ func _ready() -> void:
 	await _esperar(0.5)
 	_checar(not h.em_cena and bool(cena.estado.marcos.get("acordou", false)), "acordou e ficou livre", cena.estado.marcos)
 	await _foto("04_atrasado_de_novo")
+	_checar(h.is_on_floor() and h.global_position.distance_to(cena.AO_LADO) < 0.18, "em pé ao lado da cama", h.global_position)
+	_checar(cena.camera.cam.current, "câmera voltou ao jogador", cena.camera.cam.current)
+	if OS.get_environment("TESTAR_ESCADA") != "":
+		cena.guiar_missao()
+		await _esperar_ate(func(): return not cena.guia.ativo, 18.0)
+		_checar(h.global_position.y < 0.5 and h.global_position.distance_to(cena.mirtes.global_position) < 2.3, "desceu até a Mirtes", h.global_position)
 	if OS.get_environment("SO_ACORDAR") != "":
-		get_tree().quit()
+		get_tree().quit(0 if falhas.is_empty() else 1)
 		return
 	# ---------------- 2) Mirtes: juramento e kit
 	h.global_position = Vector3(cena.MIRTES_POS.x + 0.8, 0.1, cena.MIRTES_POS.y + 1.4)
