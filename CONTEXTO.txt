@@ -1741,3 +1741,7 @@ Teste conversando perto dos moradores em horários diferentes. teste/teste_conve
 15/12/2026 — Abissal no portão e na Estrada do Leste (Codex)
 aventura/esqueleto.gd fornece rumo e distância para a estocada do herói. aventura/abismo.gd desenha a esfera de magia negra, os espinhos e as ondas. A 50% de vida, o chefe solta um grito uma vez por luta. Empurra até 7 m de alcance e invoca dois soldados sem recompensa nem progresso de missão.
 Testar parry seguido de ataque, afastar-se a 8 m, desviar da esfera, observar o círculo antes dos espinhos e conferir a vida durante o grito. Testes com ESQUELETOS=1 em teste_estrada e SO_CHAMAS=1 em teste_prologo_lore.
+
+15/12/2026 — Quarto de Thalion na Guilda (Codex)
+aventura/quarto.gd amplia o piso do mezanino de 32 para 40 m², mantém a escada e monta a decoração em duas malhas. guilda.gd posiciona o herói na cama durante o despertar, faz a aproximação da câmera e o deixa ao lado da cama. guia.gd permite à Guilda indicar a descida da escada antes de seguir pela grade do salão.
+Teste com TESTAR_ESCADA=1 em teste/teste_prologo.tscn e com teste/teste_camera_guilda.gd. No celular, use um personagem novo ou repita Atrasado de Novo pelo ADM. Confira a cabeça, os pés, a câmera após o diálogo e o toque na missão para ir até Mirtes. Não houve captura Vulkan no ambiente sem tela.

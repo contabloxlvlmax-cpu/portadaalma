@@ -36,7 +36,7 @@ func _process(_d: float) -> bool:
 		minimo = minf(minimo, d)
 		min_hit = minf(min_hit, cam.braco.get_hit_length())
 	ant = d
-	if f in [80, 140, 200, 260]:
+	if DisplayServer.get_name() != "headless" and f in [80, 140, 200, 260]:
 		root.get_viewport().get_texture().get_image().save_jpg("/tmp/camg_%d.jpg" % fotos, 0.8)
 		fotos += 1
 	if f == 300:

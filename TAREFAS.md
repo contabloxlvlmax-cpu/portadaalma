@@ -15,3 +15,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Preparativos da festa | prologo.gd, missoes.gd, estado.gd, arinar.gd, hud.gd, dia_noite.gd, missoes.json e teste do prólogo | feito |
 | Codex | Conversas por horário | arinar.gd, guilda.gd e falas | feito |
 | Codex | Parry e magia do Abissal | esqueleto.gd e efeitos | feito |
+| Codex | Quarto do Thalion | guilda.gd, quarto.gd, guia.gd e testes | feito |
