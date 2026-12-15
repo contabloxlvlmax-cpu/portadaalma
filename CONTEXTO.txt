@@ -1634,3 +1634,12 @@ Doc: https://claude.ai/artifact/KuvWfRVPQLmjmfyzhtzb4r ("Soulgate — A Lore Com
 - Visitar Arinar, materiais, luz, vegetação, água e camada artística opcional documentados em ARINAR.md.
 - Testes sem janela com Godot 4.7.2. Rode teste/validar_encaixes.gd e teste/validar_arinar.gd com -s.
 - No celular confira salto, defesa, corrida, janelas da padaria e da praça. Saves e controles preservados.
+
+== PR #1 DO CODEX JUNTADO + NOME DO PROJETO (14/12/2026) ==
+- Claude revisou o PR #1 (codex/arinar-modelos-e-salto): validar_encaixes, validar_arinar, teste_luta, teste_prologo,
+  teste_treino e teste_arinar OK; fotos do herói e da vila conferidas. Juntado na main.
+- Atenção: a arte extra do Codex (trajes, mosaico rosa.png, jardins.res) NÃO veio no repositório; o jogo usa os
+  modelos e o piso originais quando ela falta (ARINAR.md explica como gerar).
+- A tela inicial voltou a ter um 2º botão ("Visitar Arinar", passeio sem herói). O dono tinha pedido só "Jogar":
+  perguntar se fica.
+- Nome do projeto no Godot: "Soulgate Claudegpt" (project.godot, config/name).

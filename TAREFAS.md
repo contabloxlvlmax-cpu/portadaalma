@@ -6,4 +6,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Quem | Tarefa | Arquivos principais | Estado |
 |---|---|---|---|
 | Claude | Modelo novo do protagonista com esqueleto próprio | `modelos/heroi.glb`, `aventura/heroi.gd`, `aventura/reencaixe.gd` | feito |
-| Codex | Arinar, janelas, feira e encaixe do herói | `aventura/arinar.gd`, `aventura/heroi.gd`, arte e testes | PR aberto |
+| Codex | Arinar, janelas, feira e encaixe do herói | `aventura/arinar.gd`, `aventura/heroi.gd`, arte e testes | feito (PR #1 juntado) |
