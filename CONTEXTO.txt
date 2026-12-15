@@ -1716,3 +1716,7 @@ Fotos de teste: use --rendering-driver vulkan (igual ao celular). No opengl3 o c
 Teste: teste/teste_estrada.tscn (SHOTS=pasta, SO_FOTO=nome, SAIDA=1, CENA=res://... para foto de outra cena). GERAR_GRAMA=1 refaz estrada_grama.bin.
 Ideias de lore para a área (a decidir com o usuário): fazenda da família que fugiu dos javalis corrompidos, a torre
   da antiga guarda de Valtheria (quem mantém a bandeira?), o mercador no acampamento (loja + boatos de Aurelle e do Vau).
+
+
+15/12/2026 — Lanterna de ritual (Codex)
+modelos/lanterna_ritual.gltf é uma peça avulsa de 38 cm para ver de perto. Papel âmbar e ouro em um material sem iluminação. Para testar, abra o modelo em uma cena vazia e gire a câmera. Importação validada no Godot 4.7.2.
