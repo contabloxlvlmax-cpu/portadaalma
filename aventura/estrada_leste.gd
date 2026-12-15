@@ -163,6 +163,7 @@ func _zona_aqui(_h: Vector3, _atual: String) -> String:
 
 # ---------------------------------------------------------------- fogueira, bandeira, placas, pássaros
 func _extras() -> void:
+	preload("res://aventura/detalhes_estrada.gd").new().montar(self, info, plano["platos"], pas_moinho)
 	_placas()
 	_fogueira()
 	_bandeira()
@@ -332,7 +333,12 @@ void fragment() {
 	if (UV.x > 0.86 + dente * 0.12 - abs(fract(UV.y * 9.0) - 0.5) * 0.18) { discard; }
 	if (UV.x > 0.45 && h(floor(UV * vec2(14.0, 7.0))) > 0.965) { discard; }   // furinhos
 	float dobra = 0.85 + 0.15 * sin(UV.x * 7.0 - TIME * 4.2);
-	ALBEDO = cor * dobra * (0.9 + 0.1 * h(floor(UV * 40.0)));
+	// Bordado de sol em losango, aproveitando o tecido da bandeira.
+	vec2 centro = abs((UV - vec2(0.35, 0.5)) * vec2(1.84, 1.0));
+	float losango = centro.x + centro.y;
+	float bordado = step(abs(losango - 0.25), 0.028) + step(losango, 0.1);
+	bordado = max(bordado, step(abs(centro.y - 0.43), 0.014));
+	ALBEDO = mix(cor, vec3(1.0, 0.62, 0.19), bordado) * dobra * (0.9 + 0.1 * h(floor(UV * 40.0)));
 	ROUGHNESS = 0.95;
 	BACKLIGHT = vec3(0.35, 0.05, 0.03);
 }
