@@ -1716,3 +1716,16 @@ Fotos de teste: use --rendering-driver vulkan (igual ao celular). No opengl3 o c
 Teste: teste/teste_estrada.tscn (SHOTS=pasta, SO_FOTO=nome, SAIDA=1, CENA=res://... para foto de outra cena). GERAR_GRAMA=1 refaz estrada_grama.bin.
 Ideias de lore para a área (a decidir com o usuário): fazenda da família que fugiu dos javalis corrompidos, a torre
   da antiga guarda de Valtheria (quem mantém a bandeira?), o mercador no acampamento (loja + boatos de Aurelle e do Vau).
+
+
+15/12/2026 — Lanterna de ritual (Codex)
+modelos/lanterna_ritual.gltf é uma peça avulsa de 38 cm para ver de perto. Papel âmbar e ouro em um material sem iluminação. Para testar, abra o modelo em uma cena vazia e gire a câmera. Importação validada no Godot 4.7.2.
+
+15/12/2026 — Festa de Arinar e ADM (Codex)
+aventura/prologo.gd usa modelos/lanterna_ritual.gltf (mesmo arquivo do PR 2) na praça, no rio e na despedida. Retirado o portão físico, mantendo a marca da missão. A câmera só aguarda a animação se ainda estiver rodando.
+aventura/hud.gd ganhou Opções > ADM • Missões. Completar dá a recompensa e segue a história. Escolher uma missão inicia seu primeiro objetivo e grava no personagem atual. aventura/guilda.gd preserva o kit ao repetir o começo.
+Teste no celular: escolha A Noite das Lanternas, veja a praça, passe pela ponte e demore 9 segundos na despedida da Nina. Depois confira o controle da câmera, o objetivo do Bóris e a recarga do save.
+
+15/12/2026 — Estrada do Leste, detalhes do caminho (Codex)
+aventura/estrada_leste.gd monta aventura/detalhes_estrada.gd em _extras e usa o próprio tecido da bandeira para desenhar o bordado. Lampiões nas pontas da ponte, feixes de trigo junto à fazenda, lona nas pás, flores, hera, manta e jarros. As 15 malhas compartilham um material, com alcance por trecho e sem sombras ou luzes extras.
+Como testar: saia de Arinar depois do prólogo. Cruze a ponte, observe as pás girando e confira o chão junto à fogueira e a torre pelo oeste. Compare o FPS na ponte e no acampamento com os mesmos ajustes gráficos.

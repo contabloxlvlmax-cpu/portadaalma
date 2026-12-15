@@ -1164,6 +1164,7 @@ func _mostrar_aba() -> void:
 		"bestiario": _aba_bestiario()
 		"controle": _aba_controle()
 		"pc": _aba_pc()
+		"adm": _aba_adm()
 		"som": _aba_som()
 		_: _aba_opcoes()
 	_focar_no_menu.call_deferred()
@@ -2003,6 +2004,68 @@ func _aba_som() -> void:
 		_mostrar_aba()))
 
 
+func _aba_adm() -> void:
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 12)
+	conteudo.add_child(lista)
+	_titulo_aba(lista, "ADM • Missões")
+	lista.add_child(_rotulo("A mudança será salva no personagem atual.", 23))
+	var atual: Dictionary = estado.missao_atual()
+	if not atual.is_empty():
+		var texto := "Completar agora • " + str(atual["nome"])
+		lista.add_child(_botao_texto(texto, "icone_missao", _confirmar_adm.bind(estado.missao, true)))
+	lista.add_child(_rotulo("Ir direto ao início de uma missão", 24))
+	for i in estado.missoes.size():
+		var nome := str(estado.missoes[i]["nome"])
+		lista.add_child(_botao_texto(nome, "icone_missao", _confirmar_adm.bind(i, false)))
+	lista.add_child(_botao_texto("Voltar às opções", "icone_continuar", abrir_menu.bind("opcoes")))
+
+
+func _confirmar_adm(indice: int, concluir: bool) -> void:
+	for filho in conteudo.get_children():
+		filho.queue_free()
+	rolagem_menu.scroll_vertical = 0
+	var acao := "Completar " if concluir else "Recomeçar em "
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 12)
+	conteudo.add_child(lista)
+	_titulo_aba(lista, acao + str(estado.missoes[indice]["nome"]) + "?")
+	var aviso := "Você receberá a recompensa." if concluir else "O objetivo atual será substituído. O salto não dá recompensas."
+	lista.add_child(_rotulo(aviso, 23))
+	lista.add_child(_botao_texto("Cancelar", "icone_continuar", _mostrar_aba))
+	lista.add_child(_botao_texto("Confirmar e salvar", "icone_salvar", _aplicar_adm.bind(indice, concluir)))
+	_focar_no_menu.call_deferred()
+
+
+func _aplicar_adm(indice: int, concluir: bool) -> void:
+	if _indo or not menu.visible or (concluir and indice != estado.missao):
+		return
+	var destino: int = indice + 1 if concluir else indice
+	var cena := "res://aventura/arinar.tscn"
+	if destino == 0:
+		cena = "res://aventura/guilda.tscn"
+		estado.marcos.erase("acordou")
+	else:
+		estado.marcos["acordou"] = true
+		if not estado.tem_kit():
+			estado.receber_kit()
+		estado.marcos["kit"] = true
+	var partida: bool = destino >= estado.missoes.size() or estado.missoes[destino]["id"] == "partida"
+	var ver_cripta: bool = concluir and estado.missoes[indice].has("depois")
+	estado.marcos["cripta"] = partida and not ver_cripta
+	estado.marcos["cabo_juramento"] = partida and not ver_cripta
+	if concluir:
+		var feita: Dictionary = estado.concluir_missao()
+		ganhar(int(feita.get("xp", 0)), int(feita.get("ouro", 0)))
+		cena = str(feita.get("depois", cena))
+	else:
+		estado.missao = destino
+	if destino < estado.missoes.size():
+		estado.aceitar_missao()
+	fechar_menu()
+	ir_para(cena)
+
+
 func _aba_opcoes() -> void:
 	var centro := CenterContainer.new()
 	centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2016,6 +2079,9 @@ func _aba_opcoes() -> void:
 	v.add_child(t)
 	v.add_child(_botao_texto("Continuar", "icone_continuar", fechar_menu))
 	if estado != null:
+		v.add_child(_botao_texto("ADM • Missões", "icone_missao", func():
+			aba_atual = "adm"
+			_mostrar_aba()))
 		v.add_child(_botao_texto("Salvar o jogo", "icone_salvar", func():
 			estado.salvar()
 			fechar_menu()
