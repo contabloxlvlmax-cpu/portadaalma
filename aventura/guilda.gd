@@ -40,7 +40,7 @@ const MIRTES_POS := Vector2(11.75, 4.9)     # ao lado do Quadro de Missões (o q
 const QUADRO_POS := Vector2(13.5, 3.95)     # na frente do quadro
 const Quarto := preload("res://aventura/quarto.gd")
 const CAMA_POS := Quarto.CAMA
-const AO_LADO := Vector3(8.59, 3.09, 5.48)
+const AO_LADO := Quarto.SUBIDA + Vector3(8.59, 3.09, 5.48)
 
 
 func _ready() -> void:
@@ -492,15 +492,22 @@ func _missoes() -> void:
 # A grade do salão representa só o térreo. Conduz até o pé da escada antes de usá-la.
 func _descer_mezanino(pos: Vector3) -> PackedVector3Array:
 	var trecho := PackedVector3Array()
-	if pos.y < 0.15 or pos.x > 13.1 or pos.z > 11.6:
-		return trecho
-	if pos.z > 9.1 and pos.x > 5.0:
+	if pos.y < 0.15 or pos.x > 19.1 or pos.z > 11.6 or (pos.x > 5 and pos.y < 2.9):
 		return trecho
 	var pontos := [pos]
-	if pos.z <= 7.1 or pos.x > 5.0:
-		if pos.x > 9.2 or pos.z > 7.1:
-			pontos.append(Vector3(8.55, 3, 5.63))
-		pontos.append(Vector3(4.05, 3, 5.65))
+	if pos.y > 5.9 and (pos.x >= 11 or absf(pos.z-6) > 0.9):
+		if pos.x < 11.65:
+			# Contorna o guarda-corpo antes de entrar na escada.
+			pontos.append(Vector3(12,6.3,pos.z))
+		if pos.x > 15.2:
+			pontos.append(Vector3(14.6,6.3,6.02))
+		pontos.append(Vector3(12,6.3,6))
+		pontos.append(Vector3(11,6.3,6))
+	if pos.x > 5 or pos.z < 7:
+		if pos.x > 5:
+			pontos.append(Vector3(5,3,6))
+		pontos.append(Vector3(4,3,6))
+		pontos.append(Vector3(4,3,7))
 	pontos.append(Vector3(4.05, 0, 12.35))
 	for i in range(1, pontos.size()):
 		var inicio: Vector3 = pontos[i-1]
@@ -616,11 +623,11 @@ func _prologo_acordar() -> void:
 	var abertura := Camera3D.new()
 	add_child(abertura)
 	abertura.fov = 52
-	abertura.global_position = Vector3(7.52, 5.51, 7.75)
-	abertura.look_at(Vector3(10.72, 4.06, 4.74))
+	abertura.global_position = Quarto.SUBIDA + Vector3(7.52, 5.51, 7.75)
+	abertura.look_at(Quarto.SUBIDA + Vector3(10.72, 4.06, 4.74))
 	abertura.current = true
 	var aproximar := abertura.create_tween()
-	aproximar.tween_property(abertura, "position", Vector3(8.47, 5.12, 6.67), 8.5).set_trans(Tween.TRANS_SINE)
+	aproximar.tween_property(abertura, "position", Quarto.SUBIDA + Vector3(8.47, 5.12, 6.67), 8.5).set_trans(Tween.TRANS_SINE)
 	var zzz := Label3D.new()
 	zzz.text = "z z Z"
 	zzz.font_size = 64
