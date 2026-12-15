@@ -15,6 +15,7 @@
 
 ## O que já está no jogo
 
+- **A Noite das Lanternas** começa à tarde. Carlota pede cinco lanternas, o pavio levado pela galinha e a cesta da padaria. Depois de falar com ela, Thalion espera no banco da praça até as 20h.
 - **Prólogo inteiro em Arinar** (`aventura/prologo.gd`, `data/missoes.json`): Acordar, Javalis, Aparo (com Roderic),
   Noite das Lanternas, Noite em Chamas (Carrasco de Cinzas, Roderic ferido, fúria do Thalion), Cripta dos Guardiões
   (cabo da Juramento, `aventura/cripta.gd`), Partida ao amanhecer, "Fim do Prólogo" e "Ato 1: O Coração da Vida — em breve".

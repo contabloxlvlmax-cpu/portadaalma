@@ -19,7 +19,7 @@ const NINA_RIO := Vector2(49.5, 137.0)
 const NOMES_PAREDE := ["Tobias, o pescador", "Ana Rosa", "Severino", "Lia das Cabras", "Joaquim Ferreiro",
 	"Teo", "Mariana", "Velho Abílio", "Clara", "Dito", "Rosa da Ponte", "Gaspar", "Benedita"]
 const CASAS_FOGO := [3, 4, 5, 13, 11, 1]
-const ALVO_NOITE := 21.3
+const ALVO_NOITE := 20.0
 
 var vila: Node3D
 var estado: RefCounted
@@ -80,6 +80,11 @@ func _process(delta: float) -> void:
 	if _hora_trava >= 0.0 and vila.ciclo:
 		vila.ciclo.hora = _hora_trava
 	_atualizar_fase(false)
+	if fase == "lanternas" and estado.missao_estado == 0 and not _anoitecendo:
+		if estado.missao_prog != _montado:
+			_preparar_praca()
+		if is_instance_valid(_ave) and _ave.visible:
+			vila.missoes._mexer_galinha(_ave, 1.0, delta)
 	if fase == "chamas" and vila.env:
 		vila.env.fog_light_color = Color(0.62, 0.24, 0.12)
 		vila.env.ambient_light_color = vila.env.ambient_light_color.lerp(Color(0.7, 0.35, 0.25), 0.5)
@@ -113,8 +118,16 @@ func _montar_fase() -> void:
 	_fogos.clear()
 	match fase:
 		"lanternas":
-			_trava_hora(ALVO_NOITE)
-			_festa()
+			if estado.missao_estado == 0:
+				_mostrar_extra("Anciã Mirtes", vila.porta_guilda + vila.porta_normal * 1.2 + vila.porta_normal.orthogonal() * 1.6, vila.porta_guilda + vila.porta_normal * 4.0)
+				vila.ciclo.preparando_festa = true
+				vila.ciclo.hora = 15.5
+				vila.ciclo.aplicar()
+				_por("Dona Carlota", 55, 55.2, PRACA)
+			else:
+				_trava_hora(ALVO_NOITE)
+				_preparar_praca(true)
+				_festa()
 		"chamas":
 			_trava_hora(22.4)
 			_incendio()
@@ -129,6 +142,8 @@ func _montar_fase() -> void:
 
 func _trava_hora(h: float) -> void:
 	_hora_trava = h
+	if vila.ciclo:
+		vila.ciclo.preparando_festa = false
 	if vila.ciclo:
 		vila.ciclo.hora = h
 		if vila.ciclo.has_method("atualizar_agora"):
@@ -399,7 +414,7 @@ func _animar(nome: String, a: String) -> void:
 
 
 # ================================================================ NOITE DAS LANTERNAS
-func _festa() -> void:
+func _chegada() -> void:
 	# moradores na praça (em roda, olhando para a fonte), a Nina na beira do rio
 	var roda := {"Dona Carlota": [55.0, 55.2], "Bóris, o Queijeiro": [64.2, 56.6], "Anselmo, o Padeiro": [66.6, 63.5],
 		"Ilma, a Tecelã": [61.5, 70.6], "Dalva, a Feirante": [52.4, 69.0], "Anita": [51.0, 57.6],
@@ -420,6 +435,14 @@ func _festa() -> void:
 		"Clone Orlan": "Eu sou o Orlan original. O outro é que é o clone. Pode anotar.",
 		"Guarda Roderic": "Vá para a festa, novato. Eu fico de olho na estrada. Alguém tem que ficar.",
 	}
+
+
+func _festa() -> void:
+	_chegada()
+	_sons_e_luzes()
+
+
+func _sons_e_luzes() -> void:
 	# burburinho da festa vindo da praça (some longe dela)
 	if ResourceLoader.exists("res://aventura/sons/amb_festa.ogg"):
 		var som := AudioStreamPlayer3D.new()
@@ -1170,3 +1193,169 @@ func _textura_brilho() -> Texture2D:
 			var a := clampf(1.0 - d, 0.0, 1.0)
 			img.set_pixel(x, y, Color(1, 1, 1, a * a))
 	return ImageTexture.create_from_image(img)
+
+
+var _montado := -1
+var _anoitecendo := false
+var _ave: Node3D
+var _preparo: Node3D
+var _pontos := {}
+var _papeis: Array[Node3D] = []
+
+func _chao(p: Vector2) -> Vector3:
+	return Vector3(p.x, vila.altura(p.x, p.y), p.y)
+
+
+func _madeira(pos: Vector3, tamanho: Vector3) -> MeshInstance3D:
+	var no := MeshInstance3D.new()
+	var caixa := BoxMesh.new()
+	caixa.size = tamanho
+	no.mesh = caixa
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("874b29")
+	no.material_override = mat
+	no.position = pos
+	_preparo.add_child(no)
+	return no
+
+
+func _preparar_praca(noite := false) -> void:
+	_montado = estado.missao_prog
+	if noite:
+		_montado = estado.AJUDANDO | estado.POSTES | estado.PAVIO | estado.CESTA | estado.MESA
+	if _preparo:
+		_preparo.queue_free()
+	_preparo = Node3D.new()
+	_no_fase.add_child(_preparo)
+	_pontos.clear()
+	_papeis.clear()
+	_ave = null
+	if not (_montado & estado.AJUDANDO):
+		return
+	var apagada := StandardMaterial3D.new()
+	apagada.albedo_color = Color("ba6a37")
+	for i in 5:
+		var p := _chao(PRACA + Vector2.RIGHT.rotated(i * TAU / 5.0) * 9.0)
+		_madeira(p + Vector3.UP * 1.55, Vector3(0.14, 3.1, 0.14))
+		_madeira(p + Vector3.UP * 3, Vector3(0.8, 0.12, 0.12))
+		if (_montado & estado.POSTES) == estado.POSTES:
+			var proximo := _chao(PRACA + Vector2.RIGHT.rotated((i + 1) * TAU / 5.0) * 9.0)
+			var corda := _madeira((p + proximo) / 2 + Vector3.UP * 3, Vector3(0.035, 0.035, p.distance_to(proximo)))
+			corda.look_at(proximo + Vector3.UP * 3)
+		if _montado & (1 << i):
+			var papel := _lanterna_papel(Color.ORANGE, 0.28)
+			_preparo.add_child(papel)
+			papel.position = p + Vector3(0.33, 2.66, 0)
+			if noite:
+				continue
+			for m in papel.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = apagada
+			papel.get_child(1).hide()
+			_papeis.append(papel)
+		else:
+			_pontos[1 << i] = [p, "Pendurar"]
+	if not (_montado & estado.PAVIO):
+		_ave = vila.missoes._galinha()
+		_preparo.add_child(_ave)
+		_ave.position = _chao(Vector2(52, 64))
+		_ave.set_meta("casa", _ave.position)
+		var rolo := MeshInstance3D.new()
+		var fio := CylinderMesh.new()
+		fio.top_radius = 0.07
+		fio.bottom_radius = 0.07
+		fio.height = 0.25
+		rolo.mesh = fio
+		rolo.rotation.z = PI / 2
+		rolo.position = Vector3(0, 0.49, 0.34)
+		_ave.get_child(0).add_child(rolo)
+		_pontos[estado.PAVIO] = [_ave.position, "Pegar galinha"]
+	var mesa := _chao(Vector2(61, 68))
+	var padaria := _chao(PADARIA_PORTA)
+	if not (_montado & estado.CESTA):
+		_pontos[estado.CESTA] = [padaria, "Buscar cesta"]
+	elif not (_montado & estado.MESA):
+		_pontos[estado.MESA] = [mesa, "Entregar cesta"]
+	if _montado & estado.CESTA:
+		_assento(mesa, 0.85)
+	if not (_montado & estado.CESTA) or _montado & estado.MESA:
+		var base := mesa + Vector3.UP * 0.94 if _montado & estado.MESA else padaria
+		_madeira(base + Vector3.UP * 0.14, Vector3(0.65, 0.28, 0.44))
+		for i in 3:
+			var pao := _madeira(base + Vector3((i - 1) * 0.2, 0.32, 0), Vector3(0.18, 0.13, 0.31))
+			pao.material_override.albedo_color = Color("efad50")
+	var banco := _chao(Vector2(56, 68))
+	if _montado & estado.PAVIO:
+		_assento(banco, 0.46)
+	if _montado & estado.BANCO:
+		_pontos[estado.BANCO] = [banco, "Esperar a noite"]
+
+
+func _assento(p: Vector3, altura: float) -> void:
+	_madeira(p + Vector3.UP * altura, Vector3(2, 0.14, altura))
+	for lado in [-0.76, 0.76]:
+		_madeira(p + Vector3(lado, altura / 2, 0), Vector3(0.16, altura, altura * 0.8))
+
+
+func interagir_festa(h: Vector3) -> bool:
+	if fase != "lanternas" or estado.missao_estado != 0 or _anoitecendo:
+		return false
+	if _montado != estado.missao_prog:
+		_preparar_praca()
+	if _ave:
+		_pontos[estado.PAVIO][0] = _ave.position
+	for chave in _pontos:
+		if h.distance_to(_pontos[chave][0]) < 2.0:
+			hud.mostrar_interacao(_pontos[chave][1], _usar_preparo.bind(chave))
+			return true
+	return false
+
+
+func _usar_preparo(chave: int) -> void:
+	if _anoitecendo or not _pontos.has(chave) or heroi.global_position.distance_to(_pontos[chave][0]) > 2.2:
+		return
+	hud.esconder_interacao()
+	if chave == estado.BANCO:
+		_por_do_sol()
+		return
+	estado.missao_prog |= chave
+	estado.salvar()
+	estado.mudou.emit()
+	hud._atualizar_textos()
+	_preparar_praca()
+	if chave == estado.PAVIO:
+		_falar_rapido("Carlota", "Essa aí já queria botar ovo à luz de vela!")
+	elif chave == estado.CESTA:
+		_falar_rapido("Anselmo", "Leve à mesa ao sul da fonte. Eu contei os pães!")
+	elif chave == estado.MESA:
+		_falar_rapido("Carlota", "Chegaram todos? Até o que você escondeu?")
+	else:
+		_falar_rapido("Carlota", "Mais alto! O Bento é comprido!" if _papeis.size() < 5 else "Cinco! Agora até o Bento passa!")
+
+
+func _por_do_sol() -> void:
+	_anoitecendo = true
+	vila.missoes.ocupado = true
+	hud.cena_iniciar()
+	var centro := _chao(PRACA)
+	_camera_cena(centro + Vector3(0, 3, 14), centro, 64)
+	var subida := create_tween()
+	subida.tween_property(_cam, "global_position", centro + Vector3(0, 12, 17), 3.5)
+	vila.ciclo.preparando_festa = false
+	vila.ciclo.pular_para(ALVO_NOITE, 3.5)
+	while subida.is_running():
+		_cam.look_at(centro)
+		await get_tree().process_frame
+	_trava_hora(ALVO_NOITE)
+	_chegada()
+	for papel in _papeis:
+		for m in papel.find_children("*", "MeshInstance3D", true, false):
+			m.material_override = null
+		papel.get_child(1).show()
+		await get_tree().create_timer(0.38).timeout
+	_sons_e_luzes()
+	_fim_camera()
+	estado.avancar_passo()
+	hud.cena_terminar()
+	vila.missoes.ocupado = false
+	_anoitecendo = false
+	hud._atualizar_textos()

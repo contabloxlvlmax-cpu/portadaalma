@@ -232,7 +232,7 @@
 				},
 				{
 					"q": "Anciã Mirtes",
-					"t": "Vá para a praça. A Carlota está precisando de braço... e de alguém que aguente ouvir ela falar."
+					"t": "Hoje à noite a vila acende as lanternas pelos que se foram. A Carlota está sozinha com tudo. Vai lá ajudar."
 				},
 				{
 					"q": "Anciã Mirtes",
@@ -248,24 +248,15 @@
 					"tipo": "falar",
 					"quem": "Dona Carlota",
 					"obj": "Ajude a Dona Carlota com a festa, na praça",
-					"ganha": "Lanterna de Passagem",
+					"preparar": true,
 					"fala": [
-						{
-							"q": "Dona Carlota",
-							"t": "Thalion! Graças às Lanternas! Segura aqui. Não, ali. Isso! Não, do outro lado!"
-						},
-						{
-							"q": "Dona Carlota",
-							"t": "O Bento queria fazer a sopa da festa. Eu escondi as panelas. Às vezes salvar a vila é só isso."
-						},
-						{
-							"q": "Dona Carlota",
-							"t": "Pronto. Essa é a sua Lanterna de Passagem. Pensa no nome de quem você quer lembrar e solta no rio."
-						},
-						{
-							"q": "Dona Carlota",
-							"t": "Mas antes passa na Parede dos Nomes, ali na beira da praça. É costume ler os nomes do ano."
-						}
+						{"q": "Dona Carlota", "t": "Thalion! Segura aqui. Não, ali! Ai, cadê o pavio? A galinha levou o rolo!"},
+						{"q": "Dona Carlota", "t": "Pegue a galinha, pendure cinco lanternas nos postes da praça e traga a cesta do Anselmo da padaria até a mesa."},
+						{"q": "Dona Carlota", "t": "Pode começar por onde quiser. Só não deixe o Bento perto do pão de mel!"}
+					],
+					"volta": [
+						{"q": "Dona Carlota", "t": "Essa é sua Lanterna de Passagem. Quando a festa começar, leia a Parede dos Nomes antes de ir ao rio."},
+						{"q": "Dona Carlota", "t": "Pronto! Agora é só esperar escurecer. Descansa um pouco, menino."}
 					]
 				},
 				{

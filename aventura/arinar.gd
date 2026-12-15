@@ -1794,6 +1794,9 @@ var _falando_com := ""
 func _conversas(h: Vector3) -> void:
 	if missoes == null or missoes.ocupado or hud.dialogo.ativo or heroi.em_cena:
 		return
+	if prologo and prologo.interagir_festa(h):
+		_falando_com = "preparativos"
+		return
 	var perto := ""
 	var dist := 2.4
 	for nome in npcs:
