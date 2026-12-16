@@ -53,6 +53,7 @@ func _ready() -> void:
 	cam.far = 1500.0
 	add_child(cam)
 	_tela()
+	_montar_idiomas()
 	_musica()
 	var vp := get_viewport()
 	_escala_antes = vp.scaling_3d_scale
@@ -143,6 +144,10 @@ func _pose_capa() -> void:
 
 # toque/clique em qualquer lugar da capa: mergulha na vila
 func _input(ev: InputEvent) -> void:
+	if idiomas and idiomas.visible:
+		return
+	if engrenagem and (ev is InputEventScreenTouch or ev is InputEventMouseButton) and engrenagem.get_global_rect().has_point(ev.position):
+		return
 	if fase not in ["preparando", "capa"]:
 		return
 	var tocou: bool = (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed) \
@@ -359,6 +364,7 @@ func _carregar(cena: String) -> void:
 	if _indo != "":
 		return
 	_indo = cena
+	engrenagem.hide()
 	# devolve a qualidade normal para o jogo
 	Engine.max_fps = _fps_antes
 	get_viewport().scaling_3d_scale = _escala_antes
@@ -459,3 +465,44 @@ static func _liberar_casas(arvore: SceneTree) -> void:
 	while ResourceLoader.load_threaded_get_status(CASAS) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await arvore.process_frame
 	ResourceLoader.load_threaded_get(CASAS)
+
+
+var engrenagem: Button
+var idiomas: ColorRect
+
+func _montar_idiomas() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 40
+	add_child(camada)
+	engrenagem = Button.new()
+	camada.add_child(engrenagem)
+	engrenagem.icon = preload("res://aventura/interface/icone_opcoes.png")
+	engrenagem.expand_icon = true
+	engrenagem.tooltip_text = "Configurações"
+	engrenagem.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	engrenagem.offset_left = -102
+	engrenagem.offset_right = -22
+	engrenagem.offset_top = 18
+	engrenagem.offset_bottom = 98
+	idiomas = ColorRect.new()
+	camada.add_child(idiomas)
+	idiomas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	idiomas.color = Color(0.02,0.015,0.01,0.93)
+	var centro := CenterContainer.new()
+	idiomas.add_child(centro)
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var lista := VBoxContainer.new()
+	centro.add_child(lista)
+	lista.add_theme_constant_override("separation",12)
+	lista.add_child(_rotulo("Idioma",32,Color("ffdfac"),fonte))
+	var nomes := ["Português (Brasil)","English","Español"]
+	for i in nomes.size():
+		lista.add_child(_botao(nomes[i],_trocar_idioma.bind(Idiomas.CODIGOS[i])))
+	lista.add_child(_botao("Voltar",idiomas.hide))
+	idiomas.hide()
+	engrenagem.pressed.connect(idiomas.show)
+
+
+func _trocar_idioma(codigo: String) -> void:
+	Idiomas.escolher(codigo)
+	idiomas.hide()

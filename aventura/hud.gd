@@ -179,7 +179,7 @@ func _estilo(cor_mod := Color.WHITE, margem := 22) -> StyleBoxTexture:
 
 func _botao_texto(texto: String, icone: String, acao: Callable, altura := 64) -> Button:
 	var b := Button.new()
-	b.text = "  " + texto
+	b.text = "  " + tr(texto)
 	if icone != "":
 		b.icon = load(UI + icone + ".png")
 	b.add_theme_constant_override("icon_max_width", 32)
@@ -1550,7 +1550,7 @@ func _aba_missao() -> void:
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.custom_minimum_size = Vector2(1000, 0)
 	v.add_child(t)
-	v.add_child(_rotulo("Objetivo: " + estado.texto_objetivo(), 24, Color(0.6, 0.92, 1.0), false, 0))
+	v.add_child(_rotulo(tr("Objetivo: ") + estado.texto_objetivo(), 24, Color(0.6, 0.92, 1.0), false, 0))
 	var rec := HBoxContainer.new()
 	rec.add_theme_constant_override("separation", 10)
 	rec.add_child(_rotulo("Recompensa:", 22, Color(0.85, 0.8, 0.72), false, 0))

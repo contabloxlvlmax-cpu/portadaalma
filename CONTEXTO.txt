@@ -1819,3 +1819,6 @@ Testes sem tela no Godot 4.8 passaram em teste_prologo_lore e teste_estrada com 
 16/12/2026 — Vídeo na saída da Guilda
 Em meteoros.gd e prologo.gd a corrida termina antes de recolocar Thalion fora da porta. chuva_arinar.ogv usa a vila de Arinar renderizada no Blender, com seis impactos e áudio do jogo. São 5 s com o 3D desligado, sem corte para o chefe. Pular e o fim normal devolvem câmera, modelo e controles com as mesmas seis casas destruídas.
 No Godot 4.8 sem tela, rode teste/teste_prologo_lore.tscn com RETOMAR_SINO=1 e repita com PULAR_VIDEO=1 para simular o toque. Use uma pasta de dados de teste, pois esse teste apaga o save local. Conferir no APK o som, a fluidez e o botão Pular.
+
+16/12/2026 — Idiomas em prévia
+A engrenagem em inicio.gd troca o idioma via idiomas.gd e grava a preferência em idioma.cfg, fora do save. Traduções em data/idiomas.json para as seis missões, abertura e parte da interface. Restam falas opcionais, itens e menus. A capa continua fora do jogo. Testes de idiomas, abertura e prólogo passaram no Godot 4.8 sem janela, com aviso de recursos ao sair do prólogo. Falta testar no Android.
