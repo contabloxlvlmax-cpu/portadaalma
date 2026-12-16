@@ -119,6 +119,10 @@ func _ready() -> void:
 	NG = int(plano["n"])
 	AGUA = float(plano["agua"])
 	alturas = FileAccess.get_file_as_bytes(_arq("_altura.bin")).to_float32_array()
+	if alturas.size() < NG * NG:
+		# 15/12: no APK os arquivos .bin só vão junto se o filtro da exportação pedir (senão a vila fica sem chão)
+		push_error("Faltam os arquivos .bin no APK. Na exportação, aba Recursos, em 'Filtros para exportar arquivos que não são recursos', escreva: *.bin, *.json, *.txt")
+		alturas.resize(NG * NG)
 	# troca para versões mais simples das malhas mais cedo (longe da câmera): bem mais leve no celular
 	get_viewport().mesh_lod_threshold = 4.0
 	if voo_abertura:
