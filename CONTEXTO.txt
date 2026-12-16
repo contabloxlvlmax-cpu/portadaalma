@@ -1822,3 +1822,7 @@ No Godot 4.8 sem tela, rode teste/teste_prologo_lore.tscn com RETOMAR_SINO=1 e r
 
 16/12/2026 — Idiomas em prévia
 A engrenagem em inicio.gd troca o idioma via idiomas.gd e grava a preferência em idioma.cfg, fora do save. Traduções em data/idiomas.json para as seis missões, abertura e parte da interface. Restam falas opcionais, itens e menus. A capa continua fora do jogo. Testes de idiomas, abertura e prólogo passaram no Godot 4.8 sem janela, com aviso de recursos ao sair do prólogo. Falta testar no Android.
+
+16/12/2026 — Clareira e revisão de idiomas
+inicio.gd usa interface/clareira.webp com chama.gdshader só no fogo. Saiu a carga da vila antes de Jogar. A abertura narrativa continua depois de Jogar. Catálogo ampliado para 826 entradas em inglês e espanhol, incluindo conversas, cripta, HUD, itens, treino e opções. Os textos compostos são traduzidos antes de receber números e nomes.
+Testes no Godot 4.8 sem janela com dados isolados passaram em teste_idiomas, teste_inicio_abertura, teste_conversas e teste_prologo_lore. Houve avisos de recursos ao fechar. No Android, conferir a chama, trocar o idioma na engrenagem e testar partida nova e salva. Falta conferir o enquadramento no Vulkan e o APK.

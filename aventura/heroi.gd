@@ -972,7 +972,7 @@ func _tentar_parkour(frente: Vector3, delta: float) -> bool:
 	empurrando += delta
 	if h > ESCALAR:
 		if empurrando > 0.35:
-			_avisar("Alto demais para escalar" if h > 50.0 else "Alto demais para escalar (%s m)" % _m(h))
+			_avisar("Alto demais para escalar" if h > 50.0 else tr("Alto demais para escalar (%s m)") % _m(h))
 		return false
 	# é fino? (poste, mureta) — olha mais para dentro
 	var longe := ponto - n * 0.7
@@ -995,10 +995,10 @@ func _tentar_parkour(frente: Vector3, delta: float) -> bool:
 	if empurrando < 0.15:
 		return false
 	if fino:
-		_avisar("Estreito demais para subir (%s m)" % _m(h))
+		_avisar(tr("Estreito demais para subir (%s m)") % _m(h))
 		return false
 	if sem_espaco:
-		_avisar("Sem espaço em cima: só dá para se pendurar (%s m)" % _m(h))
+		_avisar(tr("Sem espaço em cima: só dá para se pendurar (%s m)") % _m(h))
 		return false
 	_subir(ponto, n, topo, h, "Escalou", 0.25 + h * 0.24)
 	return true
@@ -1024,7 +1024,7 @@ func _subir(ponto: Vector3, n: Vector3, topo: float, h: float, nome: String, tem
 
 func _pular_por_cima(ponto: Vector3, n: Vector3, topo: float, chao: Vector3, h: float) -> void:
 	_comecar_parkour(n)
-	_acao("Pulou por cima %s m" % _m(h))
+	_acao(tr("Pulou por cima %s m") % _m(h))
 	if tem_av:
 		_tocar_av("av_salto_ini", 2.4, 0.06)
 	var sobre := ponto - n * 0.15

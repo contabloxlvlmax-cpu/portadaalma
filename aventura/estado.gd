@@ -435,7 +435,7 @@ func receber_kit() -> Array:
 		nomes.append(str(i["n"]))
 	var np := int(k.get("pocoes", 3))
 	pocoes[0] = int(pocoes[0]) + np
-	nomes.append("%d Poções de Vida" % np)
+	nomes.append(tr("%d Poções de Vida") % np)
 	marcos["kit"] = true
 	calcular()
 	hp = hp_max

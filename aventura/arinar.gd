@@ -1801,7 +1801,7 @@ func guiar_missao() -> void:
 			nome = obj.substr(4)
 			var no: Node3D = npcs.get(nome)
 			if no == null:
-				_mostrar_aviso("%s não está por aqui" % nome)
+				_mostrar_aviso(tr("%s não está por aqui") % nome)
 				return
 			var frente := Vector3(sin(no.rotation.y), 0, cos(no.rotation.y))
 			para = no.global_position + frente * 1.6
@@ -1809,7 +1809,7 @@ func guiar_missao() -> void:
 			nome = obj.substr(6)
 			var lp = _lugar_pos(nome)
 			if lp == null:
-				_mostrar_aviso("Não sei onde fica: " + nome)
+				_mostrar_aviso(tr("Não sei onde fica: ") + nome)
 				return
 			para = lp
 			if nome == "Pasto da Ribeira":
@@ -1827,7 +1827,7 @@ func guiar_missao() -> void:
 					para = Vector3(float(mk[1]), 0.0, float(mk[2]) - 12.0)
 			nome = "Campo de treino"
 	if guia.ir(para, nome, reto):
-		_mostrar_aviso("Indo até: " + nome)
+		_mostrar_aviso(tr("Indo até: ") + tr(nome))
 	else:
 		_mostrar_aviso("Não achei um caminho daqui")
 
@@ -1917,7 +1917,7 @@ func _conversas(h: Vector3) -> void:
 	_falando_com = perto
 	var curto: String = perto.split(",")[0]
 	if missoes.quer_falar(perto):
-		hud.mostrar_interacao("Falar com " + curto, func(): missoes.conversar_com(perto))
+		hud.mostrar_interacao(tr("Falar com ") + tr(curto), func(): missoes.conversar_com(perto))
 	else:
 		hud.mostrar_interacao("Falar", func():
 			missoes.ocupado = true
@@ -1937,14 +1937,14 @@ func _loja(quem: String) -> void:
 	var primeira := true
 	while true:
 		var preco: int = estado.PRECO_POCAO
-		var t := "Poção de vida fresquinha. %d de ouro cada. Quer quantas?" % preco if primeira else "Mais alguma coisa?"
+		var t := tr("Poção de vida fresquinha. %d de ouro cada. Quer quantas?") % preco if primeira else "Mais alguma coisa?"
 		primeira = false
 		var r: int = await hud.dialogo.falar([{"q": quem, "t": t,
-			"op": ["Comprar 1 poção (%d ouro)  ·  você tem %d de ouro" % [preco, estado.ouro], "Só vim conversar", "Até mais"]}])
+			"op": [tr("Comprar 1 poção (%d ouro)  ·  você tem %d de ouro") % [preco, estado.ouro], "Só vim conversar", "Até mais"]}])
 		if r == 0:
 			if estado.comprar_pocao():
 				hud._tocar_som_ui("item", -4.0)
-				hud.mostrar_aviso("+1 Poção de Vida  (agora: %d)" % int(estado.pocoes[0]))
+				hud.mostrar_aviso(tr("+1 Poção de Vida  (agora: %d)") % int(estado.pocoes[0]))
 				hud._atualizar_textos()
 			else:
 				await hud.dialogo.falar([{"q": quem, "t": "Hm. Faltou ouro, rapaz. Remédio bom não é de graça. Volte depois de caçar uns javalis."}])

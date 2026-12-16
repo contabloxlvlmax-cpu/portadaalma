@@ -327,7 +327,7 @@ func _montar_portao() -> void:
 		selos.append([gema, mg, l, pos])
 		# nome do Antigo
 		var nome := Label3D.new()
-		nome.text = "%s\n%s" % [NOMES_SELOS[i], SUB_SELOS[i]]
+		nome.text = "%s\n%s" % [NOMES_SELOS[i], tr(SUB_SELOS[i])]
 		nome.font = fonte
 		nome.font_size = 64
 		nome.pixel_size = 0.0075

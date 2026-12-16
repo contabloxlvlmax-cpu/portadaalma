@@ -32,3 +32,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Espadas e círculos | magia_sombria.gd, abismo.gd, esqueleto.gd, carrasco.gd e teste | feito |
 | Codex | Vídeo dos meteoros | meteoros.gd, prologo.gd, vídeo e teste | feito |
 | Codex | Idiomas em prévia | tradução, configuração e testes | em revisão |
+| Codex | Clareira e revisão de idiomas | inicio.gd e catálogo | em revisão |

@@ -20,22 +20,14 @@ func _process(_d: float) -> bool:
 	var c := current_scene
 	if c == null:
 		return f > 3000
-	# (15/12) capa nova: espera a vila, toca na tela e espera o mergulho até o menu
-	if fase == 0 and c.get("fase") == "preparando" and OS.get_environment("TOQUE_CEDO") != "":
+	if fase == 0 and c.get("fase") == "capa" and f > 2:
+		if DisplayServer.get_name() != "headless":
+			root.get_texture().get_image().save_png("/tmp/menu_capa.png")
 		var toque := InputEventScreenTouch.new()
 		toque.pressed = true
 		toque.position = Vector2(320,180)
 		root.push_input(toque)
-		printerr("TESTE toque durante a carga ", "ok" if c.fase == "menu" and c.bloco_menu.visible else "FALHOU")
-		if c.fase != "menu":
-			quit(1)
-		fase = -1
-		f = 0
-		return false
-	if fase == 0 and c.get("fase") == "capa" and f > 60:
-		if DisplayServer.get_name() != "headless":
-			root.get_texture().get_image().save_png("/tmp/menu_capa.png")
-		c.tocar()
+		assert(c.fase == "menu" and c.bloco_menu.visible)
 		fase = -1
 		f = 0
 		return false
