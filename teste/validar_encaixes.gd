@@ -20,7 +20,7 @@ func executar():
 	h.set_physics_process(false)
 	h.set_process(false)
 	h.trocar_modelo("res://modelos/heroi.glb","res://aventura/modelos/anim/g.glb")
-	exigir(h.espada_kit != null and h.espada_kit.scene_file_path.ends_with("/kit/espada.glb"),"Espada da Mirtes ausente")
+	exigir(h.espada_kit != null and h.espada_kit.scene_file_path == "res://modelos/espada.glb","Espada da Mirtes ausente")
 	exigir(h.escudo.scene_file_path == "res://aventura/modelos/escudo/escudo.gltf","Escudo original ausente")
 	if erros:
 		quit(1)
@@ -70,7 +70,7 @@ func executar():
 				centro+=ponto("Right"+dedo)*0.25
 			var encaixe:Vector3=item.global_transform*item.get_meta("centro_local")
 			exigir(encaixe.distance_to(centro)<0.002,n+" mão fora do pivô")
-			exigir(absf(encaixe.distance_to(h.rastro.ponta.global_position)-1.19)<0.01,n+" alcance do rastro")
+			exigir(absf(encaixe.distance_to(h.rastro.ponta.global_position)-0.843)<0.01,n+" alcance do rastro")
 			exigir(h.rastro.ponta.global_position.y > 0.0,n+" ponta no chão")
 			var braco:=ponto("LeftForeArm")-ponto("LeftHand")
 			exigir(braco.normalized().dot(h.escudo.global_basis.y.normalized())>0.999,n+" eixo do antebraço")

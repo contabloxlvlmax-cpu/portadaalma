@@ -1794,3 +1794,7 @@ Conferir em teste/validar_encaixes.gd (340 poses) e teste_luta, depois observar 
 16/12/2026 — Zoom por pinça (Codex)
 Em aventura/controles.gd e camera.gd, abrir dois dedos na área livre da direita aproxima e fechar afasta. O analógico e os botões ficam independentes. Em guilda.gd, o quarto limita temporariamente a câmera sem apagar a distância escolhida. Em teclado_mouse.gd, = aproxima e - afasta no esquema padrão.
 Teste com teste/teste_pinca.gd, teste_prologo e teste_inicio_abertura. No celular, soltar um dedo durante a pinça e girar a câmera com o outro, depois descer do quarto.
+
+16/12/2026 — Espada clássica (Codex)
+aventura/heroi.gd volta a modelos/espada.glb com escala e encaixe originais e acabamento levemente polido. O modelo dourado continua guardado em aventura/modelos/kit/espada.glb para uso futuro. O escudo não mudou.
+Teste com teste/validar_encaixes.gd (340 poses) e teste_luta. Conferir o kit ao falar com Mirtes.

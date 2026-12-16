@@ -25,3 +25,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Kit inicial da Mirtes | heroi.gd, GLBs e teste de encaixes | feito |
 | Codex | Visual do kit inicial | heroi.gd e validar_encaixes.gd | feito |
 | Codex | Zoom por pinça | camera.gd, controles.gd, teclado_mouse.gd, guilda.gd e teste | feito |
+| Codex | Espada clássica | heroi.gd e validar_encaixes.gd | feito |
