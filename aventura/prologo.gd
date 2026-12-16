@@ -18,8 +18,10 @@ const PADARIA_FORA := Vector2(68.6, 66.0)
 const NINA_RIO := Vector2(49.5, 137.0)
 const NOMES_PAREDE := ["Tobias, o pescador", "Ana Rosa", "Severino", "Lia das Cabras", "Joaquim Ferreiro",
 	"Teo", "Mariana", "Velho Abílio", "Clara", "Dito", "Rosa da Ponte", "Gaspar", "Benedita"]
-const CASAS_FOGO := [3, 4, 5, 13, 11, 1]
 const ALVO_NOITE := 20.0
+
+var ruinas: Node3D
+var gritos: AudioStreamPlayer
 
 var vila: Node3D
 var estado: RefCounted
@@ -48,6 +50,7 @@ var roderic_caiu := false
 var _extras := {}                # moradores criados aqui (Mirtes, Tomás) -> Node3D
 var _maca: MeshInstance3D
 var _tex_brilho: Texture2D
+var _tex_labareda: Texture2D
 
 var _no_fase: Node3D                # tudo o que a fase monta (some quando a fase muda)
 
@@ -84,6 +87,9 @@ func _process(delta: float) -> void:
 			_preparar_praca()
 		if is_instance_valid(_ave) and _ave.visible:
 			vila.missoes._mexer_galinha(_ave, 1.0, delta)
+	if fase == "chamas" and gritos:
+		var volume := -35.0 if hud.dialogo.ativo or roderic_caiu else -24.0
+		gritos.volume_db = move_toward(gritos.volume_db, volume, delta * 28.0)
 	if fase == "chamas" and vila.env:
 		vila.env.fog_light_color = Color(0.62, 0.24, 0.12)
 		vila.env.ambient_light_color = vila.env.ambient_light_color.lerp(Color(0.7, 0.35, 0.25), 0.5)
@@ -107,6 +113,10 @@ func _atualizar_fase(inicio: bool) -> void:
 
 
 func _montar_fase() -> void:
+	if ruinas:
+		ruinas.restaurar()
+		ruinas = null
+		gritos = null
 	lugares.erase("Parede dos Nomes")
 	if _no_fase:
 		_no_fase.queue_free()
@@ -653,19 +663,16 @@ func _incendio() -> void:
 	# céu e névoa avermelhados
 	if vila.env:
 		vila.env.fog_light_color = Color(0.55, 0.22, 0.12)
-	for i in CASAS_FOGO:
-		if i >= vila.info["casas"].size():
-			continue
-		var c: Array = vila.info["casas"][i]
-		var x := float(c[0])
-		var z := float(c[1])
-		var topo: float = float(c[5]) + float(c[2]) * 0.5 + 0.2   # c[5] = topo das paredes (c[7] chão + c[6] parede); + telhado
-		var ang := deg_to_rad(float(c[4]))
-		var eixo := Vector3(sin(ang), 0, cos(ang))       # ao longo do comprimento da casa
-		var comp := float(c[3]) * 0.32
-		for k in [-1.0, 0.0, 1.0]:
-			_no_fase.add_child(_fogo(Vector3(x, topo, z) + eixo * comp * k, 1.0, k == 0.0))
-		var fu := _fumaca(Vector3(x, topo + 2.5, z), 1.8)
+	if not _tex_labareda:
+		_tex_labareda = _labareda()
+	ruinas = preload("res://aventura/ruinas.gd").new()
+	ruinas.name = "Ruinas"
+	_no_fase.add_child(ruinas)
+	for focos in ruinas.montar(vila):
+		_no_fase.add_child(_fogo(focos[0], 0.82, false))
+		_no_fase.add_child(_fogo(focos[1], 1.07, true))
+		_no_fase.add_child(_fogo(focos[2], 1.25, false))
+		var fu := _fumaca(focos[2] + Vector3.UP * 1.45, 1.8)
 		(((fu.mesh as QuadMesh).material) as StandardMaterial3D).disable_fog = true
 		_no_fase.add_child(fu)
 	# brasas no ar pela vila
@@ -693,6 +700,20 @@ func _incendio() -> void:
 		_som_fogo.bus = "Ambiente"
 		_no_fase.add_child(_som_fogo)
 		_som_fogo.play()
+	# Vozes distantes. A pausa entre ondas evita uma repetição contínua.
+	gritos = AudioStreamPlayer.new()
+	gritos.name = "GritosDistantes"
+	gritos.bus = "Ambiente"
+	gritos.stream = load("res://aventura/sons/gritos_arinar.ogg")
+	gritos.volume_db = -34.0
+	_no_fase.add_child(gritos)
+	var intervalo := Timer.new()
+	intervalo.one_shot = true
+	intervalo.wait_time = 12.0
+	gritos.add_child(intervalo)
+	gritos.finished.connect(intervalo.start)
+	intervalo.timeout.connect(gritos.play)
+	gritos.play()
 
 
 func _pessoas_chamas(passo: int) -> void:
@@ -744,12 +765,29 @@ func _abissal_derrotado(_chefe: Node3D) -> void:
 	estado.marcos["abissal_portao_derrotado"] = true
 
 
+# Uma textura pequena compartilhada. A ponta se inclina com o vento.
+func _labareda() -> Texture2D:
+	var img := Image.create(48, 80, false, Image.FORMAT_RGBA8)
+	for y in 80:
+		var v := y / 79.0
+		var centro := 0.5 + (1.0 - v) * (0.15 + 0.09 * sin(v * 9.0))
+		var largura := 0.42 * pow(v, 0.68) * (1.0 - smoothstep(0.68, 1.0, v))
+		for x in 48:
+			var dist := absf(x / 47.0 - centro) / maxf(0.01, largura)
+			var alfa := (1.0 - smoothstep(0.12, 1.0, dist)) * smoothstep(0.0, 0.28, v)
+			img.set_pixel(x, y, Color(1.0, 0.38 + v * 0.6, 0.18 + v * 0.7, alfa * 0.7))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 func _fogo(pos: Vector3, forca: float, com_luz := true) -> Node3D:
 	var raiz := Node3D.new()
 	raiz.position = pos
 	var p := CPUParticles3D.new()
-	p.amount = 32
+	p.amount = 24
 	p.lifetime = 0.8
+	p.preprocess = 0.55
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = Vector3(0.9, 0.2, 0.9) * forca
 	p.direction = Vector3.UP
@@ -770,7 +808,8 @@ func _fogo(pos: Vector3, forca: float, com_luz := true) -> Node3D:
 	g.set_color(g.get_point_count() - 1, Color(0.7, 0.08, 0.02, 0.0))
 	p.color_ramp = g
 	var q := _quad_brilho(Color.WHITE)
-	q.size = Vector2(1.7, 2.9)
+	q.size = Vector2(1.45, 2.85)
+	(q.material as StandardMaterial3D).albedo_texture = _tex_labareda
 	((q.material) as StandardMaterial3D).disable_fog = true
 	p.mesh = q
 	raiz.add_child(p)
@@ -807,6 +846,8 @@ func _fumaca(pos: Vector3, forca: float) -> CPUParticles3D:
 	p.position = pos
 	p.amount = 18
 	p.lifetime = 6.0
+	p.preprocess = 1.6
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 1.0 * forca
 	p.direction = Vector3(0.2, 1, 0)

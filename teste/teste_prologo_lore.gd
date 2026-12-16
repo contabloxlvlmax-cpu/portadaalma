@@ -152,6 +152,12 @@ func _chamas() -> void:
 	var pr = vila.prologo
 	_checar(pr.fase == "chamas", "fase: Noite em Chamas", pr.fase)
 	_checar(pr.find_child("ParedeDosNomes",true,false) == null and not pr.lugares.has("Parede dos Nomes"), "mural removido após a festa", pr.fase)
+	_checar(pr.ruinas != null and pr.ruinas.originais.size() == 6, "seis casas em ruínas", pr.ruinas.originais.size())
+	_checar(pr.gritos.playing and pr.gritos.bus == "Ambiente", "vozes do incêndio", pr.gritos.stream.get_length())
+	_checar(pr._fogos.size() == 6, "uma luz por casa", pr._fogos.size())
+	for casa in pr.ruinas.originais:
+		var m = casa.get_surface_override_material(0)
+		_checar(m is ShaderMaterial and m.shader == pr.ruinas.MATERIAL, "fachada queimada", casa.name)
 	await _foto("c0_incendio")
 	await _ir_lugar("Portão da vila")
 	await _esperar(0.6)
@@ -254,6 +260,7 @@ func _partida() -> void:
 	var pr = vila.prologo
 	_checar(pr.fase == "partida", "fase: Partida", pr.fase)
 	_checar(not vila.ciclo.e_noite(), "amanheceu", vila.ciclo.hora)
+	_checar(pr.gritos == null and pr.ruinas == null, "incêndio e gritos encerrados", pr.fase)
 	await _foto("p0_amanhecer")
 	for quem in ["Dona Carlota", "Nina", "Tomás, o Ferreiro", "Guarda Roderic", "Anciã Mirtes"]:
 		var antes: int = vila.estado.missao_estado

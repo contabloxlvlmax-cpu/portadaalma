@@ -1798,3 +1798,8 @@ Teste com teste/teste_pinca.gd, teste_prologo e teste_inicio_abertura. No celula
 16/12/2026 — Espada clássica (Codex)
 aventura/heroi.gd volta a modelos/espada.glb com escala e encaixe originais e acabamento levemente polido. O modelo dourado continua guardado em aventura/modelos/kit/espada.glb para uso futuro. O escudo não mudou.
 Teste com teste/validar_encaixes.gd (340 poses) e teste_luta. Conferir o kit ao falar com Mirtes.
+
+16/12/2026 — Ruínas na Noite em Chamas (Codex)
+aventura/ruinas.gd e shaders/casa_incendio.gdshader aproveitam as seis malhas da vila, com recortes diferentes nas paredes e telhados, vigas expostas, telhas e pedras em dois lotes. O térreo mantém as colisões. Ao trocar de fase as casas voltam ao normal.
+aventura/prologo.gd posiciona labaredas e fumaça nas aberturas. A gravação CC0 de IENBA está em aventura/sons/gritos_arinar.ogg, com a origem em CREDITOS.txt na mesma pasta. Para substituir, usar OGG sem repetição automática no mesmo caminho. O volume cai durante falas e na cena de Roderic.
+Testar teste/teste_prologo_lore.tscn com perfil isolado. No Android, observar a padaria, a praça e a saída da vila, conferir o som nas falas e o desempenho durante a luta.
