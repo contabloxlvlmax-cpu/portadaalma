@@ -33,3 +33,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Vídeo dos meteoros | meteoros.gd, prologo.gd, vídeo e teste | feito |
 | Codex | Idiomas em prévia | tradução, configuração e testes | em revisão |
 | Codex | Clareira e revisão de idiomas | inicio.gd e catálogo | em revisão |
+| Codex | Dados dos mapas na exportação | exportação e proteção de Arinar | em revisão |
