@@ -99,6 +99,10 @@ var foco: Node3D = null                  # inimigo focado
 var encaixe_escudo := Transform3D.IDENTITY
 var escudo: Node3D
 var espada_kit: Node3D
+var _base_kit: Basis
+var _punho_kit: Vector3
+var _peso_corte := 0.0
+const CENTRO_KIT := Vector3(0, 0.512, 0)
 var armado := true                       # 13/12: antes de receber o kit da Mirtes ele não tem espada nem escudo
 var camada: SkeletonModifier3D
 var andar_tras := false
@@ -348,6 +352,20 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 	# a mão deslizar ao longo do objeto e cobrir a guarda.
 	var mi: MeshInstance3D = null
 	for n in e.find_children("*", "MeshInstance3D", true, false):
+		if kit:
+			# Mantém as cores de vértice. Menos dependência de reflexos em interiores.
+			var original := n.mesh.surface_get_material(0) as StandardMaterial3D
+			if original:
+				var material := original.duplicate() as StandardMaterial3D
+				if n.name == &"Couro":
+					material.albedo_color = Color(1.4, 1.35, 1.3)
+				else:
+					material.metallic = 0.25 if n.name == &"Ouro" else 0.18
+					material.roughness = 0.36
+					material.rim_enabled = true
+					material.rim = 0.18
+					material.rim_tint = 0.8
+				n.set_surface_override_material(0, material)
 		if not kit or n.name == &"Prata":
 			mi = n
 	var dedos := ["RightHandIndex1", "RightHandPinky1", "RightHandIndex3", "RightHandPinky3"]
@@ -364,13 +382,13 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 	var centro_local := Vector3(-0.2902,0.7678,-0.1230)
 	var eixo := Vector3(-0.44504,0.51846,0.73017).normalized()
 	if kit:
-		# O GLB novo aponta para -Y. Preserva o alcance e o plano das animações.
+		# O GLB novo aponta para -Y. Mantém o plano das animações e dá mais largura à silhueta.
 		espada_kit = e
 		mi.name = "EspadaPrata"
-		centro_local = Vector3(0, 0.512, 0)
+		centro_local = CENTRO_KIT
 		var lateral := Vector3(-0.208564, -0.851548, 0.481006).slide(eixo).normalized()
 		var alinhamento := Basis(lateral, -eixo, lateral.cross(-eixo))
-		e.basis = e.basis * alinhamento.scaled(Vector3.ONE * (0.843 / 1.19))
+		e.basis = e.basis * alinhamento
 		eixo = Vector3.DOWN
 	var linha := sk.get_bone_global_rest(sk.find_bone("RightHandIndex1")).origin - sk.get_bone_global_rest(sk.find_bone("RightHandPinky1")).origin
 	linha = (quadro_rest.basis.inverse()*linha).normalized()
@@ -378,8 +396,21 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 	if linha.dot(atual)<0:
 		linha = -linha
 	e.basis = Basis(Quaternion(atual,atual.slerp(linha,0.42))) * e.basis
-	e.position += punho - e.transform * (mi.transform * centro_local)
+	if kit:
+		_base_kit = e.basis
+		_punho_kit = punho
+		_peso_corte = 0.0
+		_inclinar_kit(0.0)
+	else:
+		e.position += punho - e.transform * (mi.transform * centro_local)
 	mi.set_meta("centro_local",centro_local)
+
+
+# Inclina apenas no golpe para limpar o piso sem aproximar a lâmina do rosto na corrida.
+func _inclinar_kit(peso: float) -> void:
+	var inclinacao := Basis(Vector3(-0.97, 0, -0.24).normalized(), deg_to_rad(15.0) * peso)
+	espada_kit.basis = _base_kit * inclinacao * Basis.from_scale(Vector3(1.1, 1.0, 1.1))
+	espada_kit.position = _punho_kit - espada_kit.basis * CENTRO_KIT
 
 
 # rastro da espada: acha a ponta da lâmina (o vértice da malha "espada" mais longe da mão) e prende
@@ -464,17 +495,7 @@ func _montar_escudo() -> void:
 	if sk.find_bone("LeftForeArm") < 0:
 		return
 	var ba := _anexo(sk, "LeftForeArm")
-	if modelo.scene_file_path == "res://modelos/heroi.glb":
-		escudo = Node3D.new()
-		escudo.name = "EscudoMirtes"
-		var disco: Node3D = load("res://aventura/modelos/kit/escudo.glb").instantiate()
-		escudo.add_child(disco)
-		# Alças transversais ao antebraço, mantendo o pivô da defesa.
-		disco.rotation.z = PI * 0.5
-		disco.scale = Vector3.ONE * 0.78
-		disco.position.z = 0.03
-	else:
-		escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
+	escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
 	ba.add_child(escudo)
 	encaixe_escudo = Transform3D(Basis(Vector3.UP,PI*0.5),Vector3(0.07,-0.13,0.0))
 	if reencaixe != null and sk.find_bone("LeftHand") >= 0:
@@ -1419,6 +1440,11 @@ func _virar_focado(d: Vector3, delta: float) -> void:
 func _atualizar_camada(delta: float) -> void:
 	if camada == null:
 		return
+	if espada_kit:
+		var destino := 1.0 if estado == "atacando" else 0.0
+		if _peso_corte != destino:
+			_peso_corte = move_toward(_peso_corte, destino, delta * 10.0)
+			_inclinar_kit(_peso_corte)
 	var tor := 0.0
 	if _focado() and estado == "livre":
 		tor = clampf(wrapf(_yaw_para(foco.global_position) - rumo, -PI, PI), -1.3, 1.3)
