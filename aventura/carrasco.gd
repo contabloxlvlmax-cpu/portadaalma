@@ -11,6 +11,9 @@ signal fugiu
 const ESCALA_C := 1.45
 var avisou_meio := false
 var fugindo := false
+const Magia := preload("res://aventura/magia_sombria.gd")
+var magia := Magia.new()
+var recarga_espadas := 0.0
 
 
 func _init() -> void:
@@ -45,12 +48,50 @@ func _carregar_modelo() -> void:
 
 func _ready() -> void:
 	super._ready()
+	add_child(magia)
 	var brasa := OmniLight3D.new()
 	brasa.light_color = Color(1.0, 0.42, 0.12)
 	brasa.light_energy = 3.2
 	brasa.omni_range = 6.5
 	brasa.position = Vector3(0.0, 2.0, 1.8)
 	add_child(brasa)
+
+
+func _andar(para_heroi: Vector3, d: float, frente: Vector3, delta: float) -> Vector3:
+	if recarga_espadas <= 0 and d > 0.1 and d < 15 and not heroi.em_cena and seq.is_empty():
+		rumo = atan2(para_heroi.x,para_heroi.z)
+		magia.rotation.y = rumo
+		velocity.x = 0
+		velocity.z = 0
+		_mudar("espadas")
+		magia.iniciar()
+		_tocar("ch_explodir", _dur("ch_explodir") / Magia.FIM, 0.15, true)
+		recarga_espadas = 12.0
+		return Vector3.ZERO
+	return super._andar(para_heroi,d,frente,delta)
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	recarga_espadas -= delta
+	if fugindo or not is_instance_valid(heroi) or heroi.em_cena or heroi.estado == "morto":
+		if estado == "espadas" or magia.lancadas > 0:
+			_interromper_magia()
+		return
+	if magia.voar(delta,heroi):
+		_ser_aparado()
+	elif estado == "espadas":
+		magia.invocar(t_estado,heroi.global_position)
+		if t_estado >= Magia.FIM:
+			_mudar("andar")
+			t_pensar = 0.65
+
+
+func _interromper_magia() -> void:
+	magia.cancelar()
+	if estado == "espadas":
+		_mudar("andar")
+		t_pensar = 0.65
 
 
 func _mult_vel() -> float:
@@ -67,6 +108,7 @@ func receber_dano(valor: float, de: Node3D, golpe := -1) -> void:
 	super.receber_dano(valor, de, golpe)
 	if not avisou_meio and fracao_vida() <= 0.55:
 		avisou_meio = true
+		_interromper_magia()
 		meio.emit()
 
 
@@ -80,11 +122,13 @@ func levar_estocada(valor: float, de: Node3D) -> void:
 	super.levar_estocada(valor, de)
 	if not avisou_meio and fracao_vida() <= 0.55:
 		avisou_meio = true
+		_interromper_magia()
 		meio.emit()
 
 
 func _fugir() -> void:
 	fugindo = true
+	_interromper_magia()
 	seq.clear()
 	_rastro_ligado = false
 	_mudar("fuga")                        # estado sem cérebro: fica parado, ajoelhado (a cena da fuga cuida do resto)
@@ -99,6 +143,8 @@ func _renascer() -> void:
 	if fugindo:
 		return
 	avisou_meio = false
+	_interromper_magia()
+	recarga_espadas = 0
 	super._renascer()
 	poder_usado = 2
 

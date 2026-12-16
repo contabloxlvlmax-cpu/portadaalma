@@ -2,12 +2,16 @@ extends Node3D
 
 const VIOLETA := Color("aa53ff")
 const BREU := Color("10091c")
+var portal := preload("res://aventura/magia_sombria.gd").selo()
 var esfera: MeshInstance3D
 var direcao := Vector3.ZERO
 var restante := 0.0
 var som := AudioStreamPlayer3D.new()
 
 func _ready() -> void:
+	add_child(portal)
+	portal.hide()
+	portal.position = Vector3(0,2.1,0.86)
 	add_child(som)
 	som.max_distance = 28
 	var bola := SphereMesh.new()
@@ -86,6 +90,9 @@ func carregar(f: float) -> void:
 	if not esfera.visible:
 		som.stream = preload("res://aventura/sons/chefe_poder.wav")
 		som.play()
+	portal.show()
+	portal.scale = Vector3.ONE * (0.1 + smoothstep(0,0.6,f))
+	portal.rotation.z = -f * 2.6
 	esfera.show()
 	esfera.position = Vector3(0, 2.1, 1.22)
 	esfera.scale = Vector3.ONE * (0.08 + 0.88 * smoothstep(0, 0.92, f))
@@ -93,6 +100,7 @@ func carregar(f: float) -> void:
 
 
 func lancar(alvo: Vector3) -> void:
+	portal.hide()
 	direcao = esfera.global_position.direction_to(alvo + Vector3.UP)
 	esfera.top_level = true
 	restante = 19
@@ -102,6 +110,7 @@ func lancar(alvo: Vector3) -> void:
 
 func cancelar() -> void:
 	restante = 0
+	portal.hide()
 	esfera.hide()
 	esfera.top_level = false
 
@@ -110,6 +119,11 @@ func voar(dt: float, h: Node3D) -> bool:
 	if restante <= 0:
 		return false
 	var inicio := esfera.global_position
+	# Só corrige a mira no começo. A esquiva lateral continua valendo.
+	if restante > 14.5:
+		var alvo := inicio.direction_to(h.global_position + Vector3.UP)
+		if direcao.dot(alvo) > 0.65:
+			direcao = direcao.lerp(alvo, minf(1.0,dt*2.0)).normalized()
 	var fim := inicio + direcao * dt * 11
 	var raio := PhysicsRayQueryParameters3D.create(inicio, fim, 1, [get_parent().get_rid(), h.get_rid()])
 	var parede := get_world_3d().direct_space_state.intersect_ray(raio)

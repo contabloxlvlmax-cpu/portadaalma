@@ -156,7 +156,18 @@ func _testar_abissal(chefe, h, grupo: Array) -> void:
 	chefe.set_physics_process(true)
 	await _esperar(2.1)
 	_checar(chefe.recarga > 0 and h.vida_atual() < antes, "magia à distância", h.vida_atual())
+	chefe.recarga = 0
+	chefe.espera = 0
+	await _esperar(1.23)
+	_checar(chefe.estado == "espadas" and chefe.magia.selos.all(func(s): return s.visible), "Abissal abre três círculos", chefe.estado)
+	await _esperar(0.28)
 	chefe.set_physics_process(false)
+	_checar(chefe.magia.lancadas == 1, "primeiro disparo", chefe.magia.lancadas)
+	h.estado = "aparando"
+	h.t_estado = 0.12
+	h.rumo = 0
+	chefe._physics_process(0.6)
+	_checar(chefe.estado == "tonto" and chefe.magia.lancadas == 0, "aparo interrompe a sequência", chefe.estado)
 	await _esperar(1.0)
 	h.global_position = chefe.global_position + Vector3.FORWARD * 2
 	antes = h.vida_atual()
