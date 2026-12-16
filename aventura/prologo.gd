@@ -3,7 +3,7 @@ extends Node3D
 # Olha a missão atual e monta o mundo dela:
 #   sempre     : poço da praça
 #   lanternas  : noite de festa — Parede dos Nomes, lanternas na praça e no rio, moradores na praça, Nina na beira do rio,
-#                a lanterna do Teo descendo o rio, a Mirtes na porta da Guilda e o sino tocando sozinho
+#                a lanterna do Teo descendo o rio, a Mirtes na Guilda e os meteoros do Carrasco
 #   chamas     : noite em chamas — casas pegando fogo, Edgar no portão, Profanados, Carlota na padaria,
 #                Nina no poço, o Carrasco de Cinzas na praça, o Roderic entrando na frente do golpe e a fúria
 #   partida    : amanhecer — as despedidas no começo da Ponte Velha (precisa ter visto a cripta)
@@ -20,6 +20,7 @@ const NOMES_PAREDE := ["Tobias, o pescador", "Ana Rosa", "Severino", "Lia das Ca
 	"Teo", "Mariana", "Velho Abílio", "Clara", "Dito", "Rosa da Ponte", "Gaspar", "Benedita"]
 const ALVO_NOITE := 20.0
 
+var ataque: Node3D
 var ruinas: Node3D
 var gritos: AudioStreamPlayer
 
@@ -171,8 +172,8 @@ func _mudou_passo(antes: Vector2i, inicio: bool) -> void:
 				return
 			if antes.y == 2 and passo == 3 and not inicio:
 				_cena_lanterna_teo.call_deferred()
-			if passo == 4:
-				_mostrar_extra("Anciã Mirtes", vila.porta_guilda + vila.porta_normal * 1.2, vila.porta_guilda + vila.porta_normal * 4.0)
+			if passo >= 4:
+				_esconder("Anciã Mirtes")
 			if passo == 5 and not _feitos.has("sino"):
 				_cena_sino.call_deferred()
 		"chamas":
@@ -609,50 +610,39 @@ func _cena_lanterna_teo() -> void:
 	missoes.ocupado = false
 
 
-# o sino toca sozinho e sobe fumaça perto do portão da vila
+# O passo salvo é o sino. Ao reabrir nesse ponto, a cena começa dentro da Guilda.
 func _cena_sino() -> void:
 	_feitos["sino"] = true
-	await get_tree().create_timer(0.6).timeout
 	missoes.ocupado = true
 	hud.cena_iniciar()
-	if ResourceLoader.exists("res://aventura/sons/sino.wav"):
-		for k in 3:
-			get_tree().create_timer(k * 1.6).timeout.connect(func(): _som_simples("sino", -3.0 - k * 2.0))
-	var base := Vector3(PORTAO.x, vila.altura(PORTAO.x, PORTAO.y) + 1.0, PORTAO.y + 2.0)
-	var fumaca := _fumaca(base, 4.0)
-	fumaca.amount = 30
-	fumaca.lifetime = 9.0
-	(((fumaca.mesh as QuadMesh).material) as StandardMaterial3D).disable_fog = true
-	add_child(fumaca)
-	var brilho := MeshInstance3D.new()
-	var qb := QuadMesh.new()
-	qb.size = Vector2(16, 16)
-	var mb := StandardMaterial3D.new()
-	mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mb.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mb.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mb.albedo_texture = _tex_brilho
-	mb.albedo_color = Color(1.0, 0.42, 0.12, 0.85)
-	mb.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mb.disable_fog = true
-	qb.material = mb
-	brilho.mesh = qb
-	brilho.position = base + Vector3(0, 3.0, 0)
-	add_child(brilho)
-	var h := heroi.global_position
-	var para := (Vector3(PORTAO.x, h.y, PORTAO.y) - h).normalized()
-	_camera_cena(h - para * 3.0 + Vector3(0, 2.0, 0), Vector3(PORTAO.x, base.y + 12.0, PORTAO.y), 46.0)
-	await hud.dialogo.falar([
-		{"q": "Thalion", "t": "O sino? Quem está tocando o sino a essa hora?"},
-		{"q": "Anciã Mirtes", "t": "Ninguém. Ninguém toca o sino na Noite das Lanternas..."},
-		{"q": "Anciã Mirtes", "t": "Fumaça. Lá embaixo, no portão da ponte."},
-		{"q": "Anciã Mirtes", "t": "Thalion, espere! THALION!"},
-	])
+	ataque = preload("res://aventura/meteoros.gd").new()
+	add_child(ataque)
+	await ataque.conversa(self, estado.passo_atual())
+	hud.hide()
+	hud.evento("sino")
+	await missoes.checar_fim()
+	_atualizar_fase(false)
+	await ataque.chuva()
+	ruinas.concluir()
+	ataque.queue_free()
+	ataque = null
+	hud.show()
 	_fim_camera()
+	camera.atras_do_heroi()
 	hud.cena_terminar()
 	missoes.ocupado = false
-	hud.evento("sino")       # termina a Noite das Lanternas: começa a Noite em Chamas
-	await missoes.checar_fim()
+
+
+func atingir_casa(i: int) -> void:
+	var focos: Array = ruinas.atingir(vila, i)
+	if focos.is_empty():
+		return
+	_no_fase.add_child(_fogo(focos[0], 0.82, false))
+	_no_fase.add_child(_fogo(focos[1], 1.07, true))
+	_no_fase.add_child(_fogo(focos[2], 1.25, false))
+	var fu := _fumaca(focos[2] + Vector3.UP * 1.45, 1.8)
+	(((fu.mesh as QuadMesh).material) as StandardMaterial3D).disable_fog = true
+	_no_fase.add_child(fu)
 
 
 # ================================================================ NOITE EM CHAMAS
@@ -668,13 +658,12 @@ func _incendio() -> void:
 	ruinas = preload("res://aventura/ruinas.gd").new()
 	ruinas.name = "Ruinas"
 	_no_fase.add_child(ruinas)
-	for focos in ruinas.montar(vila):
-		_no_fase.add_child(_fogo(focos[0], 0.82, false))
-		_no_fase.add_child(_fogo(focos[1], 1.07, true))
-		_no_fase.add_child(_fogo(focos[2], 1.25, false))
-		var fu := _fumaca(focos[2] + Vector3.UP * 1.45, 1.8)
-		(((fu.mesh as QuadMesh).material) as StandardMaterial3D).disable_fog = true
-		_no_fase.add_child(fu)
+	ruinas.preparar(vila)
+	if not ataque:
+		# Quem já salvou na missão do incêndio volta com todas as casas atingidas.
+		for i in ruinas.PERFIS:
+			atingir_casa(i)
+		ruinas.concluir()
 	# brasas no ar pela vila
 	var brasas := CPUParticles3D.new()
 	brasas.amount = 70

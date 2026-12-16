@@ -1803,3 +1803,8 @@ Teste com teste/validar_encaixes.gd (340 poses) e teste_luta. Conferir o kit ao 
 aventura/ruinas.gd e shaders/casa_incendio.gdshader aproveitam as seis malhas da vila, com recortes diferentes nas paredes e telhados, vigas expostas, telhas e pedras em dois lotes. O térreo mantém as colisões. Ao trocar de fase as casas voltam ao normal.
 aventura/prologo.gd posiciona labaredas e fumaça nas aberturas. A gravação CC0 de IENBA está em aventura/sons/gritos_arinar.ogg, com a origem em CREDITOS.txt na mesma pasta. Para substituir, usar OGG sem repetição automática no mesmo caminho. O volume cai durante falas e na cena de Roderic.
 Testar teste/teste_prologo_lore.tscn com perfil isolado. No Android, observar a padaria, a praça e a saída da vila, conferir o som nas falas e o desempenho durante a luta.
+
+16/12/2026 — Os meteoros do Carrasco (Codex)
+Depois do rio e de Bóris, a porta inicia a conversa no salão da Guilda. O tremor respeita as opções. Explosões, vozes e sino antecedem a saída. O Carrasco invoca seis meteoros em duas ondas de cerca de dois segundos. Cada casa muda no impacto. A área de colisão continua igual.
+LORE.md e data/missoes.json registram a sequência. aventura/meteoros.gd usa o salão visual, o Carrasco e o novo modelos/meteoro.glb do Blender. arinar.gd, missoes.gd, prologo.gd e ruinas.gd coordenam a entrada, os impactos e a volta ao controle.
+Teste em perfil isolado com teste/teste_prologo_lore.tscn, também com RETOMAR_SINO=1 e SO_CHAMAS=1. Salvar no sino reinicia a conversa ao carregar. Um save em Chamas já abre com as casas destruídas. Conferir som, imagem e fluidez no Android.

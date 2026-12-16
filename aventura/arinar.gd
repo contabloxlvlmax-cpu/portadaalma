@@ -1643,6 +1643,8 @@ func _process(delta: float) -> void:
 	# entrar na guilda: andar até a porta
 	if porta_guilda == Vector2.ZERO:
 		return
+	if prologo and prologo.fase == "lanternas" and estado.missao_estado in [4, 5]:
+		return # a entrada é controlada pela cena da Mirtes
 	var rel := Vector2(h.x, h.z) - porta_guilda
 	var ao_longo := rel.dot(porta_normal)          # + = fora da casa
 	var lado := absf(rel.dot(Vector2(-porta_normal.y, porta_normal.x)))

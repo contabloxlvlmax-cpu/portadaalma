@@ -353,9 +353,17 @@
 				{
 					"tipo": "ir",
 					"lugar": "Porta da Guilda",
-					"raio": 4.0,
-					"obj": "Procure a Anciã Mirtes na porta da Guilda",
-					"fala": [
+					"raio": 2.0,
+					"obj": "Entre na Guilda para falar com a Mirtes",
+					"fala": [{"q": "Anciã Mirtes", "t": "Thalion? Entra, meu filho."}]
+				},
+				{
+					"tipo": "evento",
+					"evento": "sino",
+					"qtd": 1,
+					"lugar": "Porta da Guilda",
+					"obj": "Fale com a Mirtes dentro da Guilda",
+					"conversa": [
 						{
 							"q": "Thalion",
 							"t": "Anciã? A senhora não vai descer para a festa?"
@@ -381,14 +389,12 @@
 							"t": "...Sei, Anciã."
 						}
 					],
-					"encarar": "Anciã Mirtes"
-				},
-				{
-					"tipo": "evento",
-					"evento": "sino",
-					"qtd": 1,
-					"lugar": "Porta da Guilda",
-					"obj": "O sino da torre está tocando..."
+					"alarme": [
+						{"q": "Thalion", "t": "Anciã... o chão tá tremendo."},
+						{"q": "Anciã Mirtes", "t": "Escuta. Tem gente gritando lá fora."},
+						{"q": "Thalion", "t": "O sino? Mas hoje ninguém toca o sino..."},
+						{"q": "Anciã Mirtes", "t": "Thalion, espera!"}
+					]
 				}
 			]
 		},

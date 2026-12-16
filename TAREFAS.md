@@ -27,3 +27,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Zoom por pinça | camera.gd, controles.gd, teclado_mouse.gd, guilda.gd e teste | feito |
 | Codex | Espada clássica | heroi.gd e validar_encaixes.gd | feito |
 | Codex | Noite em Chamas | prologo.gd, ruínas, áudio e teste da missão | feito |
+| Codex | Meteoros de Arinar | prólogo, missões, ruínas e teste | feito |

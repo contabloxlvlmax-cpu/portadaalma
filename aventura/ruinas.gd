@@ -18,33 +18,37 @@ var entulho: Array[int] = []
 var sorte := RandomNumberGenerator.new()
 
 
-func montar(vila: Node3D) -> Array:
+func preparar(vila: Node3D) -> void:
 	sorte.seed = 156
 	miolo = vila.get_node("Fachadas/Fundos").multimesh
-	var focos := []
-	for i in PERFIS:
-		var c: Array = vila.info.casas[i]
-		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(c[4])), Vector3(c[0], c[7], c[1]))
-		var tam := Vector3(c[2], c[5] - c[7], c[3])
-		# A torre da Guilda ocupa parte_001 antes das residências.
-		var casa := vila.find_child("parte_%03d__*" % (i + 1), true, false) as MeshInstance3D
-		if not casa or casa.get_aabb().get_center().distance_to(t.origin + Vector3.UP * tam.y * 0.5) > 4.0:
-			push_warning("Casa fora do lugar no incêndio " + str(i))
-			continue
-		var perfil: Vector3 = PERFIS[i]
-		_carbonizar(vila, casa, t, tam, perfil)
-		# Baixa o fundo das janelas para que ele não atravesse as paredes quebradas.
-		fundos[i] = miolo.get_instance_transform(i)
-		miolo.set_instance_transform(i, t * Transform3D(Basis.from_scale(Vector3(tam.x-0.49, 2.95, tam.z-0.49)), Vector3.UP*1.48))
-		for f in vila.ciclo.fumacas:
-			var p: Vector3 = t.affine_inverse() * f.position
-			if absf(p.x) < tam.x/2 and absf(p.z) < tam.z/2:
-				chamines.append(f)
-				f.hide()
-		focos.append(_quebrar(t, tam, perfil))
+
+
+
+func atingir(vila: Node3D, i: int) -> Array:
+	var c: Array = vila.info.casas[i]
+	var t := Transform3D(Basis(Vector3.UP, deg_to_rad(c[4])), Vector3(c[0], c[7], c[1]))
+	var tam := Vector3(c[2], c[5] - c[7], c[3])
+	# A torre da Guilda ocupa parte_001 antes das residências.
+	var casa := vila.find_child("parte_%03d__*" % (i + 1), true, false) as MeshInstance3D
+	if not casa or casa.get_aabb().get_center().distance_to(t.origin + Vector3.UP * tam.y * 0.5) > 4.0:
+		push_warning("Casa fora do lugar no incêndio " + str(i))
+		return []
+	var perfil: Vector3 = PERFIS[i]
+	_carbonizar(vila, casa, t, tam, perfil)
+	# Baixa o fundo das janelas para que ele não atravesse as paredes quebradas.
+	fundos[i] = miolo.get_instance_transform(i)
+	miolo.set_instance_transform(i, t * Transform3D(Basis.from_scale(Vector3(tam.x-0.49, 2.95, tam.z-0.49)), Vector3.UP*1.48))
+	for f in vila.ciclo.fumacas:
+		var p: Vector3 = t.affine_inverse() * f.position
+		if absf(p.x) < tam.x/2 and absf(p.z) < tam.z/2:
+			chamines.append(f)
+			f.hide()
+	return _quebrar(t, tam, perfil)
+
+
+func concluir() -> void:
 	_agrupar(madeira, true)
 	_agrupar(entulho, false)
-	return focos
 
 
 func _carbonizar(vila: Node3D, casa: MeshInstance3D, t: Transform3D, tam: Vector3, perfil: Vector3) -> void:
