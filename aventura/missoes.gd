@@ -160,7 +160,8 @@ func _avancar() -> void:
 			ocupado = false
 			treinar.call_deferred(p)
 			return
-		hud.faixa_grande("Novo objetivo", estado.texto_objetivo(), "missao")
+		if p.get("evento", "") != "sino":
+			hud.faixa_grande("Novo objetivo", estado.texto_objetivo(), "missao")
 		if str(p.get("tipo", "")) == "coletar" and p.has("fala_inicio"):
 			pass   # as falas aparecem quando ele chega perto dos fragmentos
 

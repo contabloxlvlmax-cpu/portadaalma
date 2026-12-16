@@ -6,6 +6,28 @@ const SAVE := preload("res://aventura/save.gd")
 var falhas: Array = []
 var pasta := ""
 var vila: Node3D
+var atingidas := []
+
+func _impacto(i: int, teto: Vector3) -> void:
+	atingidas.append(i)
+	var cam: Camera3D = vila.prologo._cam
+	var ponto := cam.unproject_position(teto)
+	_checar(not cam.is_position_behind(teto) and cam.get_viewport().get_visible_rect().grow(-75).has_point(ponto), "impacto em quadro", ponto)
+	_checar(vila.prologo.ruinas.originais.size() == atingidas.size(), "destruição gradual", i)
+
+
+func _acompanhar_ataque() -> void:
+	var pr = vila.prologo
+	await _esperar_ate(func(): return pr.ataque != null and vila.hud.dialogo.ativo, 8.0)
+	_checar(pr.ataque != null and pr.ataque.has_node("SalaoDoSino"), "conversa no salão", pr.fase)
+	if pr.ataque:
+		pr.ataque.atingiu.connect(_impacto)
+	await _foto("l4_sino")
+	await _passar()
+	await _esperar_ate(func(): return not vila.missoes.ocupado, 12.0)
+	_checar(atingidas.size() == 6, "seis meteoros", atingidas)
+	_checar(pr._cam == null and vila.hud.visible and vila.camera.cam.current and not vila.heroi.em_cena and vila.hud.controles.is_processing_input(), "controle devolvido", pr.fase)
+
 
 
 func _checar(ok: bool, nome: String, valor) -> void:
@@ -16,6 +38,9 @@ func _checar(ok: bool, nome: String, valor) -> void:
 
 func _ready() -> void:
 	pasta = OS.get_environment("SHOTS")
+	if OS.get_environment("TELA_TESTE") != "":
+		var tam := OS.get_environment("TELA_TESTE").split("x")
+		get_viewport().size = Vector2i(int(tam[0]),int(tam[1]))
 	Engine.set_meta("teste_ir_para", "")
 	SAVE.apagar_tudo()
 	var e = preload("res://aventura/estado.gd").new()
@@ -28,6 +53,15 @@ func _ready() -> void:
 			e.missao = i
 	e.falou_missao = OS.get_environment("SO_PARTIDA") != "" or OS.get_environment("FOTO_FOGO") != "" or OS.get_environment("SO_CHAMAS") != ""
 	e.salvar()
+	if OS.get_environment("RETOMAR_SINO") != "":
+		e.missao_estado = 5
+		e.falou_missao = true
+		e.salvar()
+		await _abrir_vila()
+		await _acompanhar_ataque()
+		printerr("TESTE RESULTADO: ", "OK" if falhas.is_empty() else falhas)
+		get_tree().quit(0 if falhas.is_empty() else 1)
+		return
 	if OS.get_environment("FOTO_FOGO") != "":
 		for i in e.missoes.size():
 			if str(e.missoes[i]["id"]) == "chamas":
@@ -138,12 +172,13 @@ func _lanternas() -> void:
 	_checar(vila.estado.missao_estado == 4, "Bóris contou da cantoria", vila.estado.missao_estado)
 	await _esperar(0.5)
 	var mirtes: Node3D = vila.npcs.get("Anciã Mirtes")
-	_checar(mirtes != null and mirtes.visible, "Mirtes apareceu na porta da Guilda", mirtes)
-	await _ir_lugar("Porta da Guilda")
+	_checar(mirtes == null or not mirtes.visible, "Mirtes aguarda dentro da Guilda", mirtes)
+	vila.heroi.global_position = vila._lugar_pos("Porta da Guilda") + Vector3.UP * 0.4
 	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
-	await _foto("l4_sino")
-	await _passar()
-	await _esperar_ate(func(): return str(vila.estado.missao_atual().get("id", "")) == "chamas", 10.0)
+	while vila.hud.dialogo.ativo:
+		vila.hud.dialogo._avancar()
+		await _esperar(0.1)
+	await _acompanhar_ataque()
 	_checar(str(vila.estado.missao_atual().get("id", "")) == "chamas", "o sino levou para a Noite em Chamas", vila.estado.missao_atual().get("id", ""))
 
 

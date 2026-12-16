@@ -472,8 +472,8 @@ O prólogo fica com **5 missões e cerca de 1h a 1h30**: as 3 que já funcionam 
 
 - É o aniversário da Queda. A vila inteira está na praça com lanternas. As missões secundárias de Arinar se abrem aqui.
 - Thalion e Nina soltam a lanterna do Teo no rio. Ele pede desculpa pela primeira vez. Ela diz: "Ele escolheu ir, Thalion. Não foi você".
-- O Bóris jura que ouviu alguém cantando atrás da parede do porão. Thalion vê a Mirtes saindo de lá, com os olhos vermelhos.
-- No fim da festa, o sino da torre toca sozinho. Tem fumaça no portão da vila.
+- Depois do rio, Thalion volta à festa. Bóris conta que ouviu alguém cantando atrás da parede do porão. Thalion entra na Guilda e encontra Mirtes com os olhos vermelhos.
+- Durante a conversa, explosões sacodem o salão. Os dois ouvem gritos e o sino da torre. Ao sair, Thalion vê os meteoros negros invocados pelo Carrasco de Cinzas atingirem as casas de Arinar.
 
 **5. A Noite em Chamas** (última missão do prólogo)
 
