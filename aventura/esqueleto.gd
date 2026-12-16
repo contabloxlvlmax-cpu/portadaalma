@@ -36,6 +36,9 @@ var dist_estocada: float:
 		return 1.48 if e_chefe else 1.05
 const Abismo := preload("res://aventura/abismo.gd")
 var abismo: Abismo
+const Magia := preload("res://aventura/magia_sombria.gd")
+var magia: Magia
+var usar_espadas := false
 var gritou := false
 var recarga := 0.0
 var reforcos: Array[Node3D] = []
@@ -73,17 +76,10 @@ func _ready() -> void:
 	if e_chefe:
 		abismo = Abismo.new()
 		add_child(abismo)
-		aviso = MeshInstance3D.new()
-		var aro := TorusMesh.new()
-		aro.inner_radius = 0.95
-		aro.outer_radius = 1.0
-		aro.rings = 40
-		aro.ring_segments = 6
-		aviso.mesh = aro
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Abismo.VIOLETA
-		aviso.material_override = mat
+		magia = Magia.new()
+		add_child(magia)
+		aviso = Magia.selo()
+		aviso.rotation.x = -PI/2
 		aviso.position.y = 0.12
 		add_child(aviso)
 	_renascer()
@@ -94,6 +90,7 @@ func _renascer() -> void:
 	if e_chefe:
 		_limpar()
 		gritou = false
+		usar_espadas = false
 		recarga = 1.8
 	position = origem
 	velocity = Vector3.ZERO
@@ -209,14 +206,20 @@ func _physics_process(dt: float) -> void:
 		recarga -= dt
 		if not ativo:
 			abismo.cancelar()
+			magia.cancelar()
+		elif magia.voar(dt,h):
+			recarga = 7.0
+			usar_espadas = false
+			_mudar("tonto")
 		elif abismo.voar(dt, h) and h.receber_golpe(88, self) == "aparado":
 			_mudar("tonto")
 	var mover := Vector3.ZERO
 	if estado == "vigia" and perto:
 		_mudar("caça")
-	if estado in ["caça", "ataque", "grito", "magia"] and (not ativo or v.length() > 24 or position.distance_to(origem) > 23):
+	if estado in ["caça", "ataque", "grito", "magia", "espadas"] and (not ativo or v.length() > 24 or position.distance_to(origem) > 23):
 		if e_chefe:
 			abismo.cancelar()
+			magia.cancelar()
 		_mudar("volta")
 	match estado:
 		"volta":
@@ -237,16 +240,28 @@ func _physics_process(dt: float) -> void:
 				_mudar("grito")
 				abismo.som.stream = preload("res://aventura/sons/chefe_uivo.wav")
 				abismo.som.play()
+			elif e_chefe and (usar_espadas or (sequencia >= 4 and v.length() <= 5)) and recarga <= 0 and espera <= 0 and v.length() < 16:
+				rotation.y = atan2(v.x,v.z)
+				magia.iniciar()
+				_mudar("espadas")
 			elif e_chefe and v.length() > 5 and v.length() < 16 and recarga <= 0 and espera <= 0:
 				_mudar("magia")
 			elif v.length() > limite:
 				mover = basis.z * (2.35 if e_chefe else 3.1)
 			elif espera <= 0:
 				_armar()
+		"espadas":
+			magia.invocar(tempo,h.global_position)
+			if tempo >= Magia.FIM:
+				recarga = 7.0
+				espera = 0.65
+				usar_espadas = false
+				_mudar("caça")
 		"magia":
 			abismo.carregar(tempo / 1.15)
 			if tempo >= 1.15:
 				abismo.lancar(h.global_position)
+				usar_espadas = true
 				recarga = 5.5
 				espera = 0.7
 				_mudar("caça")
@@ -261,7 +276,8 @@ func _physics_process(dt: float) -> void:
 			if golpe == "abalo":
 				aviso.visible = fase < 1.1
 				var raio := 4.1 * smoothstep(0, 1, fase)
-				aviso.scale = Vector3(maxf(0.01, raio), 1, maxf(0.01, raio))
+				aviso.scale = Vector3.ONE * maxf(0.01, raio)
+				aviso.rotation.z = -fase * 1.4
 			elif fase > 0.65 and fase < 1 and v.length() > raio_corpo + 0.65:
 				mover = basis.z * (6.2 if golpe == "salto" else 1.7)
 			if fase >= 1 and not atingiu:
@@ -292,7 +308,15 @@ func _pose(distancia: float) -> void:
 	var arco := 0.0
 	var lado := -1.0 if golpe == "retorno" else 1.0
 	var altura := 0.0
-	if estado in ["magia", "grito"]:
+	if estado == "espadas":
+		var carga := smoothstep(0,0.74,tempo) * (1.0-smoothstep(2.1,Magia.FIM,tempo))
+		var pulso := 0.0
+		for i in 3:
+			pulso += 1.0 - smoothstep(0,0.19,absf(tempo-Magia.DISPARO-i*Magia.INTERVALO))
+		levantar = 2.2*carga - 0.65*pulso
+		curvar = -0.38*carga + 0.6*pulso
+		arco = 1.25*carga - 0.5*pulso
+	elif estado in ["magia", "grito"]:
 		var carga := smoothstep(0, 0.72, tempo)
 		var explosao := smoothstep(0.72, 0.92, tempo)
 		var peso := 1.0 - smoothstep(1.0, 1.65, tempo)
@@ -319,13 +343,14 @@ func _pose(distancia: float) -> void:
 	_girar("Head", -curvar * 0.36, -giro * 0.42, sin(tempo * 5) * 0.06)
 	for sinal in [-1, 1]:
 		var prefixo := "Left" if sinal == 1 else "Right"
-		var uso := 1.0 if estado in ["magia", "grito"] or sinal == lado or golpe in ["abalo", "salto"] else 0.18
+		var uso := 1.0 if estado in ["magia", "grito", "espadas"] or sinal == lado or golpe in ["abalo", "salto"] else 0.18
 		_girar(prefixo + "Arm", -levantar * uso - andar * sinal * 0.35, arco * sinal * uso, sinal * levantar * 0.11)
 		_girar(prefixo + "ForeArm", -0.21 * levantar * uso)
 		_girar(prefixo + "UpLeg", andar * sinal * 0.52)
 		_girar(prefixo + "Leg", maxf(0, -andar * sinal) * 0.56)
 
 func _limpar() -> void:
+	magia.cancelar()
 	abismo.cancelar()
 	for soldado in reforcos:
 		if is_instance_valid(soldado):

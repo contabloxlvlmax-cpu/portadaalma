@@ -258,7 +258,16 @@ func _chamas() -> void:
 	await _esperar_ate(func(): return not vila.missoes.ocupado, 6.0)
 	await _esperar(1.0)
 	await _foto("c4_luta")
+	await _esperar_ate(func(): return c.magia.lancadas == 1, 8.0)
+	_checar(c.magia.lancadas == 1 and c.anim_atual == "ch/ch_explodir", "Carrasco invocou a primeira espada", c.anim_atual)
+	var rumo: Vector3 = c.magia.rumos[0]
+	h.global_position.z += 2.0
+	await _esperar(0.38)
+	_checar(c.magia.lancadas == 2 and c.magia.rumos[0] == rumo, "segunda espada com a primeira em linha reta", c.magia.lancadas)
+	await _esperar(0.4)
+	_checar(c.magia.lancadas == 3, "três espadas em sequência", c.magia.lancadas)
 	c.receber_dano(c.vida_max * 0.5, h)
+	_checar(c.magia.lancadas == 0 and not c.magia.espadas[2].visible, "cena de Roderic limpa a magia", c.estado)
 	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 6.0)
 	await _passar()
 	await _esperar_ate(func(): return vila.hud.dialogo.ativo, 8.0)
