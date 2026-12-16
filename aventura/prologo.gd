@@ -618,17 +618,25 @@ func _cena_sino() -> void:
 	ataque = preload("res://aventura/meteoros.gd").new()
 	add_child(ataque)
 	await ataque.conversa(self, estado.passo_atual())
-	hud.hide()
 	hud.evento("sino")
 	await missoes.checar_fim()
 	_atualizar_fase(false)
-	await ataque.chuva()
+	for i in ruinas.PERFIS:
+		atingir_casa(i)
+		await get_tree().process_frame
 	ruinas.concluir()
+	hud.hide()
+	await ataque.chuva()
 	ataque.queue_free()
 	ataque = null
-	hud.show()
+	heroi.visual.position = Vector3.ZERO
+	heroi.visual.show()
+	heroi.set_physics_process(true)
+	camera.set_process(true)
 	_fim_camera()
 	camera.atras_do_heroi()
+	hud.show()
+	await hud.tela_preta(false,0.22)
 	hud.cena_terminar()
 	missoes.ocupado = false
 
