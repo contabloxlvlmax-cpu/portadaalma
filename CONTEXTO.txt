@@ -1826,3 +1826,7 @@ A engrenagem em inicio.gd troca o idioma via idiomas.gd e grava a preferência e
 16/12/2026 — Clareira e revisão de idiomas
 inicio.gd usa interface/clareira.webp com chama.gdshader só no fogo. Saiu a carga da vila antes de Jogar. A abertura narrativa continua depois de Jogar. Catálogo ampliado para 826 entradas em inglês e espanhol, incluindo conversas, cripta, HUD, itens, treino e opções. Os textos compostos são traduzidos antes de receber números e nomes.
 Testes no Godot 4.8 sem janela com dados isolados passaram em teste_idiomas, teste_inicio_abertura, teste_conversas e teste_prologo_lore. Houve avisos de recursos ao fechar. No Android, conferir a chama, trocar o idioma na engrenagem e testar partida nova e salva. Falta conferir o enquadramento no Vulkan e o APK.
+
+16/12/2026 — Terreno ausente no PC
+O complemento addons/dados_soulgate, habilitado em project.godot, inclui os .bin e .json dos mapas e tabelas automaticamente. Arinar e abertura interrompem a entrada sem chão e informam o arquivo. Reabrir o projeto e exportar de novo. O executável antigo não muda sozinho.
+Testei no Godot 4.8 com exportação de pacote Windows Desktop com e sem filtro. Os 23 arquivos conferiram sem duplicação. Rodei teste/teste_dados_mapa.gd no pacote e carreguei Arinar sem janela. Simulei a falta do terreno em outra cópia. Houve aviso de recursos ao encerrar. Ainda falta validar o executável no Windows.

@@ -106,11 +106,16 @@ func ajustar_paisagem(n: int) -> void:
 	env.fog_aerial_perspective = 0.42 if on else 0.25
 	env.adjustment_contrast = 1.025 if on else 1.04
 
-func _ready() -> void:
-	rng.seed = SEMENTE
-	ruido.seed = SEMENTE
-	ruido.frequency = 0.02
-	ruido.fractal_octaves = 3
+var erro_mapa := ""
+var _blocos_mapa: Array
+var _colisao_mapa: PackedFloat32Array
+
+
+func _ler_mapa() -> String:
+	for fim in [".json", "_plano.json", "_altura.bin", "_terreno.bin", "_colisao.bin"]:
+		var arquivo := FileAccess.open(_arq(fim), FileAccess.READ)
+		if arquivo == null or arquivo.get_length() < 4:
+			return _arq(fim)
 	info = JSON.parse_string(FileAccess.get_file_as_string(_arq(".json")))
 	plano = JSON.parse_string(FileAccess.get_file_as_string(_arq("_plano.json")))
 	ORIGEM = float(plano["origem"])
@@ -118,11 +123,39 @@ func _ready() -> void:
 	PASSO = float(plano["passo"])
 	NG = int(plano["n"])
 	AGUA = float(plano["agua"])
-	alturas = FileAccess.get_file_as_bytes(_arq("_altura.bin")).to_float32_array()
-	if alturas.size() < NG * NG:
-		# 15/12: no APK os arquivos .bin só vão junto se o filtro da exportação pedir (senão a vila fica sem chão)
-		push_error("Faltam os arquivos .bin no APK. Na exportação, aba Recursos, em 'Filtros para exportar arquivos que não são recursos', escreva: *.bin, *.json, *.txt")
-		alturas.resize(NG * NG)
+	var grade := FileAccess.get_file_as_bytes(_arq("_altura.bin"))
+	if grade.size() != NG * NG * 4:
+		return _arq("_altura.bin")
+	alturas = grade.to_float32_array()
+	var colisao := FileAccess.get_file_as_bytes(_arq("_colisao.bin"))
+	var largura := int(TAM) + 1
+	if colisao.size() != largura * largura * 4:
+		return _arq("_colisao.bin")
+	if not voo_abertura:
+		_colisao_mapa = colisao.to_float32_array()
+	var blocos = bytes_to_var(FileAccess.get_file_as_bytes(_arq("_terreno.bin")))
+	if not blocos is Array or blocos.is_empty():
+		return _arq("_terreno.bin")
+	for bloco in blocos:
+		if not bloco is Array or bloco.size() < 3 or not bloco[0] is PackedVector3Array or bloco[0].is_empty():
+			return _arq("_terreno.bin")
+	_blocos_mapa = blocos
+	return ""
+
+
+func _ready() -> void:
+	rng.seed = SEMENTE
+	ruido.seed = SEMENTE
+	ruido.frequency = 0.02
+	ruido.fractal_octaves = 3
+	erro_mapa = _ler_mapa()
+	if erro_mapa != "":
+		process_mode = Node.PROCESS_MODE_DISABLED
+		var dica := "Confira a cópia do projeto." if OS.has_feature("editor") else "Exporte o jogo de novo com o complemento Dados de Soulgate ativo."
+		push_error("Mapa ausente ou incompleto em %s. %s" % [erro_mapa, dica])
+		if not cinema:
+			get_tree().change_scene_to_file.call_deferred("res://aventura/inicio.tscn")
+		return
 	# troca para versões mais simples das malhas mais cedo (longe da câmera): bem mais leve no celular
 	get_viewport().mesh_lod_threshold = 4.0
 	if voo_abertura:
@@ -478,7 +511,8 @@ func _material_terreno(m: ShaderMaterial) -> void:
 
 func _montar_blocos(m: ShaderMaterial) -> void:
 	# malha pronta (feita pelo arinar_plano.py), em blocos de 48 m: o celular só desenha os que aparecem
-	var blocos: Array = bytes_to_var(FileAccess.get_file_as_bytes(_arq("_terreno.bin")))
+	var blocos := _blocos_mapa
+	_blocos_mapa = []
 	for bl in blocos:
 		if voo_abertura:
 			var canto: Vector3 = bl[0][0]
@@ -515,7 +549,8 @@ func _montar_blocos(m: ShaderMaterial) -> void:
 	if voo_abertura:
 		return
 	# colisão do chão (1 m de resolução)
-	var dados := FileAccess.get_file_as_bytes(_arq("_colisao.bin")).to_float32_array()
+	var dados := _colisao_mapa
+	_colisao_mapa = PackedFloat32Array()
 	var nc := int(sqrt(float(dados.size())) + 0.5)
 	var hm := HeightMapShape3D.new()
 	hm.map_width = nc
