@@ -6,14 +6,28 @@ const SAVE := preload("res://aventura/save.gd")
 var falhas: Array = []
 var pasta := ""
 var vila: Node3D
-var atingidas := []
+var reproduziu := false
+var terminou_video := false
 
-func _impacto(i: int, teto: Vector3) -> void:
-	atingidas.append(i)
-	var cam: Camera3D = vila.prologo._cam
-	var ponto := cam.unproject_position(teto)
-	_checar(not cam.is_position_behind(teto) and cam.get_viewport().get_visible_rect().grow(-75).has_point(ponto), "impacto em quadro", ponto)
-	_checar(vila.prologo.ruinas.originais.size() == atingidas.size(), "destruição gradual", i)
+func _ver_video(ataque) -> void:
+	await _esperar_ate(func(): return not is_instance_valid(ataque) or ataque.filme != null, 15)
+	if not is_instance_valid(ataque) or not ataque.filme:
+		return
+	reproduziu = ataque.filme.is_playing() and get_viewport().disable_3d
+	ataque.filme.finished.connect(func(): terminou_video = true)
+	var pular := OS.get_environment("PULAR_VIDEO") == "1"
+	var inicio := Engine.get_process_frames()
+	if pular:
+		await get_tree().process_frame
+		for pressionado in [true, false]:
+			var toque := InputEventScreenTouch.new()
+			toque.position = ataque.pular.get_global_transform_with_canvas() * (ataque.pular.size / 2.0)
+			toque.pressed = pressionado
+			get_viewport().push_input(toque, true)
+	while is_instance_valid(ataque):
+		await get_tree().process_frame
+	var quadros := Engine.get_process_frames() - inicio
+	_checar(quadros < 10 and not terminou_video if pular else terminou_video, "pular ou assistir ao vídeo", quadros)
 
 
 func _acompanhar_ataque() -> void:
@@ -21,11 +35,15 @@ func _acompanhar_ataque() -> void:
 	await _esperar_ate(func(): return pr.ataque != null and vila.hud.dialogo.ativo, 8.0)
 	_checar(pr.ataque != null and pr.ataque.has_node("SalaoDoSino"), "conversa no salão", pr.fase)
 	if pr.ataque:
-		pr.ataque.atingiu.connect(_impacto)
+		_ver_video(pr.ataque)
 	await _foto("l4_sino")
 	await _passar()
 	await _esperar_ate(func(): return not vila.missoes.ocupado, 12.0)
-	_checar(atingidas.size() == 6, "seis meteoros", atingidas)
+	_checar(reproduziu and not get_viewport().disable_3d, "vídeo e retorno ao 3D", reproduziu)
+	_checar(pr.ruinas.originais.size() == 6, "seis casas atingidas", pr.ruinas.originais.size())
+	await _esperar(0.65)
+	var h = vila.heroi
+	_checar(h.visual.is_visible_in_tree() and h.visual.position.is_zero_approx() and h.is_physics_processing(), "Thalion visível no corpo", h.visual.position)
 	_checar(pr._cam == null and vila.hud.visible and vila.camera.cam.current and not vila.heroi.em_cena and vila.hud.controles.is_processing_input(), "controle devolvido", pr.fase)
 
 

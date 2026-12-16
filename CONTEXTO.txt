@@ -1815,3 +1815,7 @@ Em estado.gd, arinar.gd e prologo.gd os preparativos ganharam destinos. O guia p
 16/12/2026 — Três espadas negras
 Em aventura/magia_sombria.gd o Carrasco e o Abissal compartilham círculos, lâminas e rastros. Cada disparo fixa sua direção, com 0,38 s entre eles. Um aparo interrompe a sequência. Em carrasco.gd a cena de Roderic e a fuga cancelam a magia. Em esqueleto.gd e abismo.gd os espinhos e a esfera ganharam círculos. A esfera acompanha um pouco o alvo no começo do voo.
 Testes sem tela no Godot 4.8 passaram em teste_prologo_lore e teste_estrada com ESQUELETOS=1. No celular, conferir o desenho dos círculos e desviar de lado na praça e na torre.
+
+16/12/2026 — Vídeo na saída da Guilda
+Em meteoros.gd e prologo.gd a corrida termina antes de recolocar Thalion fora da porta. chuva_arinar.ogv usa a vila de Arinar renderizada no Blender, com seis impactos e áudio do jogo. São 5 s com o 3D desligado, sem corte para o chefe. Pular e o fim normal devolvem câmera, modelo e controles com as mesmas seis casas destruídas.
+No Godot 4.8 sem tela, rode teste/teste_prologo_lore.tscn com RETOMAR_SINO=1 e repita com PULAR_VIDEO=1 para simular o toque. Use uma pasta de dados de teste, pois esse teste apaga o save local. Conferir no APK o som, a fluidez e o botão Pular.

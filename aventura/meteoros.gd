@@ -1,10 +1,14 @@
 extends Node3D
 ## Interlúdio do sino. Só a parte visual do salão é usada, sem iniciar outra missão ou trocar de mapa.
 var prologo
-var obsidiana := StandardMaterial3D.new()
+var filme: VideoStreamPlayer
+var pular: Button
+var pulou := false
+var tela: Viewport
+var antes_3d := false
 var tremor := 0.0
 var tempo_tremor := 0.0
-signal atingiu(indice: int, teto: Vector3)
+
 
 func _process(delta: float) -> void:
 	if tremor <= 0 or not prologo._cam:
@@ -81,115 +85,87 @@ func conversa(pr, passo: Dictionary) -> void:
 	pr._som_simples("sino",-6)
 	await pr.hud.dialogo.falar(passo.alarme)
 	h.tocar_cena("av_correr")
-	create_tween().tween_property(h.visual,"position:z",h.visual.position.z + 2.2,0.48)
+	var corrida := create_tween()
+	corrida.tween_property(h.visual,"position:z",h.visual.position.z + 2.2,0.48)
 	await get_tree().create_timer(0.22).timeout
 	await pr.hud.tela_preta(true,0.24)
+	corrida.kill()
 	sala.queue_free()
 	h.visual.position = Vector3.ZERO
 	h.visual.rotation.y = 0.0
 	h.rumo = 0.0
 	h.velocity = Vector3.ZERO
-	h.global_position = pr.lugares["Porta da Guilda"] + Vector3.UP * 0.06
+	# Deixa espaço entre a câmera e a parede da Guilda.
+	var saida: Vector3 = pr.lugares["Porta da Guilda"] + Vector3.BACK * 2.5
+	saida.y = pr.vila.altura(saida.x, saida.z) + 0.06
+	h.global_position = saida
 	h.tocar_cena("av_parado")
-	h.set_physics_process(true)
-	pr.camera.set_process(true)
-	pr._cam.far = 110
-	var pos: Vector3 = h.global_position
-	pr._camera_cena(pos + Vector3(-1.1,1.65,-1.25),pos + Vector3(2,2.0,4),61)
-	await pr.hud.tela_preta(false,0.24)
+	tremor = 0
+
+
+func _restaurar_tela() -> void:
+	if is_instance_valid(tela):
+		tela.disable_3d = antes_3d
+	tela = null
+
+
+func _exit_tree() -> void:
+	_restaurar_tela()
 
 
 func chuva() -> void:
-	obsidiana.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	obsidiana.vertex_color_use_as_albedo = true
-	obsidiana.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# A aparição usa só o visual e as animações do Carrasco, sem IA ou colisão.
-	var chefe := preload("res://aventura/carrasco.gd").new()
-	add_child(chefe)
-	chefe.remove_from_group("inimigos")
-	chefe.collision_layer = 0
-	chefe.collision_mask = 0
-	chefe.set_physics_process(false)
-	chefe.position = prologo.lugares["Portão da vila"]
-	chefe.visual.rotation.y = PI
-	chefe._tocar("ch_canalizar",1.0,0.0,true)
-	await get_tree().create_timer(0.46).timeout
-	prologo._camera_cena(chefe.position + Vector3(1.8,1.1,-5.4),chefe.position + Vector3.UP*1.9,49)
-	var luz := _luz(chefe,Vector3(0,2,-1.6),Color("a04aff"),0,7)
-	create_tween().tween_property(luz,"light_energy",9.0,0.84)
-	prologo._som_simples("chefe_poder",-9)
-	await get_tree().create_timer(1.05).timeout
-	chefe.queue_free()
-	# Duas ondas curtas, primeiro junto à ponte e depois diante da Guilda.
-	await _onda(Vector3(47,34,42), Vector3(64,24,86), [11,13,3])
-	await _onda(Vector3(27,39,22), Vector3(53,31,52), [1,4,5])
+	var arquivo := "res://aventura/chuva_arinar.ogv"
+	if not ResourceLoader.exists(arquivo):
+		push_warning("Vídeo dos meteoros ausente")
+		return
+	var fluxo := load(arquivo) as VideoStream
+	if not fluxo:
+		return
+	var camada := CanvasLayer.new()
+	camada.layer = 90
+	add_child(camada)
+	var fundo := ColorRect.new()
+	fundo.color = Color.BLACK
+	camada.add_child(fundo)
+	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var quadro := AspectRatioContainer.new()
+	quadro.ratio = 848.0 / 480.0
+	fundo.add_child(quadro)
+	quadro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	filme = VideoStreamPlayer.new()
+	filme.expand = true
+	filme.stream = fluxo
+	filme.bus = "Efeitos"
+	quadro.add_child(filme)
+	pular = Button.new()
+	pular.text = "Pular  »"
+	pular.add_theme_font_size_override("font_size",26)
+	pular.add_theme_color_override("font_color",Color("ffe2a6"))
+	fundo.add_child(pular)
+	pular.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	pular.offset_left = -202
+	pular.offset_right = -34
+	pular.offset_top = 24
+	pular.offset_bottom = 96
+	pular.pressed.connect(func(): pulou = true)
+	tela = get_viewport()
+	antes_3d = tela.disable_3d
+	tela.disable_3d = true
+	filme.play()
+	# Sai também se o decodificador do aparelho parar de responder.
+	var limite := Time.get_ticks_msec() + 7500
+	while not pulou and filme.is_playing() and Time.get_ticks_msec() < limite:
+		await get_tree().process_frame
+	filme.stop()
+	camada.queue_free()
+	_restaurar_tela()
 
 
-func _onda(pos: Vector3, alvo: Vector3, casas: Array) -> void:
-	prologo._camera_cena(pos, alvo, 69)
-	create_tween().tween_property(prologo._cam,"position",pos.lerp(alvo,0.09),2.0)
-	prologo._som_simples("chefe_vuuush",-9)
-	for i in casas:
-		var c: Array = prologo.vila.info.casas[i]
-		var teto := Vector3(c[0], c[5]+c[6]*0.77, c[1])
-		if i == casas.back():
-			await _queda(i, teto)
-		else:
-			_queda(i, teto)
-			await get_tree().create_timer(0.31).timeout
-	await get_tree().create_timer(0.48).timeout
-
-
-func _malha(pai: Node3D, forma: PrimitiveMesh, cor: Color) -> MeshInstance3D:
-	var no := MeshInstance3D.new()
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = cor
-	forma.material = m
-	no.mesh = forma
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pai.add_child(no)
-	return no
-
-
-func _queda(i: int, alvo: Vector3) -> void:
-	var raiz := Node3D.new()
-	add_child(raiz)
-	var rastro := Vector3(-6 if i%2 else 7,24,4)
-	raiz.position = alvo + rastro
-	raiz.basis = Basis(Quaternion(Vector3.UP,rastro.normalized()))
-	var nucleo: Node3D = preload("res://aventura/modelos/meteoro.glb").instantiate()
-	raiz.add_child(nucleo)
-	for parte in nucleo.find_children("*", "MeshInstance3D", true, false):
-		parte.material_override = obsidiana
-		parte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var halo := MeshInstance3D.new()
-	var brilho: QuadMesh = prologo._quad_brilho(Color(0.55,0.09,1.0,0.75))
-	brilho.material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	brilho.size = Vector2(7,7)
-	halo.mesh = brilho
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	raiz.add_child(halo)
-	var tw := create_tween()
-	tw.tween_property(raiz,"position",alvo,0.92).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(nucleo,"rotation:y",5.2,0.92)
-	await tw.finished
-	raiz.queue_free()
-	prologo.atingir_casa(i)
-	atingiu.emit(i, alvo)
-	Efeitos.faiscas(alvo,Color("ff913a"),18,1.65)
-	_abalo(0.068)
-	prologo._som_simples("chefe_explosao",-10 if i%2 else -14)
-	var luz := _luz(self,alvo+Vector3.UP,Color("d29aff"),14,10)
-	var aro := TorusMesh.new()
-	aro.rings = 24
-	aro.ring_segments = 5
-	var anel := _malha(self,aro,Color("ffa872"))
-	anel.position = alvo
-	anel.rotation.z = 0.28
-	var onda := create_tween()
-	onda.tween_property(anel,"scale",Vector3(4.2,0.02,4.2),0.34)
-	onda.parallel().tween_property(luz,"light_energy",0.0,0.38)
-	onda.parallel().tween_property(anel.mesh.material,"albedo_color",Color("bb3820"),0.34)
-	onda.tween_callback(anel.queue_free)
-	onda.tween_callback(luz.queue_free)
+func _input(evento: InputEvent) -> void:
+	if not is_instance_valid(pular) or not pular.is_visible_in_tree():
+		return
+	if evento is InputEventScreenTouch and evento.pressed:
+		var local: Vector2 = pular.get_global_transform_with_canvas().affine_inverse() * evento.position
+		if Rect2(Vector2.ZERO, pular.size).has_point(local):
+			pulou = true
+			get_viewport().set_input_as_handled()
