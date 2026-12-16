@@ -21,6 +21,8 @@ var joy_centro := Vector2.ZERO
 var joy_dedo := Vector2.ZERO
 var cam_id := -1
 var cam_ultimo := Vector2.ZERO
+var pinca_id := -1
+var pinca_ultimo := Vector2.ZERO
 var _sem_folego := false
 var _armado_visto := true
 const BOTOES_LUTA := ["atacar", "defender", "aparar", "camera"]
@@ -102,7 +104,7 @@ func _input(ev: InputEvent) -> void:
 		return
 	if ev is InputEventScreenTouch:
 		var t := ev as InputEventScreenTouch
-		if t.pressed:
+		if t.pressed and not t.canceled:
 			var nome := _botao_em(t.position)
 			if nome != "":
 				botao_id[t.index] = nome
@@ -114,12 +116,22 @@ func _input(ev: InputEvent) -> void:
 			elif cam_id == -1:
 				cam_id = t.index
 				cam_ultimo = t.position
+			elif pinca_id == -1:
+				pinca_id = t.index
+				pinca_ultimo = t.position
+				_arrasto_foco = 0.0
 		else:
 			if t.index == joy_id:
 				joy_id = -1
 				heroi.entrada = Vector2.ZERO
 			elif t.index == cam_id:
-				cam_id = -1
+				# Continua o giro com o dedo que restou, sem saltar.
+				cam_id = pinca_id
+				cam_ultimo = pinca_ultimo
+				pinca_id = -1
+				_arrasto_foco = 0.0
+			elif t.index == pinca_id:
+				pinca_id = -1
 			if botao_id.get(t.index, "") == "defender":
 				heroi.defender(false)
 			botao_id.erase(t.index)
@@ -131,6 +143,15 @@ func _input(ev: InputEvent) -> void:
 			var v := (joy_dedo - joy_centro) / JOY_RAIO
 			heroi.entrada = Vector2(v.x, -v.y).limit_length(1.0)
 			queue_redraw()
+		elif pinca_id != -1 and (d.index == cam_id or d.index == pinca_id):
+			# Distância mínima evita um salto quando os dedos se cruzam.
+			var antes := maxf(48.0, cam_ultimo.distance_to(pinca_ultimo))
+			if d.index == cam_id:
+				cam_ultimo = d.position
+			else:
+				pinca_ultimo = d.position
+			var agora := maxf(48.0, cam_ultimo.distance_to(pinca_ultimo))
+			camera.ajustar_zoom(antes / agora)
 		elif d.index == cam_id:
 			if heroi.foco != null:
 				# focado: arrastar para o lado troca de alvo
@@ -148,6 +169,8 @@ func _input(ev: InputEvent) -> void:
 func soltar_tudo() -> void:
 	joy_id = -1
 	cam_id = -1
+	pinca_id = -1
+	_arrasto_foco = 0.0
 	botao_id.clear()
 	if heroi:
 		heroi.entrada = Vector2.ZERO

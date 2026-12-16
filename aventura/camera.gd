@@ -7,6 +7,9 @@ const AJ := preload("res://aventura/ajustes_combate.gd")
 # inimigo, e um círculo marca o alvo. A câmera também treme nos impactos (escudo, golpes).
 
 const DIST := 3.7
+const DIST_MIN := 1.65
+const DIST_MAX := 6.2
+var limite_ambiente := INF
 const ALTURA_FOCO := 1.45
 const VOLTA_DEPOIS := 1.6     # segundos sem mexer até a câmera voltar para trás
 
@@ -66,6 +69,12 @@ func _ready() -> void:
 	marca.top_level = true
 	marca.visible = false
 	add_child(marca)
+
+
+# A pinça e a opção Câmera do menu usam a mesma distância.
+func ajustar_zoom(fator: float) -> void:
+	braco.spring_length = clampf(braco.spring_length * fator, DIST_MIN, DIST_MAX)
+	t_sem_mexer = 0.0
 
 
 func girar(dx: float, dy: float) -> void:
@@ -178,7 +187,7 @@ func _process(delta: float) -> void:
 
 func _ajustar_distancia(delta: float) -> void:
 	var quer := braco.spring_length
-	var bateu := braco.get_hit_length()
+	var bateu := minf(braco.get_hit_length(), limite_ambiente)
 	# raio fino de confirmação (pega parede fina que a esfera às vezes atravessa quando começa encostada)
 	var espaco := get_world_3d().direct_space_state
 	if espaco:

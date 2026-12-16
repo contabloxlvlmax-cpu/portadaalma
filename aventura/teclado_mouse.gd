@@ -24,6 +24,8 @@ const ACOES := [
 	["alvo_esq", "Trocar alvo (esquerda)", "aperta"],
 	["alvo_dir", "Trocar alvo (direita)", "aperta"],
 	["camera", "Câmera para trás", "aperta"],
+	["aproximar", "Aproximar câmera", "aperta"],
+	["afastar", "Afastar câmera", "aperta"],
 	["pocao_vida", "Poção de vida", "aperta"],
 	["pocao_mana", "Poção de mana", "aperta"],
 	["mapa", "Mapa", "aperta"],
@@ -35,6 +37,7 @@ const PADRAO := {
 	"atacar": ["m", MOUSE_BUTTON_LEFT], "defender": ["m", MOUSE_BUTTON_RIGHT], "aparar": ["k", KEY_Q],
 	"rolar": ["k", KEY_SHIFT], "pular": ["k", KEY_SPACE], "focar": ["k", KEY_TAB],
 	"alvo_esq": ["m", MOUSE_BUTTON_WHEEL_UP], "alvo_dir": ["m", MOUSE_BUTTON_WHEEL_DOWN],
+	"aproximar": ["k", KEY_EQUAL], "afastar": ["k", KEY_MINUS],
 	"camera": ["k", KEY_C], "pocao_vida": ["k", KEY_1], "pocao_mana": ["k", KEY_2],
 	"mapa": ["k", KEY_M], "menu": ["k", KEY_ESCAPE],
 }
@@ -281,6 +284,8 @@ func _evento(l: Array, apertado: bool) -> void:
 			c.queue_redraw()
 		"camera":
 			c.camera.atras_do_heroi()
+		"aproximar", "afastar":
+			c.camera.ajustar_zoom(0.85 if acao == "aproximar" else 1.0 / 0.85)
 		"pocao_vida":
 			c._apertar("pocao")
 		"pocao_mana":
