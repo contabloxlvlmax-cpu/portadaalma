@@ -99,7 +99,7 @@ func estilo() -> String:
 func _conexao(_dispositivo: int, ligado: bool) -> void:
 	if hud:
 		if ligado:
-			hud.mostrar_aviso("Controle conectado: " + nome_controle())
+			hud.mostrar_aviso(tr("Controle conectado: ") + nome_controle())
 		else:
 			hud.mostrar_aviso("Controle desconectado")
 			_soltar_tudo()
@@ -115,7 +115,7 @@ func nome_ligacao(l: Array) -> String:
 		match int(l[1]):
 			JOY_AXIS_TRIGGER_LEFT: return "L2" if ps else "LT"
 			JOY_AXIS_TRIGGER_RIGHT: return "R2" if ps else "RT"
-			_: return "Eixo %d" % int(l[1])
+			_: return tr("Eixo %d") % int(l[1])
 	match int(l[1]):
 		JOY_BUTTON_A: return "✕" if ps else "A"
 		JOY_BUTTON_B: return "○" if ps else "B"
@@ -132,7 +132,7 @@ func nome_ligacao(l: Array) -> String:
 		JOY_BUTTON_DPAD_DOWN: return "↓"
 		JOY_BUTTON_DPAD_LEFT: return "←"
 		JOY_BUTTON_DPAD_RIGHT: return "→"
-	return "Botão %d" % int(l[1])
+	return tr("Botão %d") % int(l[1])
 
 
 # ---------------------------------------------------------------- mapeamento

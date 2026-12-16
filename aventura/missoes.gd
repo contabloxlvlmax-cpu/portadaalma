@@ -73,7 +73,7 @@ func conversar_com(nome: String) -> bool:
 		hud._atualizar_textos()
 		if hud.has_method("_tocar_som_ui"):
 			hud._tocar_som_ui("missao", -4.0)
-		hud.faixa_grande("Nova missão: " + str(m.get("nome", "")), estado.texto_objetivo(), "missao")
+		hud.faixa_grande(tr("Nova missão: ") + tr(str(m.get("nome", ""))), estado.texto_objetivo(), "missao")
 		hud.cena_terminar()
 		ocupado = false
 		return true
@@ -178,7 +178,7 @@ func concluir() -> void:
 	for it in m.get("itens", []):
 		itens.append(str(it.get("n", "")))
 	if int(m.get("pocoes", 0)) > 0:
-		itens.append("%d Poções de Vida" % int(m["pocoes"]))
+		itens.append(tr("%d Poções de Vida") % int(m["pocoes"]))
 	estado.concluir_missao()
 	hud.ganhar(int(m.get("xp", 0)), int(m.get("ouro", 0)))
 	if not itens.is_empty():
@@ -194,12 +194,12 @@ func concluir() -> void:
 		return
 	# 14/12: missão que termina levando para outra cena (a Noite em Chamas leva para a cripta da Guilda)
 	if m.has("depois"):
-		hud.faixa_grande("Missão cumprida: " + str(m.get("nome", "")), "", "missao")
+		hud.faixa_grande(tr("Missão cumprida: ") + tr(str(m.get("nome", ""))), "", "missao")
 		await get_tree().create_timer(2.2).timeout
 		hud.ir_para(str(m["depois"]))
 		return
 	# a próxima missão NÃO começa sozinha: quem dá fica com a "?" amarela
-	hud.faixa_grande("Missão cumprida: " + str(m.get("nome", "")), estado.texto_objetivo(), "missao")
+	hud.faixa_grande(tr("Missão cumprida: ") + tr(str(m.get("nome", ""))), estado.texto_objetivo(), "missao")
 
 
 # ---------------------------------------------------------------- olhar um para o outro (câmera atrás do ombro do Thalion)

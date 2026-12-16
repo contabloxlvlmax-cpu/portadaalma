@@ -179,7 +179,7 @@ func _estilo(cor_mod := Color.WHITE, margem := 22) -> StyleBoxTexture:
 
 func _botao_texto(texto: String, icone: String, acao: Callable, altura := 64) -> Button:
 	var b := Button.new()
-	b.text = "  " + texto
+	b.text = "  " + tr(texto)
 	if icone != "":
 		b.icon = load(UI + icone + ".png")
 	b.add_theme_constant_override("icon_max_width", 32)
@@ -378,7 +378,7 @@ func _bebeu() -> void:
 		return
 	var antes: float = estado.hp
 	if estado.usar_pocao(0):
-		mostrar_aviso("+%d de vida" % roundi(estado.hp - antes))
+		mostrar_aviso(tr("+%d de vida") % roundi(estado.hp - antes))
 		_atualizar_textos()
 
 
@@ -388,11 +388,11 @@ func _usar_pocao(i := 0) -> void:
 		heroi.beber()
 		return
 	if estado.usar_pocao(i):
-		mostrar_aviso("+%d de %s" % [roundi((estado.hp_max if i == 0 else estado.mp_max) * 0.4), "vida" if i == 0 else "mana"])
+		mostrar_aviso(tr("+%d de %s") % [roundi((estado.hp_max if i == 0 else estado.mp_max) * 0.4), tr("vida" if i == 0 else "mana")])
 	elif int(estado.pocoes[i]) <= 0:
-		mostrar_aviso("Sem poções de " + ("vida" if i == 0 else "mana"))
+		mostrar_aviso("Sem poções de vida" if i == 0 else "Sem poções de mana")
 	else:
-		mostrar_aviso(("A vida" if i == 0 else "A mana") + " já está cheia")
+		mostrar_aviso("A vida já está cheia" if i == 0 else "A mana já está cheia")
 
 
 func _atualizar_textos() -> void:
@@ -659,7 +659,7 @@ func letreiro_grande(texto: String, cor := Color(0.95, 0.8, 0.45)) -> void:
 
 func mostrar_alvo(nome: String, nivel: int, fracao: float) -> void:
 	alvo_painel.visible = true
-	alvo_nome.text = "%s  · Nv %d" % [nome, nivel]
+	alvo_nome.text = tr("%s  · Nv %d") % [tr(nome), nivel]
 	alvo_barra.valor = clampf(fracao, 0.0, 1.0)
 
 
@@ -793,7 +793,7 @@ func tutorial_luta() -> void:
 		linha.add_theme_font_override("bold_font", fonte_titulo)
 		linha.add_theme_font_size_override("normal_font_size", 19)
 		linha.add_theme_font_size_override("bold_font_size", 21)
-		linha.text = "[color=#ffd27a][b]%d. %s[/b][/color]  %s" % [n, tx[0], tx[1]]
+		linha.text = "[color=#ffd27a][b]%d. %s[/b][/color]  %s" % [n, tr(tx[0]), tr(tx[1])]
 		lista.add_child(linha)
 	var painel := PanelContainer.new()
 	var st := StyleBoxFlat.new()
@@ -1224,7 +1224,7 @@ func _aba_mochila() -> void:
 	var esq := VBoxContainer.new()
 	esq.add_theme_constant_override("separation", 10)
 	h.add_child(esq)
-	_titulo_aba(esq, "Mochila  %d/24" % estado.mochila.size())
+	_titulo_aba(esq, tr("Mochila  %d/24") % estado.mochila.size())
 	var g := GridContainer.new()
 	g.columns = 6
 	g.add_theme_constant_override("h_separation", 6)
@@ -1253,7 +1253,7 @@ func _aba_mochila() -> void:
 	io.custom_minimum_size = Vector2(32, 32)
 	io.modulate = Color(1, 0.82, 0.36)
 	linha_ouro.add_child(io)
-	linha_ouro.add_child(_rotulo("%d de ouro" % estado.ouro, 24, Color(1, 0.86, 0.45)))
+	linha_ouro.add_child(_rotulo(tr("%d de ouro") % estado.ouro, 24, Color(1, 0.86, 0.45)))
 	var ip := _img("icone_pocao")
 	ip.custom_minimum_size = Vector2(32, 32)
 	ip.modulate = Color(1, 0.5, 0.48)
@@ -1285,7 +1285,7 @@ func _aba_mochila() -> void:
 				var curou: float = estado.usar_item(i_sel)
 				if curou > 0.0:
 					_tocar_som_ui("item", -6.0)
-					mostrar_aviso("+%d de vida" % roundi(curou))
+					mostrar_aviso(tr("+%d de vida") % roundi(curou))
 					if heroi:
 						Efeitos.faiscas(heroi.global_position + Vector3.UP, Color(0.45, 1.0, 0.5), 16, 0.5)
 				else:
@@ -1295,7 +1295,7 @@ func _aba_mochila() -> void:
 				_mostrar_aba())
 			bu.custom_minimum_size = Vector2(200, 60)
 			bts.add_child(bu)
-		var bv := _botao_texto("Vender %d" % IT.valor(it2), "icone_ouro", func():
+		var bv := _botao_texto(tr("Vender %d") % IT.valor(it2), "icone_ouro", func():
 			estado.vender(i_sel)
 			sel_mochila = -1
 			_mostrar_aba())
@@ -1325,7 +1325,7 @@ func _ficha_pilha(it: Dictionary) -> Control:
 		var ic := _img("icone_vida")
 		ic.custom_minimum_size = Vector2(26, 26)
 		l.add_child(ic)
-		l.add_child(_rotulo("Cura  %d de vida" % roundi(float(estado.hp_max) * IT.cura(it)), 22, Color(0.6, 1.0, 0.6), false, 0))
+		l.add_child(_rotulo(tr("Cura  %d de vida") % roundi(float(estado.hp_max) * IT.cura(it)), 22, Color(0.6, 1.0, 0.6), false, 0))
 		v.add_child(l)
 	return v
 
@@ -1337,7 +1337,7 @@ func _ficha_item(it: Dictionary, atual) -> Control:
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	n.custom_minimum_size = Vector2(400, 0)
 	v.add_child(n)
-	v.add_child(_rotulo("%s %s · Nível %d" % [IT.nome_tipo(str(it["s"])), IT.nome_raridade(it), int(it["l"])], 20, Color(0.85, 0.8, 0.7), false, 0))
+	v.add_child(_rotulo(tr("%s %s · Nível %d") % [tr(IT.nome_tipo(str(it["s"]))), tr(IT.nome_raridade(it)), int(it["l"])], 20, Color(0.85, 0.8, 0.7), false, 0))
 	for st in [["atq", "Ataque", IT.atk(it)], ["def", "Defesa", IT.defe(it)], ["vida", "Vida", IT.vida(it)]]:
 		if float(st[2]) <= 0.0:
 			continue
@@ -1351,7 +1351,7 @@ func _ficha_item(it: Dictionary, atual) -> Control:
 		var dif: float = IT.pontos(it) - IT.pontos(atual)
 		v.add_child(_rotulo(("▲ melhor que o equipado" if dif >= 0 else "▼ pior que o equipado"), 20,
 			Color(0.5, 0.95, 0.5) if dif >= 0 else Color(1, 0.5, 0.45), false, 0))
-		v.add_child(_rotulo("Equipado: %s" % IT.nome(atual), 18, Color(0.8, 0.76, 0.68), false, 0))
+		v.add_child(_rotulo(tr("Equipado: %s") % IT.nome(atual), 18, Color(0.8, 0.76, 0.68), false, 0))
 	return v
 
 
@@ -1374,8 +1374,8 @@ func _aba_equipamento() -> void:
 	aro.size = Vector2(220, 220)
 	med.add_child(aro)
 	esq.add_child(_rotulo(estado.nome, 30, MARFIM, true, 0))
-	esq.add_child(_rotulo("%s · Nível %d" % [str(estado.classe.get("nome", "")), estado.nivel], 22, OURO, false, 0))
-	esq.add_child(_rotulo("Facção: %s" % ("Profanados" if estado.faccao == "pro" else "Luminaris"), 20, Color(0.85, 0.8, 0.72), false, 0))
+	esq.add_child(_rotulo(tr("%s · Nível %d") % [tr(str(estado.classe.get("nome", ""))), estado.nivel], 22, OURO, false, 0))
+	esq.add_child(_rotulo(tr("Facção: %s") % ("Profanados" if estado.faccao == "pro" else "Luminaris"), 20, Color(0.85, 0.8, 0.72), false, 0))
 	var bx := Control.new()
 	bx.custom_minimum_size = Vector2(240, 24)
 	esq.add_child(bx)
@@ -1456,7 +1456,7 @@ func _aba_atributos() -> void:
 	esq.custom_minimum_size = Vector2(270, 0)
 	h.add_child(esq)
 	_titulo_aba(esq, estado.nome)
-	esq.add_child(_rotulo("Nível %d" % estado.nivel, 30, OURO, true, 0))
+	esq.add_child(_rotulo(tr("Nível %d") % estado.nivel, 30, OURO, true, 0))
 	var bx := Control.new()
 	bx.custom_minimum_size = Vector2(250, 24)
 	esq.add_child(bx)
@@ -1465,7 +1465,7 @@ func _aba_atributos() -> void:
 	bxp.valor = float(estado.xp) / maxf(1.0, float(estado.xp_proximo()))
 	bxp.mostrado = bxp.valor
 	bxp.texto = "XP %d / %d" % [estado.xp, estado.xp_proximo()]
-	var pts := _rotulo("Pontos para gastar: %d" % estado.pontos, 24,
+	var pts := _rotulo(tr("Pontos para gastar: %d") % estado.pontos, 24,
 		Color(1.0, 0.82, 0.35) if estado.pontos > 0 else Color(0.7, 0.67, 0.6), true, 0)
 	esq.add_child(pts)
 	var dica := _rotulo("Cada nível que você sobe dá 1 ponto.\nToque no + para fortalecer o herói." if estado.pontos > 0
@@ -1550,7 +1550,7 @@ func _aba_missao() -> void:
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.custom_minimum_size = Vector2(1000, 0)
 	v.add_child(t)
-	v.add_child(_rotulo("Objetivo: " + estado.texto_objetivo(), 24, Color(0.6, 0.92, 1.0), false, 0))
+	v.add_child(_rotulo(tr("Objetivo: ") + estado.texto_objetivo(), 24, Color(0.6, 0.92, 1.0), false, 0))
 	var rec := HBoxContainer.new()
 	rec.add_theme_constant_override("separation", 10)
 	rec.add_child(_rotulo("Recompensa:", 22, Color(0.85, 0.8, 0.72), false, 0))
@@ -1568,8 +1568,8 @@ func _aba_missao() -> void:
 	if estado.missao > 0:
 		var feitas: Array = []
 		for k in mini(estado.missao, estado.missoes.size()):
-			feitas.append(str(estado.missoes[k].get("nome", "")))
-		var f := _rotulo("Concluídas: " + ", ".join(feitas), 19, Color(0.7, 0.68, 0.62), false, 0)
+			feitas.append(tr(str(estado.missoes[k].get("nome", ""))))
+		var f := _rotulo(tr("Concluídas: ") + ", ".join(feitas), 19, Color(0.7, 0.68, 0.62), false, 0)
 		f.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		f.custom_minimum_size = Vector2(1000, 0)
 		v.add_child(f)
@@ -1672,9 +1672,9 @@ func _aba_bestiario() -> void:
 		nl.custom_minimum_size = Vector2(170, 0)
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		t.add_child(nl)
-		t.add_child(_rotulo("Cartas %d/%d" % [mini(n, maxc), maxc], 18, OURO, false, 0))
+		t.add_child(_rotulo(tr("Cartas %d/%d") % [mini(n, maxc), maxc], 18, OURO, false, 0))
 		if mortos > 0:
-			t.add_child(_rotulo("Derrotados: %d" % mortos, 17, Color(0.8, 0.76, 0.7), false, 0))
+			t.add_child(_rotulo(tr("Derrotados: %d") % mortos, 17, Color(0.8, 0.76, 0.7), false, 0))
 
 
 # ---------------------------------------------------------------- Controle (bluetooth e mapeamento)
@@ -1706,7 +1706,7 @@ func _aba_controle() -> void:
 	ic.custom_minimum_size = Vector2(52, 52)
 	ic.modulate = Color(0.5, 0.95, 0.5) if nome != "" else Color(0.6, 0.58, 0.55)
 	linha.add_child(ic)
-	var st := _rotulo(("Conectado: " + nome) if nome != "" else "Nenhum controle conectado", 24,
+	var st := _rotulo((tr("Conectado: ") + nome) if nome != "" else "Nenhum controle conectado", 24,
 		Color(0.6, 1.0, 0.6) if nome != "" else Color(0.85, 0.8, 0.72), false, 0)
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	st.custom_minimum_size = Vector2(420, 0)
@@ -1736,13 +1736,13 @@ func _aba_controle() -> void:
 	bt.custom_minimum_size.x = 210
 	topo.add_child(bt)
 	dir.add_child(topo)
-	dir.add_child(_rotulo("Modo: " + ("automático" if c.modo == "automatico" else "normal (do seu jeito)"), 19, OURO, false, 0))
+	dir.add_child(_rotulo(tr("Modo: ") + tr("automático" if c.modo == "automatico" else "normal (do seu jeito)"), 19, OURO, false, 0))
 	if c.capturando != "":
 		var nome_acao := ""
 		for a in c.ACOES:
 			if a[0] == c.capturando:
 				nome_acao = a[1]
-		var aviso_cap := _rotulo("Aperte no controle o botão para:\n" + nome_acao.to_upper(), 26, Color(1.0, 0.86, 0.45), true, 6)
+		var aviso_cap := _rotulo(tr("Aperte no controle o botão para:\n") + tr(nome_acao).to_upper(), 26, Color(1.0, 0.86, 0.45), true, 6)
 		dir.add_child(aviso_cap)
 		dir.add_child(_botao_texto("Cancelar", "icone_fechar", func(): c.cancelar_mapeamento(), 52))
 		return
@@ -1769,14 +1769,14 @@ func _aba_controle() -> void:
 		b.set_meta("acao", id)
 		l.add_child(b)
 		lista.add_child(l)
-	var inv := _botao_texto("Inverter câmera (cima/baixo): " + ("sim" if c.inverter_y else "não"), "icone_camera", func():
+	var inv := _botao_texto(tr("Inverter câmera (cima/baixo): ") + tr("sim" if c.inverter_y else "não"), "icone_camera", func():
 		c.inverter_y = not c.inverter_y
 		c.salvar_opcoes()
 		_mostrar_aba(), 46)
 	lista.add_child(inv)
 	var sens := HBoxContainer.new()
 	sens.add_theme_constant_override("separation", 8)
-	sens.add_child(_rotulo("Câmera: %d%%" % roundi(c.sensibilidade * 100.0), 21, MARFIM, false, 0))
+	sens.add_child(_rotulo(tr("Câmera: %d%%") % roundi(c.sensibilidade * 100.0), 21, MARFIM, false, 0))
 	for passo in [-0.2, 0.2]:
 		var bs := _botao_texto("−" if passo < 0 else "+", "", func():
 			c.sensibilidade = clampf(c.sensibilidade + passo, 0.4, 2.4)
@@ -1848,21 +1848,21 @@ func _aba_pc() -> void:
 	ic.custom_minimum_size = Vector2(52, 52)
 	ic.modulate = Color(0.5, 0.95, 0.5) if t.pc else Color(0.85, 0.8, 0.72)
 	linha.add_child(ic)
-	var st := _rotulo("Jogando no computador (%s)" % OS.get_name() if t.pc else "Celular: teclado bluetooth também funciona", 22,
+	var st := _rotulo(tr("Jogando no computador (%s)") % OS.get_name() if t.pc else "Celular: teclado bluetooth também funciona", 22,
 		Color(0.6, 1.0, 0.6) if t.pc else Color(0.85, 0.8, 0.72), false, 0)
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	st.custom_minimum_size = Vector2(420, 0)
 	linha.add_child(st)
 	esq.add_child(linha)
-	esq.add_child(_botao_texto("Mouse gira a câmera: " + ("sim" if t.mouse_camera else "não"), "icone_camera", func():
+	esq.add_child(_botao_texto(tr("Mouse gira a câmera: ") + tr("sim" if t.mouse_camera else "não"), "icone_camera", func():
 		t.mouse_camera = not t.mouse_camera
 		t.salvar_opcoes(), 50))
-	esq.add_child(_botao_texto("Inverter câmera (cima/baixo): " + ("sim" if t.inverter_y else "não"), "icone_lupa", func():
+	esq.add_child(_botao_texto(tr("Inverter câmera (cima/baixo): ") + tr("sim" if t.inverter_y else "não"), "icone_lupa", func():
 		t.inverter_y = not t.inverter_y
 		t.salvar_opcoes(), 50))
 	var sens := HBoxContainer.new()
 	sens.add_theme_constant_override("separation", 8)
-	var ls := _rotulo("Mouse: %d%%" % roundi(t.sensibilidade * 100.0), 22, MARFIM, false, 0)
+	var ls := _rotulo(tr("Mouse: %d%%") % roundi(t.sensibilidade * 100.0), 22, MARFIM, false, 0)
 	ls.custom_minimum_size = Vector2(170, 0)
 	sens.add_child(ls)
 	for passo in [-0.2, 0.2]:
@@ -1873,7 +1873,7 @@ func _aba_pc() -> void:
 		bs.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sens.add_child(bs)
 	esq.add_child(sens)
-	esq.add_child(_botao_texto("Botões de toque na tela: " + ("mostrar" if t.botoes_tela else "esconder"), "icone_heroi", func():
+	esq.add_child(_botao_texto(tr("Botões de toque na tela: ") + tr("mostrar" if t.botoes_tela else "esconder"), "icone_heroi", func():
 		t.botoes_tela = not t.botoes_tela
 		t.salvar_opcoes(), 50))
 	var ajuda := _rotulo("Clique no jogo para o mouse olhar em volta (o cursor some).\nEsc abre o menu e solta o mouse.", 19, Color(0.88, 0.84, 0.76), false, 0)
@@ -1898,13 +1898,13 @@ func _coluna_mapeamento(h: Control, obj, palavra: String) -> void:
 	bt.custom_minimum_size.x = 210
 	topo.add_child(bt)
 	dir.add_child(topo)
-	dir.add_child(_rotulo("Modo: " + ("automático" if obj.modo == "automatico" else "normal (do seu jeito)"), 19, OURO, false, 0))
+	dir.add_child(_rotulo(tr("Modo: ") + tr("automático" if obj.modo == "automatico" else "normal (do seu jeito)"), 19, OURO, false, 0))
 	if obj.capturando != "":
 		var nome_acao := ""
 		for a in obj.ACOES:
 			if a[0] == obj.capturando:
 				nome_acao = a[1]
-		var txt := ("Aperte a tecla (ou botão do mouse) para:\n" if palavra == "tecla" else "Aperte no controle o botão para:\n") + nome_acao.to_upper()
+		var txt := tr("Aperte a tecla (ou botão do mouse) para:\n" if palavra == "tecla" else "Aperte no controle o botão para:\n") + tr(nome_acao).to_upper()
 		dir.add_child(_rotulo(txt, 26, Color(1.0, 0.86, 0.45), true, 6))
 		if palavra == "tecla":
 			dir.add_child(_rotulo("Esc cancela", 20, Color(0.85, 0.8, 0.72), false, 0))
@@ -2015,7 +2015,7 @@ func _aba_adm() -> void:
 	lista.add_child(_rotulo("A mudança será salva no personagem atual.", 23))
 	var atual: Dictionary = estado.missao_atual()
 	if not atual.is_empty():
-		var texto := "Completar agora • " + str(atual["nome"])
+		var texto := tr("Completar agora • ") + tr(str(atual["nome"]))
 		lista.add_child(_botao_texto(texto, "icone_missao", _confirmar_adm.bind(estado.missao, true)))
 	lista.add_child(_rotulo("Ir direto ao início de uma missão", 24))
 	for i in estado.missoes.size():
@@ -2032,7 +2032,7 @@ func _confirmar_adm(indice: int, concluir: bool) -> void:
 	var lista := VBoxContainer.new()
 	lista.add_theme_constant_override("separation", 12)
 	conteudo.add_child(lista)
-	_titulo_aba(lista, acao + str(estado.missoes[indice]["nome"]) + "?")
+	_titulo_aba(lista, tr(acao) + tr(str(estado.missoes[indice]["nome"])) + "?")
 	var aviso := "Você receberá a recompensa." if concluir else "O objetivo atual será substituído. O salto não dá recompensas."
 	lista.add_child(_rotulo(aviso, 23))
 	lista.add_child(_botao_texto("Cancelar", "icone_continuar", _mostrar_aba))
@@ -2094,27 +2094,27 @@ func _aba_opcoes() -> void:
 			_mostrar_aba()))
 	var dist: float = camera.braco.spring_length
 	var nome_dist := "perto" if dist < 3.3 else ("longe" if dist > 4.2 else "normal")
-	v.add_child(_botao_texto("Câmera: " + nome_dist, "icone_lupa", func():
+	v.add_child(_botao_texto(tr("Câmera: ") + tr(nome_dist), "icone_lupa", func():
 		camera.braco.spring_length = {"normal": 4.8, "longe": 2.9, "perto": 3.7}[nome_dist]
 		_mostrar_aba()))
 	var gr := preload("res://aventura/graficos.gd")
-	v.add_child(_botao_texto("Gráficos: " + gr.NOMES[gr.nivel()], "icone_lupa", func():
+	v.add_child(_botao_texto(tr("Gráficos: ") + tr(gr.NOMES[gr.nivel()]), "icone_lupa", func():
 		gr.trocar()
 		gr.aplicar(get_tree())
 		Efeitos.ler_opcoes()
 		_mostrar_aba()))
-	v.add_child(_botao_texto("Estilo: " + gr.ESTILOS[gr.estilo()], "icone_lupa", func():
+	v.add_child(_botao_texto(tr("Estilo: ") + tr(gr.ESTILOS[gr.estilo()]), "icone_lupa", func():
 		gr.trocar_estilo()
 		gr.aplicar(get_tree())
 		_mostrar_aba()))
-	v.add_child(_botao_texto("Shaders: " + ("Ligados" if gr.shaders() else "Desligados"), "icone_lupa", func():
+	v.add_child(_botao_texto(tr("Shaders: ") + tr("Ligados" if gr.shaders() else "Desligados"), "icone_lupa", func():
 		gr.trocar_shaders()
 		gr.aplicar(get_tree())
 		_mostrar_aba()))
-	v.add_child(_botao_texto("Tremor da câmera: " + ("Sim" if Efeitos.tremor_ligado else "Não"), "icone_lupa", func():
+	v.add_child(_botao_texto(tr("Tremor da câmera: ") + tr("Sim" if Efeitos.tremor_ligado else "Não"), "icone_lupa", func():
 		Efeitos.trocar_opcao("tremor")
 		_mostrar_aba()))
-	v.add_child(_botao_texto("Vibração: " + ("Sim" if Efeitos.vibracao_ligada else "Não"), "icone_lupa", func():
+	v.add_child(_botao_texto(tr("Vibração: ") + tr("Sim" if Efeitos.vibracao_ligada else "Não"), "icone_lupa", func():
 		Efeitos.trocar_opcao("vibracao")
 		_mostrar_aba()))
 	for d in destinos:
@@ -2306,7 +2306,7 @@ void fragment() {
 
 # ---------------------------------------------------------------- SUBIU DE NÍVEL (bem marcado)
 func _comemorar_nivel(nivel: int) -> void:
-	faixa_grande("Nível %d!" % nivel, "Você ganhou 1 ponto: Menu > Atributos", "nivel")
+	faixa_grande(tr("Nível %d!") % nivel, "Você ganhou 1 ponto: Menu > Atributos", "nivel")
 	Efeitos.clarao_tela(Color(1.0, 0.85, 0.45), 0.35, 0.5)
 	Efeitos.vibrar(60)
 	if heroi:
@@ -2374,7 +2374,7 @@ func ganhar(xp: int, ouro: int) -> void:
 		estado.hp = estado.hp_max
 		_comemorar_nivel(estado.nivel)
 	else:
-		mostrar_aviso("+%d XP   +%d de ouro" % [xp, ouro])
+		mostrar_aviso(tr("+%d XP   +%d de ouro") % [xp, ouro])
 	if estado.has_signal("mudou"):
 		estado.mudou.emit()
 	estado.salvar()
@@ -2828,7 +2828,7 @@ func abrir_quadro(ao_aceitar: Callable = Callable()) -> void:
 		txt.size = Vector2(larg - 36, 220)
 		papel.add_child(txt)
 		if atual:
-			var rec := _rotulo("Recompensa: %d de ouro · %d XP" % [int(m.get("ouro", 0)), int(m.get("xp", 0))], 18, Color(0.45, 0.25, 0.05), true, 0)
+			var rec := _rotulo(tr("Recompensa: %d de ouro · %d XP") % [int(m.get("ouro", 0)), int(m.get("xp", 0))], 18, Color(0.45, 0.25, 0.05), true, 0)
 			rec.position = Vector2(10, 352)
 			rec.size = Vector2(larg - 20, 26)
 			rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2840,7 +2840,7 @@ func abrir_quadro(ao_aceitar: Callable = Callable()) -> void:
 					_carimbo(papel, "ACEITA")
 					get_tree().create_timer(1.1).timeout.connect(func():
 						_fechar_quadro()
-						faixa_grande("Missão aceita: " + str(m.get("nome", "")), str(m.get("local", "")), "")
+						faixa_grande(tr("Missão aceita: ") + tr(str(m.get("nome", ""))), str(m.get("local", "")), "")
 						if ao_aceitar.is_valid():
 							ao_aceitar.call()), 54)
 				b.position = Vector2(larg * 0.5 - 100, 392)

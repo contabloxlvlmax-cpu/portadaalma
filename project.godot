@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
+Idiomas="*res://aventura/idiomas.gd"
 
 ErrosNaTela="*res://aventura/erros_na_tela.gd"
 Efeitos="*res://aventura/efeitos.gd"

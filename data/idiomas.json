@@ -1,0 +1,3306 @@
+{
+ "Atrasado de Novo": [
+  "Late Again",
+  "Otra vez tarde"
+ ],
+ "Hoje você faz quinze anos e finalmente pode se alistar na Guilda dos Aventureiros... mas dormiu demais. Desça do mezanino e fale com a Anciã Mirtes antes que ela desista de você.": [
+  "You turn fifteen today and can finally join the Adventurers’ Guild… but you overslept. Go downstairs and speak to Elder Mirtes before she gives up on you.",
+  "Hoy cumples quince años y por fin puedes unirte al Gremio de Aventureros… pero te quedaste dormido. Baja del altillo y habla con la anciana Mirtes antes de que pierda la paciencia."
+ ],
+ "Guilda dos Aventureiros — Anciã Mirtes, perto do Quadro de Missões": [
+  "Adventurers’ Guild — Elder Mirtes, near the Quest Board",
+  "Gremio de Aventureros — Anciana Mirtes, junto al tablón de misiones"
+ ],
+ "Fale com a Anciã Mirtes na Guilda": [
+  "Speak to Elder Mirtes at the Guild",
+  "Habla con la anciana Mirtes en el Gremio"
+ ],
+ "Javalis Corrompidos": [
+  "Corrupted Boars",
+  "Jabalíes corruptos"
+ ],
+ "PROCURA-SE: javalis com cristais nas costas estão destruindo as hortas perto do Pasto da Ribeira e já feriram um pastor. Derrote 5 deles. Dica da Guilda: quando o javali raspa a pata no chão, ele vai investir. Saia da frente e bata enquanto ele estiver cansado.": [
+  "WANTED — Boars with crystals on their backs are destroying gardens near Riverside Pasture. A shepherd has already been hurt. Defeat five. Guild tip — When a boar paws the ground, it’s about to charge. Dodge, then strike while it rests.",
+  "SE BUSCAN — Jabalíes con cristales en el lomo arrasan los huertos del Pasto de la Ribera. Ya han herido a un pastor. Derrota a cinco. Consejo del Gremio — Si escarban, van a embestir. Esquiva y ataca cuando se cansen."
+ ],
+ "Pasto da Ribeira — atravesse a Ponte Velha, ao sul da vila, e siga para o leste": [
+  "Riverside Pasture — Cross the Old Bridge south of the village and head east",
+  "Pasto de la Ribera — Cruza el Puente Viejo al sur de la aldea y ve al este"
+ ],
+ "Os javalis ficam no Pasto da Ribeira: atravesse a Ponte Velha, ao sul da vila, e siga para o leste.": [
+  "The boars are in Riverside Pasture. Cross the Old Bridge south of the village and head east.",
+  "Los jabalíes están en el Pasto de la Ribera. Cruza el Puente Viejo al sur de la aldea y ve al este."
+ ],
+ "E lembre: javali raspando a pata no chão vai investir. Saia da frente e bata enquanto ele estiver cansado.": [
+  "Remember, when a boar paws the ground, it’s about to charge. Dodge and strike while it rests.",
+  "Recuerda, cuando un jabalí escarba, va a embestir. Esquiva y ataca cuando se canse."
+ ],
+ "Volte à Guilda e fale com a Anciã Mirtes": [
+  "Return to the Guild and speak to Elder Mirtes",
+  "Vuelve al Gremio y habla con la anciana Mirtes"
+ ],
+ "Voltou inteiro! E com cheiro de javali.": [
+  "Back in one piece! And smelling of boar.",
+  "¡Has vuelto de una pieza! Y hueles a jabalí."
+ ],
+ "Eles tinham cristais roxos nas costas, Anciã. Quando morriam, o cristal quebrava e subia uma luz.": [
+  "They had purple crystals on their backs, Elder. When they died, the crystal shattered and a light rose up.",
+  "Tenían cristales morados en el lomo, anciana. Al morir, el cristal se rompía y una luz subía al cielo."
+ ],
+ "...Pedaços de alma. Então já chegaram no Pasto da Ribeira.": [
+  "…Soul fragments. So they’ve reached Riverside Pasture already.",
+  "…Fragmentos de alma. Así que ya han llegado al Pasto de la Ribera."
+ ],
+ "Bom trabalho, novato. Aqui está a sua recompensa.": [
+  "Good work, rookie. Here’s your reward.",
+  "Buen trabajo, novato. Aquí tienes tu recompensa."
+ ],
+ "Treino de Aparo": [
+  "Parry Training",
+  "Entrenamiento de desvío"
+ ],
+ "A Mirtes acha que você ainda é muito ruim de briga. O Guarda Roderic vai te treinar ali mesmo, na frente da Guilda.": [
+  "Mirtes thinks your fighting needs work. Guard Roderic will train you right outside the Guild.",
+  "Mirtes cree que aún peleas fatal. El guardia Roderic te entrenará frente al Gremio."
+ ],
+ "Frente da Guilda (Guarda Roderic)": [
+  "Outside the Guild (Guard Roderic)",
+  "Frente al Gremio (guardia Roderic)"
+ ],
+ "Fale com o Guarda Roderic na porta da Guilda": [
+  "Speak to Guard Roderic at the Guild entrance",
+  "Habla con el guardia Roderic en la entrada del Gremio"
+ ],
+ "A Mirtes mandou você? Hmpf. Pois bem. Fica aí, na minha frente.": [
+  "Mirtes sent you? Hmph. Fine. Stand right there, facing me.",
+  "¿Te manda Mirtes? Bah. Está bien. Ponte ahí, frente a mí."
+ ],
+ "Aqui? Na frente da Guilda? Todo mundo vai ver!": [
+  "Here? Outside the Guild? Everyone will see!",
+  "¿Aquí? ¿Frente al Gremio? ¡Todo el mundo nos verá!"
+ ],
+ "Ótimo. Vergonha ensina rápido.": [
+  "Good. Embarrassment’s a quick teacher.",
+  "Bien. La vergüenza enseña rápido."
+ ],
+ "Bloquear com o escudo cansa. Rolar te tira do perigo. Mas APARAR... aparar vira a luta.": [
+  "Blocking drains your stamina. Rolling gets you out of danger. But a PARRY… that turns the tide.",
+  "Bloquear agota. Rodar te saca del peligro. Pero DESVIAR… eso cambia el combate."
+ ],
+ "Vou te atacar com esta espada de madeira. Quando ela DESCER, você bate o escudo nela. Nem antes, nem depois.": [
+  "I’ll swing this wooden sword. When it comes DOWN, knock it aside with your shield. No sooner, no later.",
+  "Te atacaré con esta espada de madera. Cuando BAJE, desvíala con el escudo. Ni antes ni después."
+ ],
+ "Sem correr, sem pular, sem bater em mim. Só o escudo. Três aparos e eu te libero.": [
+  "No running, jumping or hitting me. Just the shield. Three parries and you’re free.",
+  "Nada de correr, saltar ni pegarme. Solo el escudo. Tres desvíos y te dejo ir."
+ ],
+ "Apare os golpes do Roderic: %d/%d": [
+  "Parry Roderic’s blows: %d/%d",
+  "Desvía los golpes de Roderic: %d/%d"
+ ],
+ "Volte aqui, novato! O treino ainda não acabou.": [
+  "Get back here, rookie! We’re not done.",
+  "¡Vuelve, novato! Aún no hemos terminado."
+ ],
+ "Fale com o Guarda Roderic": [
+  "Speak to Guard Roderic",
+  "Habla con el guardia Roderic"
+ ],
+ "Hah! Três! Meu joelho achou que ia ter que esperar até o inverno.": [
+  "Ha! Three! My knee thought we’d be here till winter.",
+  "¡Ja! ¡Tres! Mi rodilla creía que nos quedaríamos hasta el invierno."
+ ],
+ "Lembre: todo golpe avisa antes. O ombro sobe, a lâmina brilha, o corpo para um instante. Leia o aviso.": [
+  "Every strike gives a warning. A shoulder rises, a blade glints, a body goes still. Read the signs.",
+  "Cada golpe avisa. Se alza un hombro, brilla una hoja, el cuerpo se detiene. Lee las señales."
+ ],
+ "E segura o escudo mais perto do peito. Assim. Do jeito que um amigo meu fazia.": [
+  "Keep the shield closer to your chest. Like that. Like a friend of mine used to.",
+  "Acerca el escudo al pecho. Así. Como hacía un amigo mío."
+ ],
+ "Que amigo?": [
+  "What friend?",
+  "¿Qué amigo?"
+ ],
+ "...Um que aparava melhor do que você. Próxima pergunta.": [
+  "…One who could parry better than you. Next question.",
+  "…Uno que desviaba mejor que tú. Siguiente pregunta."
+ ],
+ "Tome. Esse elmo era meu quando eu tinha a sua idade. Tem um amassado de clava aqui do lado. Longa história.": [
+  "Here. I wore this helm at your age. See that dent? A club. Long story.",
+  "Toma. Usaba este yelmo a tu edad. ¿Ves la abolladura? Un garrote. Es una larga historia."
+ ],
+ "Agora sim você parece um aventureiro. Ah, e a Dona Carlota estava gritando na praça. Vá ver o que é, antes que ela grite comigo.": [
+  "Now you look like an adventurer. Oh, Mrs. Carlota was shouting in the square. See what she needs before she starts shouting at me.",
+  "Ahora sí pareces un aventurero. Doña Carlota gritaba en la plaza. Ve a ver qué quiere antes de que me grite a mí."
+ ],
+ "Anciã, o Tonho viu uma luz roxa saindo do chão no pasto. Eu quero ir ver o que é!": [
+  "Elder, Tonho saw a purple light coming out of the ground in the pasture. I want to check it out!",
+  "Anciana, Tonho vio una luz morada que salía del suelo en el pasto. ¡Quiero ir a investigar!"
+ ],
+ "Calma lá, herói. Eu vi você brigando com aqueles javalis pela janela.": [
+  "Easy, hero. I saw you fighting those boars from my window.",
+  "Calma, héroe. Te vi pelear con esos jabalíes desde la ventana."
+ ],
+ "Você ainda é muito ruim de briga, Thalion. Bate de olho fechado e defende com a cara.": [
+  "You’re still terrible at this, Thalion. You swing with your eyes closed and block with your face.",
+  "Aún peleas fatal, Thalion. Atacas con los ojos cerrados y bloqueas con la cara."
+ ],
+ "Mas eu ganhei, não ganhei?": [
+  "But I won, didn’t I?",
+  "Pero gané, ¿no?"
+ ],
+ "Ganhou de javali. O que está mexendo naquele pasto não é javali.": [
+  "Against boars. Whatever’s stirring in that pasture isn’t a boar.",
+  "Contra jabalíes. Lo que se mueve en ese pasto no es un jabalí."
+ ],
+ "Agora você precisa treinar com o guarda da vila. O Roderic, lá na porta da Guilda. Aquele de cara fechada.": [
+  "Train with the village guard first. Roderic, by the Guild door. The one with the scowl.",
+  "Primero entrena con el guardia de la aldea. Roderic, a la puerta del Gremio. El del ceño fruncido."
+ ],
+ "Ele foi o melhor espadachim de Arinar, sabia? Dizem que aparava flecha no ar. Eu digo que eram só duas, e uma era de brinquedo.": [
+  "He was Arinar’s finest swordsman. They say he could parry arrows in midair. I say it was only two, and one was a toy.",
+  "Fue el mejor espadachín de Arinar. Dicen que desviaba flechas en el aire. Yo digo que solo fueron dos y una era de juguete."
+ ],
+ "Se alguém consegue enfiar juízo nesse seu braço, é ele. E não ligue para os gritos: ele gosta de você. Só não sabe mostrar.": [
+  "If anyone can teach that arm of yours some sense, it’s him. Ignore the shouting. He likes you, he just can’t show it.",
+  "Si alguien puede educar ese brazo tuyo, es él. No hagas caso de los gritos. Te aprecia, pero no sabe demostrarlo."
+ ],
+ "A Noite das Lanternas": [
+  "The Night of Lanterns",
+  "La noche de los faroles"
+ ],
+ "Hoje faz vinte anos da Queda. A vila inteira vai para a praça soltar lanternas no rio, uma para cada nome que ninguém quer esquecer. A Mirtes pediu que você soltasse a do Teo junto com a Nina.": [
+  "Twenty years since the Fall. Everyone’s gathering in the square to float lanterns downriver, one for each name we refuse to forget. Mirtes asked you to release Teo’s with Nina.",
+  "Han pasado veinte años desde la Caída. La aldea se reúne en la plaza para soltar faroles en el río, uno por cada nombre que nadie quiere olvidar. Mirtes te pidió que soltaras el de Teo con Nina."
+ ],
+ "Praça da fonte e beira do rio, perto da Ponte Velha": [
+  "Fountain square and riverbank near the Old Bridge",
+  "Plaza de la fuente y orilla del río junto al Puente Viejo"
+ ],
+ "Treinou com o Roderic? Ótimo. Hoje à noite não tem mais treino.": [
+  "Trained with Roderic? Good. No more training tonight.",
+  "¿Entrenaste con Roderic? Bien. Por hoy se acabó el entrenamiento."
+ ],
+ "Hoje é a Noite das Lanternas. Faz vinte anos da Queda.": [
+  "Tonight is the Night of Lanterns. Twenty years since the Fall.",
+  "Hoy es la noche de los faroles. Hace veinte años de la Caída."
+ ],
+ "A festa do rio! Vai ter pão de mel do Anselmo!": [
+  "The river festival! Anselmo’s bringing honey cakes!",
+  "¡La fiesta del río! ¡Habrá pastelitos de miel de Anselmo!"
+ ],
+ "Festa e velório, menino. Cada lanterna é um nome que a gente não quer esquecer.": [
+  "A festival and a wake, child. Each lantern is a name we refuse to forget.",
+  "Fiesta y velorio, muchacho. Cada farol es un nombre que no queremos olvidar."
+ ],
+ "Hoje à noite a vila acende as lanternas pelos que se foram. A Carlota está sozinha com tudo. Vai lá ajudar.": [
+  "Tonight we light lanterns for those we’ve lost. Carlota’s doing everything alone. Go help her.",
+  "Esta noche encendemos faroles por los que se fueron. Carlota está sola con todo. Ve a ayudarla."
+ ],
+ "E Thalion... a Nina vai estar lá. Este ano, solte a lanterna com ela.": [
+  "And Thalion… Nina will be there. This year, release the lantern with her.",
+  "Y Thalion… Nina estará allí. Este año, suelta el farol con ella."
+ ],
+ "...Eu sei, Anciã.": [
+  "…I know, Elder.",
+  "…Lo sé, anciana."
+ ],
+ "Ajude a Dona Carlota com a festa, na praça": [
+  "Help Mrs. Carlota in the square",
+  "Ayuda a doña Carlota en la plaza"
+ ],
+ "Thalion! Segura aqui. Não, ali! Ai, cadê o pavio? A galinha levou o rolo!": [
+  "Thalion! Hold this. No, there! Where’s the wick? The hen took the whole spool!",
+  "¡Thalion! Sujeta esto. ¡No, ahí! ¿Y la mecha? ¡La gallina se llevó el rollo!"
+ ],
+ "Pegue a galinha, pendure cinco lanternas nos postes da praça e traga a cesta do Anselmo da padaria até a mesa.": [
+  "Catch the hen, hang five lanterns on the posts in the square and bring Anselmo’s basket from the bakery to the table.",
+  "Atrapa a la gallina, cuelga cinco faroles en los postes de la plaza y lleva la cesta de Anselmo de la panadería a la mesa."
+ ],
+ "Pode começar por onde quiser. Só não deixe o Bento perto do pão de mel!": [
+  "Start wherever you like. Just keep Bento away from the honey cakes!",
+  "Empieza por donde quieras. ¡Pero que Bento no se acerque a los pastelitos de miel!"
+ ],
+ "Essa é sua Lanterna de Passagem. Quando a festa começar, leia a Parede dos Nomes antes de ir ao rio.": [
+  "Here’s your Lantern of Passage. When the festival starts, read the Wall of Names before going to the river.",
+  "Aquí tienes tu Farol del Tránsito. Cuando empiece la fiesta, lee el Muro de los Nombres antes de ir al río."
+ ],
+ "Pronto! Agora é só esperar escurecer. Descansa um pouco, menino.": [
+  "All done! Now we wait for nightfall. Rest a little, child.",
+  "¡Listo! Solo queda esperar a que anochezca. Descansa un poco, muchacho."
+ ],
+ "Leia a Parede dos Nomes, na beira da praça": [
+  "Read the Wall of Names at the edge of the square",
+  "Lee el Muro de los Nombres al borde de la plaza"
+ ],
+ "Tobias, o pescador. Ana Rosa. Severino, o pai do Bento...": [
+  "Tobias the fisherman. Ana Rosa. Severino, Bento’s father…",
+  "Tobias, el pescador. Ana Rosa. Severino, el padre de Bento…"
+ ],
+ "...": [
+  "...",
+  "..."
+ ],
+ "Teo.": [
+  "Teo.",
+  "Teo."
+ ],
+ "Cinco anos. Eu disse que era só até a árvore torta. Que ninguém ia saber.": [
+  "Five years. I said we’d only go as far as the crooked tree. That nobody would know.",
+  "Cinco años. Dije que solo iríamos hasta el árbol torcido. Que nadie se enteraría."
+ ],
+ "Ninguém vai ficar para trás. Nunca mais.": [
+  "No one gets left behind. Never again.",
+  "Nadie se quedará atrás. Nunca más."
+ ],
+ "Encontre a Nina na beira do rio, perto da Ponte Velha": [
+  "Meet Nina by the river near the Old Bridge",
+  "Busca a Nina junto al río, cerca del Puente Viejo"
+ ],
+ "Você veio. Achei que ia fingir que esqueceu de novo.": [
+  "You came. I thought you’d pretend you forgot again.",
+  "Viniste. Pensé que volverías a fingir que se te olvidó."
+ ],
+ "Nina... eu nunca esqueci.": [
+  "Nina… I never forgot.",
+  "Nina… Nunca lo olvidé."
+ ],
+ "Eu sei. Você passa pela parede todo dia e olha para o chão.": [
+  "I know. You walk past that wall every day staring at the ground.",
+  "Lo sé. Pasas frente a ese muro todos los días mirando al suelo."
+ ],
+ "Fui eu que chamei ele para ir até a árvore torta. Se eu não tivesse chamado...": [
+  "I asked him to come to the crooked tree. If only I hadn’t…",
+  "Yo le pedí que viniera al árbol torcido. Si no se lo hubiera pedido…"
+ ],
+ "Desculpa, Nina. Eu devia ter falado isso há cinco anos.": [
+  "I’m sorry, Nina. I should’ve said that five years ago.",
+  "Perdóname, Nina. Debí decírtelo hace cinco años."
+ ],
+ "Ele escolheu ir, Thalion. Não foi você.": [
+  "He chose to go, Thalion. It wasn’t you.",
+  "Él decidió ir, Thalion. No fuiste tú."
+ ],
+ "Agora segura a lanterna comigo. No três. Um... dois...": [
+  "Hold the lantern with me. On three. One… two…",
+  "Sujeta el farol conmigo. A la de tres. Uno… dos…"
+ ],
+ "Volte para a festa e fale com o Bóris, na praça": [
+  "Return to the festival and speak to Bóris in the square",
+  "Vuelve a la fiesta y habla con Bóris en la plaza"
+ ],
+ "Thalion! Você que dorme na Guilda... me diz que eu não estou ficando doido.": [
+  "Thalion! You sleep at the Guild… tell me I’m not losing my mind.",
+  "¡Thalion! Tú duermes en el Gremio… dime que no me estoy volviendo loco."
+ ],
+ "Eu curo meus queijos no porão da Guilda, certo? Hoje, antes do galo, ouvi alguém CANTANDO atrás da parede.": [
+  "I age my cheeses in the Guild cellar, right? Before dawn I heard someone SINGING behind the wall.",
+  "Maduro mis quesos en el sótano del Gremio, ¿verdad? Antes del amanecer oí a alguien CANTAR detrás de la pared."
+ ],
+ "Atrás da parede? Do outro lado só tem terra.": [
+  "Behind the wall? There’s nothing but dirt back there.",
+  "¿Detrás de la pared? Al otro lado solo hay tierra."
+ ],
+ "Pois é! Uma cantiga de ninar, bem baixinho. Os queijos ficaram todos arrepiados.": [
+  "Exactly! A lullaby, real quiet. Gave my cheeses goosebumps.",
+  "¡Eso digo! Una canción de cuna, muy bajita. A mis quesos se les puso la piel de gallina."
+ ],
+ "Se for fantasma, que pelo menos pague o aluguel do porão.": [
+  "If it’s a ghost, it had better pay rent.",
+  "Si es un fantasma, más le vale pagar el alquiler."
+ ],
+ "Entre na Guilda para falar com a Mirtes": [
+  "Enter the Guild to speak to Mirtes",
+  "Entra al Gremio para hablar con Mirtes"
+ ],
+ "Thalion? Entra, meu filho.": [
+  "Thalion? Come in, my boy.",
+  "¿Thalion? Entra, hijo."
+ ],
+ "Fale com a Mirtes dentro da Guilda": [
+  "Speak to Mirtes inside the Guild",
+  "Habla con Mirtes dentro del Gremio"
+ ],
+ "Anciã? A senhora não vai descer para a festa?": [
+  "Elder? Aren’t you coming down to the festival?",
+  "¿Anciana? ¿No va a bajar a la fiesta?"
+ ],
+ "...Já vou. Estava só arrumando umas coisas lá embaixo.": [
+  "…In a moment. I was just tidying up downstairs.",
+  "…Ahora voy. Estaba arreglando unas cosas abajo."
+ ],
+ "Seus olhos estão vermelhos.": [
+  "Your eyes are red.",
+  "Tiene los ojos rojos."
+ ],
+ "É a fumaça das lanternas. Velha chora fácil com fumaça.": [
+  "Lantern smoke. Old eyes water easily.",
+  "Es el humo de los faroles. A mi edad se llora con facilidad."
+ ],
+ "Thalion. Você sabe que eu tenho orgulho de você, não sabe? Mesmo quando você dorme até o meio-dia.": [
+  "Thalion. You know I’m proud of you, don’t you? Even when you sleep till noon.",
+  "Thalion. Sabes que estoy orgullosa de ti, ¿verdad? Incluso cuando duermes hasta el mediodía."
+ ],
+ "...Sei, Anciã.": [
+  "…I do, Elder.",
+  "…Sí, anciana."
+ ],
+ "Anciã... o chão tá tremendo.": [
+  "Elder… the ground’s shaking.",
+  "Anciana… el suelo tiembla."
+ ],
+ "Escuta. Tem gente gritando lá fora.": [
+  "Listen. People are screaming outside.",
+  "Escucha. Hay gente gritando afuera."
+ ],
+ "O sino? Mas hoje ninguém toca o sino...": [
+  "The bell? Nobody rings it today…",
+  "¿La campana? Hoy nadie la toca…"
+ ],
+ "Thalion, espera!": [
+  "Thalion, wait!",
+  "¡Thalion, espera!"
+ ],
+ "A Noite em Chamas": [
+  "A Night in Flames",
+  "Una noche en llamas"
+ ],
+ "Alguém abriu o portão da vila. Profanados e feras corrompidas entraram em Arinar, e as casas estão pegando fogo. Salve quem puder.": [
+  "Someone opened the village gate. The Desecrated and corrupted beasts are in Arinar. The houses are burning. Save whoever you can.",
+  "Alguien abrió la puerta de la aldea. Los Profanados y las bestias corruptas entraron en Arinar. Las casas arden. Salva a quien puedas."
+ ],
+ "Portão da vila (perto da Ponte Velha), padaria, poço e praça": [
+  "Village gate near the Old Bridge, bakery, well and square",
+  "Puerta de la aldea junto al Puente Viejo, panadería, pozo y plaza"
+ ],
+ "Corra até o portão da vila, perto da Ponte Velha": [
+  "Run to the village gate near the Old Bridge",
+  "Corre a la puerta de la aldea, cerca del Puente Viejo"
+ ],
+ "Fica longe, Thalion. Fica longe daqui.": [
+  "Stay away, Thalion. Stay away from here.",
+  "Aléjate, Thalion. Aléjate de aquí."
+ ],
+ "Mestre Edgar? O portão... foi o senhor que abriu?": [
+  "Master Edgar? The gate… did you open it?",
+  "¿Maestro Edgar? La puerta… ¿la abrió usted?"
+ ],
+ "Ele prometeu, menino. Prometeu que devolvia a minha Clara. Com a voz dela, com o riso dela...": [
+  "He promised, boy. He promised to bring my Clara back. Her voice, her laugh…",
+  "Me lo prometió, muchacho. Prometió devolverme a mi Clara. Con su voz, con su risa…"
+ ],
+ "\"Ninguém mais vai ser esquecido.\" Foi isso que ele disse.": [
+  "“No one will ever be forgotten again.” That’s what he said.",
+  "«Nadie volverá a ser olvidado». Eso dijo."
+ ],
+ "Me perdoa. Eles só vieram buscar o menino do cesto.": [
+  "Forgive me. They only came for the boy in the basket.",
+  "Perdóname. Solo vinieron por el niño de la cesta."
+ ],
+ "...Eu?": [
+  "…Me?",
+  "…¿Yo?"
+ ],
+ "Derrote os Profanados no portão: %d/%d": [
+  "Defeat the Desecrated at the gate: %d/%d",
+  "Derrota a los Profanados en la puerta: %d/%d"
+ ],
+ "A padaria está pegando fogo! Salve a Dona Carlota": [
+  "The bakery’s on fire! Rescue Mrs. Carlota",
+  "¡Arde la panadería! Salva a doña Carlota"
+ ],
+ "SOCORRO! A porta emperrou! E o meu pão de mel está queimando!": [
+  "HELP! The door’s jammed! My honey cakes are burning!",
+  "¡SOCORRO! ¡La puerta está atascada! ¡Se queman mis pastelitos de miel!"
+ ],
+ "Afasta da porta, Dona Carlota!": [
+  "Step away from the door, Mrs. Carlota!",
+  "¡Apártese de la puerta, doña Carlota!"
+ ],
+ "Ai, menino! Ai, menino! Cadê o Bento? Ele foi buscar água no poço!": [
+  "Oh, child! Oh, child! Where’s Bento? He went to fetch water from the well!",
+  "¡Ay, muchacho! ¿Dónde está Bento? ¡Fue a buscar agua al pozo!"
+ ],
+ "Corre para a Guilda! O Roderic está segurando a porta lá.": [
+  "Run to the Guild! Roderic’s holding the door!",
+  "¡Corra al Gremio! ¡Roderic defiende la puerta!"
+ ],
+ "E a Nina? A Nina estava comigo! Ela correu para o lado do poço!": [
+  "What about Nina? She was with me! She ran toward the well!",
+  "¿Y Nina? ¡Estaba conmigo! ¡Corrió hacia el pozo!"
+ ],
+ "Encontre a Nina perto do poço, a oeste da praça": [
+  "Find Nina by the well west of the square",
+  "Busca a Nina en el pozo al oeste de la plaza"
+ ],
+ "Nina! NINA!": [
+  "Nina! NINA!",
+  "¡Nina! ¡NINA!"
+ ],
+ "Aqui embaixo! Eu me escondi no balde!": [
+  "Down here! I hid in the bucket!",
+  "¡Aquí abajo! ¡Me escondí en el cubo!"
+ ],
+ "Segura a corda. Te peguei!": [
+  "Hold the rope. I’ve got you!",
+  "Agarra la cuerda. ¡Te tengo!"
+ ],
+ "Eles passaram aqui do lado. Um era enorme, todo de brasa, com um machado...": [
+  "They passed right by me. One was huge, covered in embers, carrying an axe…",
+  "Pasaron junto a mí. Uno era enorme, cubierto de brasas, con un hacha…"
+ ],
+ "Ele falou de você, Thalion. \"O menino do cesto\". E foi para a praça.": [
+  "He spoke about you, Thalion. “The boy in the basket.” Then he headed for the square.",
+  "Habló de ti, Thalion. «El niño de la cesta». Y se fue a la plaza."
+ ],
+ "Vai para a Guilda. Corre e não olha para trás.": [
+  "Get to the Guild. Run and don’t look back.",
+  "Ve al Gremio. Corre y no mires atrás."
+ ],
+ "Enfrente o Carrasco de Cinzas na praça": [
+  "Face the Ashen Executioner in the square",
+  "Enfréntate al Verdugo de Ceniza en la plaza"
+ ],
+ "Fale com a Anciã Mirtes, perto do Roderic": [
+  "Speak to Elder Mirtes near Roderic",
+  "Habla con la anciana Mirtes junto a Roderic"
+ ],
+ "Ele vai viver. O Cardo já estancou o sangue. Esse teimoso aguenta mais do que parece.": [
+  "He’ll live. Cardo stopped the bleeding. That stubborn fool is tougher than he looks.",
+  "Vivirá. Cardo ya detuvo la hemorragia. Ese testarudo aguanta más de lo que parece."
+ ],
+ "Ele entrou na frente do golpe. Era para mim, Anciã. Era para MIM.": [
+  "He stepped in front of the blow. It was meant for me, Elder. For ME.",
+  "Se interpuso. Ese golpe era para mí, anciana. Para MÍ."
+ ],
+ "Eu vi. Eu vi tudo.": [
+  "I saw. I saw it all.",
+  "Lo vi. Lo vi todo."
+ ],
+ "Vi a raiva também. Cuidado com ela, menino. A raiva também corrompe.": [
+  "I saw the anger, too. Be careful, child. Anger corrupts too.",
+  "También vi tu ira. Ten cuidado, muchacho. La ira también corrompe."
+ ],
+ "Mas você lutou por alguém, e não por você.": [
+  "But you fought for someone else, not for yourself.",
+  "Pero luchaste por otra persona, no por ti."
+ ],
+ "...Está pronto. Venha comigo. Tem uma coisa que eu guardo há quinze anos.": [
+  "…You’re ready. Come with me. I’ve kept something for fifteen years.",
+  "…Estás listo. Ven conmigo. Hay algo que llevo quince años guardando."
+ ],
+ "Vai. Mas Volta": [
+  "Go. But Come Back",
+  "Ve. Pero vuelve"
+ ],
+ "Fim do Prólogo": [
+  "End of the Prologue",
+  "Fin del prólogo"
+ ],
+ "Thalion segue para o leste, rumo à Mata de Aurelle...": [
+  "Thalion heads east toward Aurelle Forest…",
+  "Thalion parte al este, hacia el Bosque de Aurelle…"
+ ],
+ "Amanheceu. Antes de atravessar a Ponte Velha e seguir para o leste, despeça-se de quem ficou.": [
+  "Dawn has come. Before crossing the Old Bridge and heading east, say goodbye to those who remain.",
+  "Ha amanecido. Antes de cruzar el Puente Viejo y partir al este, despídete de quienes se quedan."
+ ],
+ "Começo da Ponte Velha, ao sul da vila": [
+  "Near end of the Old Bridge, south of the village",
+  "Entrada del Puente Viejo, al sur de la aldea"
+ ],
+ "Despeça-se da Dona Carlota, na Ponte Velha": [
+  "Say goodbye to Mrs. Carlota on the Old Bridge",
+  "Despídete de doña Carlota en el Puente Viejo"
+ ],
+ "Nem pense em sair sem comer! Pão de mel. O último que sobrou do incêndio.": [
+  "Don’t even think of leaving hungry! A honey cake. The last one to survive the fire.",
+  "¡Ni se te ocurra irte sin comer! Un pastelito de miel. El último que se salvó del incendio."
+ ],
+ "Está meio queimado do lado de cá. Come devagar. E volta para comer o próximo, ouviu?": [
+  "A little burnt on this side. Eat slowly. And come back for the next one, you hear?",
+  "Está algo quemado de este lado. Come despacio. Y vuelve por el próximo, ¿me oyes?"
+ ],
+ "Despeça-se da Nina": [
+  "Say goodbye to Nina",
+  "Despídete de Nina"
+ ],
+ "Toma. Era do Teo.": [
+  "Here. It was Teo’s.",
+  "Toma. Era de Teo."
+ ],
+ "Nina, eu não posso...": [
+  "Nina, I can’t…",
+  "Nina, no puedo…"
+ ],
+ "Pode. Ele sempre quis sair daqui. O estilingue também merece ver o mundo.": [
+  "You can. He always wanted to leave this place. His slingshot deserves to see the world too.",
+  "Sí puedes. Siempre quiso salir de aquí. Su tirachinas también merece ver el mundo."
+ ],
+ "Só não acerta nenhuma galinha. A Carlota te acha até na Mata de Aurelle.": [
+  "Just don’t hit any hens. Carlota would track you down even in Aurelle Forest.",
+  "No le des a ninguna gallina. Carlota te encontraría hasta en el Bosque de Aurelle."
+ ],
+ "Fale com o Tomás, o Ferreiro": [
+  "Speak to Tomás the blacksmith",
+  "Habla con Tomás, el herrero"
+ ],
+ "A Mirtes me mostrou o cabo. Fazia muitos anos que eu não via aquilo.": [
+  "Mirtes showed me the hilt. I hadn’t seen it in years.",
+  "Mirtes me enseñó la empuñadura. Hacía años que no la veía."
+ ],
+ "Meu mestre tentou refazer a lâmina com o melhor aço de Valtheria. O aço derreteu na mão dele.": [
+  "My master tried to reforge the blade with the finest steel in Valtheria. It melted in his hands.",
+  "Mi maestro intentó reforjar la hoja con el mejor acero de Valtheria. Se le fundió en las manos."
+ ],
+ "Não é metal que falta nessa espada, Thalion. São os três sopros dos Antigos.": [
+  "It’s not metal this sword needs, Thalion. It needs the three breaths of the Ancients.",
+  "A esta espada no le falta metal, Thalion. Le faltan los tres alientos de los Antiguos."
+ ],
+ "E o coração mais perto caiu no leste, na Mata de Aurelle. Atravesse a ponte e siga o sol nascendo.": [
+  "The nearest heart fell to the east in Aurelle Forest. Cross the bridge and follow the rising sun.",
+  "El corazón más cercano cayó al este, en el Bosque de Aurelle. Cruza el puente y sigue al sol naciente."
+ ],
+ "Fale com o Roderic, na maca": [
+  "Speak to Roderic on the stretcher",
+  "Habla con Roderic en la camilla"
+ ],
+ "Eu vou junto com ele. Não adianta me olhar assim.": [
+  "I’m going with him. Don’t give me that look.",
+  "Voy con él. No me mires así."
+ ],
+ "Não vai, não. Com a Guilda quebrada e eu nesta maca, quem guarda a ponte?": [
+  "No, you’re not. With the Guild in ruins and me on this stretcher, who’s guarding the bridge?",
+  "No, no vas. Con el Gremio en ruinas y yo en esta camilla, ¿quién vigilará el puente?"
+ ],
+ "Treina. Todo dia. Quando ele voltar, quero que ele apanhe de você.": [
+  "Train. Every day. When he comes back, I want you to beat him.",
+  "Entrena. Todos los días. Cuando vuelva, quiero que le ganes."
+ ],
+ "...Tá. Mas só porque você pediu deitado.": [
+  "…Fine. Only because you asked from a stretcher.",
+  "…Vale. Solo porque me lo pides desde una camilla."
+ ],
+ "Thalion. Lá fora, todo golpe avisa antes. Leia o aviso.": [
+  "Thalion. Out there, every strike gives a warning. Read the signs.",
+  "Thalion. Ahí fuera, cada golpe avisa. Lee las señales."
+ ],
+ "E você apara igualzinho àquele amigo meu. Ele também não sabia parar de proteger os outros.": [
+  "You parry just like that friend of mine. He couldn’t stop protecting people either.",
+  "Desvías igual que aquel amigo mío. Él tampoco sabía dejar de proteger a los demás."
+ ],
+ "Quem era ele, Roderic?": [
+  "Who was he, Roderic?",
+  "¿Quién era, Roderic?"
+ ],
+ "...Outro dia eu conto. Vai.": [
+  "…I’ll tell you another day. Go.",
+  "…Te lo contaré otro día. Ve."
+ ],
+ "Despeça-se da Anciã Mirtes": [
+  "Say goodbye to Elder Mirtes",
+  "Despídete de la anciana Mirtes"
+ ],
+ "Comeu? Levou as poções? Está com a capa?": [
+  "Have you eaten? Packed your potions? Got your cloak?",
+  "¿Has comido? ¿Llevas las pociones? ¿Y la capa?"
+ ],
+ "Sim, sim e sim, Anciã.": [
+  "Yes, yes and yes, Elder.",
+  "Sí, sí y sí, anciana."
+ ],
+ "Vai. Mas volta.": [
+  "Go. But come back.",
+  "Ve. Pero vuelve."
+ ],
+ "Atravesse a Ponte Velha": [
+  "Cross the Old Bridge",
+  "Cruza el Puente Viejo"
+ ],
+ "Ninguém vai ficar para trás.": [
+  "No one gets left behind.",
+  "Nadie se quedará atrás."
+ ],
+ "Entre todos os mundos existe um vazio.\nOs antigos o chamavam de Entremundos.": [
+  "Between all worlds lies a void.\nThe ancients called it the In-Between.",
+  "Entre todos los mundos hay un vacío.\nLos antiguos lo llamaban el Entremundos."
+ ],
+ "Toda alma que morre atravessa esse vazio…\naté chegar ao Soulgate, o Portão das Almas.": [
+  "Every soul crosses that void in death…\nuntil it reaches Soulgate, the Gate of Souls.",
+  "Al morir, cada alma cruza ese vacío…\nhasta llegar a Soulgate, el Portal de las Almas."
+ ],
+ "Ninguém construiu o portão.\nEle nasceu de um sacrifício.": [
+  "No one built the gate.\nIt was born of sacrifice.",
+  "Nadie construyó el portal.\nNació de un sacrificio."
+ ],
+ "Três Antigos entregaram a própria vida\npara se tornar o portão.": [
+  "Three Ancients gave their lives\nto become the gate.",
+  "Tres Antiguos dieron su vida\npara convertirse en el portal."
+ ],
+ "Aurelle, a Vida.  Velkar, o Esquecimento.  Ithra, o Caminho.": [
+  "Aurelle, Life. Velkar, Oblivion. Ithra, the Path.",
+  "Aurelle, la Vida. Velkar, el Olvido. Ithra, el Camino."
+ ],
+ "Seus corações viraram os Selos.\nPor eles, cada alma esquece quem foi… e renasce.": [
+  "Their hearts became the Seals.\nThrough them, each soul forgets its past… and is reborn.",
+  "Sus corazones se convirtieron en los Sellos.\nPor ellos, cada alma olvida quién fue… y renace."
+ ],
+ "Por séculos, o portão guardou o equilíbrio.\nAté que um pai se recusou a esquecer.": [
+  "For centuries the gate kept the balance.\nUntil a father refused to forget.",
+  "Durante siglos el portal mantuvo el equilibrio.\nHasta que un padre se negó a olvidar."
+ ],
+ "Azrhael, um cantor de funerais, perdeu a filha Lyra num incêndio.\nE jurou trazê-la de volta… com todas as lembranças.": [
+  "Azrhael, a funeral singer, lost his daughter Lyra in a fire.\nHe swore to bring her back… with every memory intact.",
+  "Azrhael, cantor de funerales, perdió a su hija Lyra en un incendio.\nJuró traerla de vuelta… con todos sus recuerdos."
+ ],
+ "Então ele forçou o portão.": [
+  "So he forced the gate open.",
+  "Así que forzó el portal."
+ ],
+ "Os Selos racharam e os três corações caíram sobre Valtheria,\napodrecendo tudo em volta. Era a Guerra do Véu.": [
+  "The Seals cracked. Three hearts fell upon Valtheria,\nrotting everything around them. The War of the Veil had begun.",
+  "Los Sellos se agrietaron. Tres corazones cayeron sobre Valtheria\ny pudrieron todo a su alrededor. Era la Guerra del Velo."
+ ],
+ "Um Portador, com a espada Juramento, lutou para fechar a ferida…\ne sumiu numa noite de lua azul.": [
+  "A Bearer wielding the sword Oath fought to seal the wound…\nand vanished one night under a blue moon.",
+  "Un Portador luchó con la espada Juramento para cerrar la herida…\ny desapareció una noche de luna azul."
+ ],
+ "O portão ficou no fundo do Abismo do Véu… esperando.": [
+  "The gate lay deep in the Abyss of the Veil… waiting.",
+  "El portal quedó en el fondo del Abismo del Velo… esperando."
+ ],
+ "Naquela mesma noite, alguém deixou um bebê na porta\nda Guilda de Arinar… e voltou correndo para a escuridão.": [
+  "That same night, someone left a baby at the door\nof Arinar’s Guild… and ran back into the dark.",
+  "Esa misma noche, alguien dejó a un bebé a las puertas\ndel Gremio de Arinar… y volvió corriendo a la oscuridad."
+ ],
+ "Quinze anos depois, ninguém sabe de onde aquela criança veio.": [
+  "Fifteen years later, no one knows where that child came from.",
+  "Quince años después, nadie sabe de dónde vino ese niño."
+ ],
+ "Mas alguns segredos não ficam enterrados para sempre.": [
+  "But some secrets won’t stay buried forever.",
+  "Pero algunos secretos no se quedan enterrados para siempre."
+ ],
+ "Jogar": [
+  "Play",
+  "Jugar"
+ ],
+ "Toque na tela": [
+  "Tap the screen",
+  "Toca la pantalla"
+ ],
+ "Novo jogo": [
+  "New game",
+  "Nueva partida"
+ ],
+ "Novo herói": [
+  "New hero",
+  "Nuevo héroe"
+ ],
+ "Apagar o herói? Toque de novo": [
+  "Delete your hero? Tap again",
+  "¿Borrar al héroe? Toca otra vez"
+ ],
+ "Carregando...": [
+  "Loading…",
+  "Cargando…"
+ ],
+ "Montando o mundo...": [
+  "Building the world…",
+  "Preparando el mundo…"
+ ],
+ "%s  ·  nível %d": [
+  "%s  ·  level %d",
+  "%s  ·  nivel %d"
+ ],
+ "Idioma": [
+  "Language",
+  "Idioma"
+ ],
+ "Configurações": [
+  "Settings",
+  "Configuración"
+ ],
+ "Voltar": [
+  "Back",
+  "Volver"
+ ],
+ "Mochila": [
+  "Inventory",
+  "Mochila"
+ ],
+ "Equipamento": [
+  "Equipment",
+  "Equipo"
+ ],
+ "Atributos": [
+  "Stats",
+  "Atributos"
+ ],
+ "Missões": [
+  "Quests",
+  "Misiones"
+ ],
+ "Mapa": [
+  "Map",
+  "Mapa"
+ ],
+ "Bestiário": [
+  "Bestiary",
+  "Bestiario"
+ ],
+ "Opções": [
+  "Options",
+  "Opciones"
+ ],
+ "Falar": [
+  "Talk",
+  "Hablar"
+ ],
+ "Entrar": [
+  "Enter",
+  "Entrar"
+ ],
+ "Sair": [
+  "Leave",
+  "Salir"
+ ],
+ "Ler": [
+  "Read",
+  "Leer"
+ ],
+ "Equipar": [
+  "Equip",
+  "Equipar"
+ ],
+ "Tirar": [
+  "Remove",
+  "Quitar"
+ ],
+ "Usar": [
+  "Use",
+  "Usar"
+ ],
+ "Comprar": [
+  "Buy",
+  "Comprar"
+ ],
+ "Vender": [
+  "Sell",
+  "Vender"
+ ],
+ "Fechar": [
+  "Close",
+  "Cerrar"
+ ],
+ "Pular  ›": [
+  "Skip  ›",
+  "Omitir  ›"
+ ],
+ "Pular  »": [
+  "Skip  »",
+  "Omitir  »"
+ ],
+ "Prólogo  ·  O Dia do Juramento": [
+  "Prologue  ·  Oath Day",
+  "Prólogo  ·  El día del juramento"
+ ],
+ "toque para começar": [
+  "tap to begin",
+  "toca para empezar"
+ ],
+ "Escolha uma missão no Quadro de Missões": [
+  "Choose a quest at the Quest Board",
+  "Elige una misión en el tablón"
+ ],
+ "Fale com %s para receber a missão": [
+  "Speak to %s to get the quest",
+  "Habla con %s para recibir la misión"
+ ],
+ "a Anciã Mirtes": [
+  "Elder Mirtes",
+  "la anciana Mirtes"
+ ],
+ "Anciã Mirtes": [
+  "Elder Mirtes",
+  "Anciana Mirtes"
+ ],
+ "Guarda Roderic": [
+  "Guard Roderic",
+  "Guardia Roderic"
+ ],
+ "Dona Carlota": [
+  "Dona Carlota",
+  "Doña Carlota"
+ ],
+ "Tomás, o Ferreiro": [
+  "Tomás the Blacksmith",
+  "Tomás, el herrero"
+ ],
+ "Carrasco de Cinzas": [
+  "Ashen Executioner",
+  "Verdugo de Ceniza"
+ ],
+ "Esqueleto Abissal": [
+  "Abyssal Skeleton",
+  "Esqueleto abisal"
+ ],
+ "Sem missão": [
+  "No quest",
+  "Sin misión"
+ ],
+ "Quadro de Missões": [
+  "Quest Board",
+  "Tablón de misiones"
+ ],
+ "Guilda dos Aventureiros": [
+  "Adventurers’ Guild",
+  "Gremio de Aventureros"
+ ],
+ "Ponte Velha": [
+  "Old Bridge",
+  "Puente Viejo"
+ ],
+ "Pasto da Ribeira": [
+  "Riverside Pasture",
+  "Pasto de la Ribera"
+ ],
+ "Campo de treino": [
+  "Training grounds",
+  "Campo de entrenamiento"
+ ],
+ "Espere a noite no banco da praça": [
+  "Wait for nightfall on the bench in the square",
+  "Espera el anochecer en el banco de la plaza"
+ ],
+ "Preparativos: 3/3 • Volte à Carlota": [
+  "Preparations: 3/3 • Return to Carlota",
+  "Preparativos: 3/3 • Vuelve con Carlota"
+ ],
+ "Leve a cesta à mesa": [
+  "Bring the basket to the table",
+  "Lleva la cesta a la mesa"
+ ],
+ "Cesta na padaria": [
+  "Basket at the bakery",
+  "Cesta en la panadería"
+ ],
+ "Pegue a galinha": [
+  "Catch the hen",
+  "Atrapa a la gallina"
+ ],
+ "Lanternas %d/5": [
+  "Lanterns %d/5",
+  "Faroles %d/5"
+ ],
+ "Preparativos: %d/3 • %s": [
+  "Preparations: %d/3 • %s",
+  "Preparativos: %d/3 • %s"
+ ],
+ "Pendurar": [
+  "Hang lantern",
+  "Colgar farol"
+ ],
+ "Pegar galinha": [
+  "Catch hen",
+  "Atrapar gallina"
+ ],
+ "Buscar cesta": [
+  "Take basket",
+  "Recoger cesta"
+ ],
+ "Entregar cesta": [
+  "Deliver basket",
+  "Entregar cesta"
+ ],
+ "Esperar a noite": [
+  "Wait until night",
+  "Esperar la noche"
+ ],
+ "Objetivo cumprido!": [
+  "Objective complete!",
+  "¡Objetivo cumplido!"
+ ],
+ "Recompensa": [
+  "Reward",
+  "Recompensa"
+ ],
+ "Todas as missões cumpridas!": [
+  "All quests complete!",
+  "¡Todas las misiones completadas!"
+ ],
+ "Guia parado": [
+  "Guide stopped",
+  "Guía detenida"
+ ],
+ "Javalis à frente!": [
+  "Boars ahead!",
+  "¡Jabalíes a la vista!"
+ ],
+ "Entendi!": [
+  "Got it!",
+  "¡Entendido!"
+ ],
+ "Tchau, Teo.": [
+  "Goodbye, Teo.",
+  "Adiós, Teo."
+ ],
+ "...Ele ia rir da gente agora. Dois chorões.": [
+  "…He’d laugh at us now. Two crybabies.",
+  "…Se reiría de nosotros. Dos llorones."
+ ],
+ "Hmmm... cheiro de leite e medo. Então você é o menino do cesto.": [
+  "Hmm… milk and fear. So you’re the boy in the basket.",
+  "Mmm… leche y miedo. Así que eres el niño de la cesta."
+ ],
+ "Quinze anos escondido atrás de uma velha. A lua azul mandou buscar você.": [
+  "Fifteen years hiding behind an old woman. The blue moon sent for you.",
+  "Quince años escondido tras una vieja. La luna azul me envía por ti."
+ ],
+ "Você queimou a minha vila.": [
+  "You burned my village.",
+  "Quemaste mi aldea."
+ ],
+ "Ainda não toda. Vem.": [
+  "Not all of it yet. Come on.",
+  "Aún no toda. Ven."
+ ],
+ "Chega de brincadeira, menino.": [
+  "Playtime’s over, boy.",
+  "Se acabó el juego, muchacho."
+ ],
+ "...De novo... esse menino... sempre na frente do golpe...": [
+  "…Again… that boy… always in harm’s way…",
+  "…Otra vez… este muchacho… siempre en medio del golpe…"
+ ],
+ "Você... VOCÊ NÃO VAI TOCAR EM MAIS NINGUÉM!": [
+  "You… YOU WON’T TOUCH ANYONE ELSE!",
+  "Tú… ¡NO VAS A TOCAR A NADIE MÁS!"
+ ],
+ "Hah... hah... Esses olhos. Eu já vi esses olhos antes.": [
+  "Hah… hah… Those eyes. I’ve seen them before.",
+  "Ja… ja… Esos ojos. Ya los he visto antes."
+ ],
+ "Ainda não, menino da lua azul. Ainda não.": [
+  "Not yet, child of the blue moon. Not yet.",
+  "Todavía no, niño de la luna azul. Todavía no."
+ ],
+ "...Fugiu.": [
+  "…He ran away.",
+  "…Huyó."
+ ],
+ "Dutra (lá embaixo)": [
+  "Dutra (downstairs)",
+  "Dutra (abajo)"
+ ],
+ "THALION!!! O sol já está lá no alto!": [
+  "THALION! The sun’s already high in the sky!",
+  "¡THALION! ¡El sol ya está en lo alto!"
+ ],
+ "Hoje você faz quinze anos, menino... é o dia do alistamento! E você aí, roncando!": [
+  "You turn fifteen today, boy… it’s enrollment day! And you’re still snoring!",
+  "Hoy cumples quince años, muchacho… ¡es el día del alistamiento! ¡Y tú sigues roncando!"
+ ],
+ "Hã...? Ai, ai... já é de manhã?": [
+  "Huh…? Oh, no… is it morning already?",
+  "¿Eh…? Ay… ¿ya amaneció?"
+ ],
+ "Espera... quinze anos. Hoje eu posso me alistar na Guilda!": [
+  "Wait… fifteen. I can join the Guild today!",
+  "Espera… quince años. ¡Hoy puedo unirme al Gremio!"
+ ],
+ "A Anciã Mirtes já perguntou de você três vezes! Desce logo, antes que ela mude de ideia!": [
+  "Elder Mirtes has asked for you three times! Get down here before she changes her mind!",
+  "¡La anciana Mirtes ya preguntó tres veces por ti! ¡Baja antes de que cambie de opinión!"
+ ],
+ "Já tô descendo!": [
+  "Coming!",
+  "¡Ya bajo!"
+ ],
+ "Só mais cinco minutinhos...": [
+  "Just five more minutes…",
+  "Solo cinco minutos más…"
+ ],
+ "Tá bom, tá bom! Já vou!": [
+  "All right, all right! I’m coming!",
+  "¡Vale, vale! ¡Ya voy!"
+ ],
+ "O Quadro de Missões fica bem aqui do meu lado. Tem trabalho novo pregado nele.": [
+  "The Quest Board is right beside me. There’s a new job posted.",
+  "El tablón está aquí a mi lado. Hay un nuevo encargo."
+ ],
+ "Até que enfim, dorminhoco. Achei que você ia se alistar só no ano que vem.": [
+  "Finally, sleepyhead. Thought you’d wait till next year to join us.",
+  "Por fin, dormilón. Creí que ibas a esperar al año que viene para alistarte."
+ ],
+ "Desculpa, Anciã... sonhei de novo com aquela noite. Uma lua azul, e alguém correndo comigo no colo.": [
+  "Sorry, Elder… I dreamed of that night again. A blue moon, someone running with me in their arms.",
+  "Perdón, anciana… Volví a soñar con aquella noche. Una luna azul y alguien corriendo conmigo en brazos."
+ ],
+ "...Sonhos são só sonhos, menino.": [
+  "…Dreams are just dreams, child.",
+  "…Los sueños solo son sueños, muchacho."
+ ],
+ "Quinze anos atrás, numa noite de lua azul, alguém deixou um cesto na porta desta Guilda. Dentro dele estava você.": [
+  "Fifteen years ago, under a blue moon, someone left a basket at this Guild’s door. You were inside.",
+  "Hace quince años, una noche de luna azul, alguien dejó una cesta a la puerta del Gremio. Tú estabas dentro."
+ ],
+ "Hoje, pela lei da Guilda, você pode fazer o juramento e virar aventureiro. Mas antes, escute bem.": [
+  "Guild law says you may take the oath and become an adventurer today. But listen carefully first.",
+  "La ley del Gremio te permite prestar juramento y convertirte en aventurero hoy. Pero antes, escucha bien."
+ ],
+ "Desde a Queda, os três corações dos Antigos estão caídos e podres pelos cantos de Valtheria. E os cristais deles corrompem tudo o que tocam.": [
+  "Since the Fall, the three hearts of the Ancients have lain rotting across Valtheria. Their crystals corrupt everything they touch.",
+  "Desde la Caída, los tres corazones de los Antiguos se pudren por toda Valtheria. Sus cristales corrompen todo lo que tocan."
+ ],
+ "Bichos mansos viram feras... e a cada lua elas chegam mais perto da vila.": [
+  "Gentle creatures turn savage… and each moon brings them closer to the village.",
+  "Los animales mansos se vuelven fieras… y cada luna se acercan más a la aldea."
+ ],
+ "Igual na lenda do Portador! \"Quando o portão sangrar e os três corações caírem...\"": [
+  "Just like the legend of the Bearer! “When the gate bleeds and the three hearts fall…”",
+  "¡Como en la leyenda del Portador! «Cuando sangre el portal y caigan los tres corazones…»"
+ ],
+ "...Você ainda lembra da história que eu contava para você dormir.": [
+  "…You still remember the story I used to tell you at bedtime.",
+  "…Aún recuerdas el cuento que te contaba antes de dormir."
+ ],
+ "Lembro do final também: o Portador fugiu. Eu nunca vou fugir igual o Portador fugiu, Anciã.": [
+  "I remember the ending too. The Bearer ran away. I’ll never run like he did, Elder.",
+  "También recuerdo el final. El Portador huyó. Nunca huiré como él, anciana."
+ ],
+ "Ainda quer isso? Depois do juramento, não tem volta.": [
+  "Still want this? Once you swear the oath, there’s no going back.",
+  "¿Sigues queriendo hacerlo? Tras el juramento no hay vuelta atrás."
+ ],
+ "Eu nasci pra isso!": [
+  "I was born for this!",
+  "¡Nací para esto!"
+ ],
+ "E se eu não for bom o bastante?": [
+  "What if I’m not good enough?",
+  "¿Y si no estoy a la altura?"
+ ],
+ "Hah! Essa coragem toda ainda vai te meter em encrenca. Ótimo.": [
+  "Ha! That courage will get you in trouble someday. Good.",
+  "¡Ja! Tanto valor te meterá en líos algún día. Perfecto."
+ ],
+ "Ninguém é, no primeiro dia. O que importa é voltar inteiro para tentar de novo.": [
+  "Nobody is on their first day. What matters is getting home in one piece to try again.",
+  "Nadie lo está el primer día. Lo importante es volver de una pieza para intentarlo de nuevo."
+ ],
+ "Então repita comigo: \"Juro proteger Arinar e quem não pode se proteger.\"": [
+  "Then repeat after me. “I swear to protect Arinar and those who cannot protect themselves.”",
+  "Repite conmigo. «Juro proteger a Arinar y a quienes no puedan defenderse»."
+ ],
+ "Juro proteger Arinar e quem não pode se proteger!": [
+  "I swear to protect Arinar and those who cannot protect themselves!",
+  "¡Juro proteger a Arinar y a quienes no puedan defenderse!"
+ ],
+ "Bem-vindo à Guilda dos Aventureiros, Thalion.": [
+  "Welcome to the Adventurers’ Guild, Thalion.",
+  "Bienvenido al Gremio de Aventureros, Thalion."
+ ],
+ "É o kit de todo novato: uma espada, um escudo, a túnica da Guilda e três poções. Cuide bem deles.": [
+  "Every recruit gets a sword, a shield, a Guild tunic and three potions. Take good care of them.",
+  "Cada novato recibe una espada, un escudo, la túnica del Gremio y tres pociones. Cuídalos bien."
+ ],
+ "Agora vá até o Quadro de Missões, aqui do meu lado, e escolha seu primeiro trabalho.": [
+  "Now go to the Quest Board beside me and choose your first job.",
+  "Ahora ve al tablón de misiones a mi lado y elige tu primer encargo."
+ ],
+ "Você agora é um Aventureiro!": [
+  "You’re an Adventurer now!",
+  "¡Ya eres aventurero!"
+ ],
+ "Kit de Aventureiro": [
+  "Adventurer’s Kit",
+  "Equipo de aventurero"
+ ],
+ "Objetivo: ": [
+  "Objective: ",
+  "Objetivo: "
+ ],
+ "Controle": [
+  "Controller",
+  "Mando"
+ ],
+ "Automático": [
+  "Automatic",
+  "Automático"
+ ],
+ "Cancelar": [
+  "Cancel",
+  "Cancelar"
+ ],
+ "Teclado e mouse": [
+  "Keyboard and mouse",
+  "Teclado y ratón"
+ ],
+ "Mapear tudo": [
+  "Remap all",
+  "Reasignar todo"
+ ],
+ "Gráficos": [
+  "Graphics",
+  "Gráficos"
+ ],
+ "Som": [
+  "Sound",
+  "Sonido"
+ ],
+ "Música": [
+  "Music",
+  "Música"
+ ],
+ "Efeitos": [
+  "Effects",
+  "Efectos"
+ ],
+ "Vida": [
+  "Health",
+  "Salud"
+ ],
+ "Força": [
+  "Strength",
+  "Fuerza"
+ ],
+ "Destreza": [
+  "Dexterity",
+  "Destreza"
+ ],
+ "Inteligência": [
+  "Intelligence",
+  "Inteligencia"
+ ],
+ "Resistência": [
+  "Endurance",
+  "Resistencia"
+ ],
+ "Defesa": [
+  "Defense",
+  "Defensa"
+ ],
+ "Nível": [
+  "Level",
+  "Nivel"
+ ],
+ "Ouro": [
+  "Gold",
+  "Oro"
+ ],
+ "Aceitar": [
+  "Accept",
+  "Aceptar"
+ ],
+ "Continuar": [
+  "Continue",
+  "Continuar"
+ ],
+ "Prólogo concluído — o Ato 1 chega em breve...": [
+  "Prologue complete — Act 1 coming soon…",
+  "Prólogo completado — El acto 1 llegará pronto…"
+ ],
+ "A luz da manhã atravessa este cristal e deixa duas sombras. Olhe aqui, na borda.": [
+  "Morning light goes through this crystal and casts two shadows. Look at the edge.",
+  "La luz de la mañana atraviesa este cristal y deja dos sombras. Mira el borde."
+ ],
+ "Passei a tarde procurando uma página. Estava marcada com a minha própria letra.": [
+  "I spent all afternoon looking for a page. The bookmark was in my own handwriting.",
+  "Pasé la tarde buscando una página. La había marcado de mi puño y letra."
+ ],
+ "Já ouviu um cristal cantar? Espere a vila dormir. É bem baixinho.": [
+  "Ever heard a crystal sing? Wait till the village sleeps. It's very faint.",
+  "¿Has oído cantar a un cristal? Espera a que duerma la aldea. Suena muy bajito."
+ ],
+ "De pé antes do sino? Quem é você e o que fez com o Thalion?": [
+  "Up before the bell? Who are you and what have you done with Thalion?",
+  "¿En pie antes de la campana? ¿Quién eres y qué hiciste con Thalion?"
+ ],
+ "O sol bate no rio e eu passo o turno inteiro vendo estrelas.": [
+  "The sun hits the river and I spend my whole shift seeing stars.",
+  "El sol se refleja en el río y me paso el turno viendo estrellas."
+ ],
+ "Conheço o passo de todo mundo nesta ponte. O seu vem sempre correndo.": [
+  "I know every footstep on this bridge. Yours are always running.",
+  "Conozco todos los pasos de este puente. Tú siempre vienes corriendo."
+ ],
+ "Acordei primeiro. Hoje eu sou o original.": [
+  "I woke up first. Today I'm the original.",
+  "Me desperté primero. Hoy soy el original."
+ ],
+ "O Orlan me deve um almoço. Ele diz que já comeu por nós dois.": [
+  "Orlan owes me lunch. He says he ate for both of us.",
+  "Orlan me debe un almuerzo. Dice que ya comió por los dos."
+ ],
+ "Se eu sonhar com a infância dele, de quem é a lembrança?": [
+  "If I dream of his childhood, whose memory is it?",
+  "Si sueño con su infancia, ¿de quién es el recuerdo?"
+ ],
+ "Deixei um bilhete pra mim mesmo. Já veio respondido.": [
+  "I left myself a note. It already had a reply.",
+  "Me dejé una nota. Ya venía con respuesta."
+ ],
+ "Meu outro eu diz que acordou primeiro. Pergunte quem deu corda no relógio.": [
+  "My other self says he woke up first. Ask him who wound the clock.",
+  "Mi otro yo dice que despertó primero. Pregúntale quién le dio cuerda al reloj."
+ ],
+ "Escrevo meu nome antes de dormir. É uma precaução, Thalion.": [
+  "I write my name before bed. Just in case, Thalion.",
+  "Escribo mi nombre antes de dormir. Por precaución, Thalion."
+ ],
+ "Você já tomou água hoje? Café da Dutra não conta.": [
+  "Had any water today? Dutra's coffee doesn't count.",
+  "¿Has bebido agua hoy? El café de Dutra no cuenta."
+ ],
+ "Receitei descanso pro Tonho. Ele perguntou se podia descansar capinando.": [
+  "I prescribed rest for Tonho. He asked if weeding counted.",
+  "Le receté reposo a Tonho. Me preguntó si podía descansar arrancando hierbas."
+ ],
+ "Tem noite em que eu ainda repasso cada curativo que fiz. Um por um.": [
+  "Some nights I still go over every bandage I tied. One by one.",
+  "Hay noches en que repaso cada vendaje que hice. Uno por uno."
+ ],
+ "Corrida até a fonte? Já! Ah, era pra avisar antes?": [
+  "Race you to the fountain! Go! Oh, was I supposed to warn you?",
+  "¿Hasta la fuente? ¡Ya! Ah, ¿tenía que avisarte antes?"
+ ],
+ "Escrevi pra minha irmã em Lumen. Falta criar coragem pra perguntar se tem lugar pra dois.": [
+  "I wrote to my sister in Lumen. Still working up the nerve to ask if there's room for two.",
+  "Le escribí a mi hermana en Lumen. Aún no me atrevo a preguntar si hay sitio para dos."
+ ],
+ "De noite eu consigo imaginar a estrada inteira. De manhã mal passo da ponte.": [
+  "At night I can picture the entire road. By morning I barely make it past the bridge.",
+  "De noche me imagino todo el camino. De día apenas cruzo el puente."
+ ],
+ "Primeira venda do dia dá sorte. Quer dar uma forcinha?": [
+  "First sale of the day brings good luck. Help me out?",
+  "La primera venta trae suerte. ¿Me echas una mano?"
+ ],
+ "Essa maçã torta é a mais doce. Prova pelo lado que o sol pegou.": [
+  "That crooked apple is the sweetest. Try the sunny side.",
+  "Esa manzana torcida es la más dulce. Prueba el lado que recibió sol."
+ ],
+ "As frutas que sobram eu deixo na porta. De manhã só encontro o cesto.": [
+  "I leave spare fruit by the door. Come morning, only the basket's left.",
+  "Dejo la fruta que sobra en la puerta. Por la mañana solo queda la cesta."
+ ],
+ "Vai com calma! O pão acabou de sair e eu só tenho dez dedos pra embrulhar tudo.": [
+  "Easy! The bread's fresh out and I've only got ten fingers to wrap it all.",
+  "¡Calma! El pan acaba de salir y solo tengo diez dedos para envolverlo."
+ ],
+ "A Pena fez um pão em forma de coelho. Escureceu um pouco. Virou javali.": [
+  "Pena baked a rabbit loaf. It browned a little too much. Now it's a boar.",
+  "Pena hizo un pan con forma de conejo. Se tostó un poco. Ahora es un jabalí."
+ ],
+ "Minha mulher sabia a hora de tirar o pão só pelo cheiro. Eu ainda preciso contar.": [
+  "My wife knew when the bread was ready by the smell alone. I still have to count.",
+  "Mi mujer sabía cuándo sacar el pan por el olor. Yo aún tengo que contar."
+ ],
+ "Segura essa ponta. A outra, menino! Pronto, agora somos dois enrolados.": [
+  "Hold this end. The other one, lad! Great, now we're both tangled up.",
+  "Sujeta esta punta. ¡La otra, chico! Genial, ahora estamos los dos enredados."
+ ],
+ "Olha esse vermelho no sol. Flor do Mirante. Uma pétala mancha a mão por dias.": [
+  "Look at that red in the sun. Lookout Flower. One petal stains your hands for days.",
+  "Mira ese rojo al sol. Flor del Mirador. Un pétalo te tiñe la mano durante días."
+ ],
+ "De noite eu remendo roupa pelo tato. Cada casa tem um jeito de gastar o tecido.": [
+  "At night I mend by touch. Every family wears out cloth in its own way.",
+  "De noche remiendo al tacto. Cada familia desgasta la tela a su manera."
+ ],
+ "O queijo acordou antes de mim. Pelo cheiro, já deu duas voltas na praça.": [
+  "The cheese woke up before me. By the smell, it's already circled the square twice.",
+  "El queso madrugó más que yo. Por el olor, ya dio dos vueltas a la plaza."
+ ],
+ "Anselmo chama isso de pão com queijo. Pra mim é queijo com alça.": [
+  "Anselmo calls it cheese on bread. I call it cheese with a handle.",
+  "Anselmo lo llama pan con queso. Para mí es queso con asa."
+ ],
+ "Escuta... Você também ouviu alguém cantando? Agora parou.": [
+  "Listen... Did you hear someone singing too? It's stopped now.",
+  "Escucha... ¿También oíste cantar a alguien? Ya paró."
+ ],
+ "Bento fez o café. Se a colher ficar em pé, põe mais água.": [
+  "Bento made coffee. If the spoon stands up, add water.",
+  "Bento hizo café. Si la cuchara se queda de pie, añade agua."
+ ],
+ "Você veio ajudar ou só sentiu o cheiro do pão de mel?": [
+  "Here to help or did you just smell the honey cakes?",
+  "¿Vienes a ayudar o te trajo el olor a pan de miel?"
+ ],
+ "Às vezes conto as janelas acesas. É meu jeito de dar boa-noite pra vila.": [
+  "Sometimes I count the lit windows. It's how I say goodnight to the village.",
+  "A veces cuento las ventanas encendidas. Es mi forma de darle las buenas noches a la aldea."
+ ],
+ "Fui arrancar um matinho no leste. A raiz já tinha passado por baixo da cerca.": [
+  "I pulled a weed out east. Its root had already gone under the fence.",
+  "Arranqué una hierba al este. La raíz ya había pasado por debajo de la cerca."
+ ],
+ "Falei pra minha coluna que era só mais um canteiro. Ela sabe que é mentira.": [
+  "I told my back just one more garden bed. It knows I'm lying.",
+  "Le dije a mi espalda que solo faltaba un surco. Sabe que miento."
+ ],
+ "Ouvi galho estalando no campo. Estranho é que hoje não ventou.": [
+  "Heard branches snapping in the field. Funny thing is, there's been no wind today.",
+  "Oí crujir ramas en el campo. Lo raro es que hoy no sopló el viento."
+ ],
+ "O Teo sabia imitar esse passarinho. Eu só consigo fazer a segunda parte.": [
+  "Teo could mimic that bird. I only know the second half.",
+  "Teo imitaba a ese pajarito. A mí solo me sale la segunda parte."
+ ],
+ "Essa pedrinha pulou quatro vezes no rio. Pode ficar com ela. Já bati meu recorde.": [
+  "This stone skipped four times. You can have it. I already beat my record.",
+  "Esta piedra rebotó cuatro veces en el río. Quédatela. Ya batí mi récord."
+ ],
+ "Se a gente ficar bem quietinho, dá pra ouvir o rio daqui.": [
+  "If we're really quiet we can hear the river from here.",
+  "Si nos quedamos muy callados se oye el río desde aquí."
+ ],
+ "Senta aqui no sol. Mais um pouquinho e ele passa pro banco de lá.": [
+  "Sit here in the sun. It'll move to that bench soon.",
+  "Siéntate aquí al sol. En un rato pasará al otro banco."
+ ],
+ "Já te contei essa história? Ótimo. Agora você me conta o fim.": [
+  "Have I told you this story? Good. You tell me how it ends.",
+  "¿Ya te conté esta historia? Bien. Ahora cuéntame el final."
+ ],
+ "Quando esqueço uma voz, digo o nome em voz alta. Às vezes ajuda.": [
+  "When I forget a voice I say the name aloud. Sometimes it helps.",
+  "Cuando olvido una voz digo el nombre en alto. A veces ayuda."
+ ],
+ "Hoje você chegou antes do meu segundo chá. Estamos progredindo.": [
+  "Here before my second tea today. We're making progress.",
+  "Hoy llegaste antes de mi segundo té. Vamos progresando."
+ ],
+ "Leia até a última linha do pedido, Thalion. É onde costumam pôr o tamanho do bicho.": [
+  "Read the last line of the request, Thalion. That's usually where they put the size of the beast.",
+  "Lee hasta la última línea del encargo, Thalion. Ahí suelen poner el tamaño de la bestia."
+ ],
+ "Uma lanterna cabe na palma da mão. E ainda assim leva uma vida inteira.": [
+  "A lantern fits in your palm. Yet it carries a whole lifetime.",
+  "Un farol cabe en la palma de la mano. Y aun así lleva toda una vida."
+ ],
+ "A primeira martelada acorda a rua. A segunda acorda o ferreiro.": [
+  "The first hammer blow wakes the street. The second wakes the smith.",
+  "El primer martillazo despierta a la calle. El segundo al herrero."
+ ],
+ "Meu mestre dizia que há lâmina que pede mais do que fogo. Três sopros, ele dizia.": [
+  "My master said some blades need more than fire. Three breaths, he said.",
+  "Mi maestro decía que algunas hojas piden más que fuego. Tres alientos, decía."
+ ],
+ "A forja já esfriou e eu ainda ouço o martelo dele.": [
+  "The forge is cold and I can still hear his hammer.",
+  "La fragua ya está fría y aún oigo su martillo."
+ ],
+ "Você desceu sozinho? E eu aqui poupando a voz pra te acordar.": [
+  "You came down on your own? And here I was saving my voice to wake you.",
+  "¿Bajaste solo? Y yo reservando la voz para despertarte."
+ ],
+ "Quem pediu a sopa sem cebola pode vir pescar uma por uma.": [
+  "Whoever ordered soup without onions can fish them out one by one.",
+  "Quien pidió sopa sin cebolla puede venir a pescar los trozos uno por uno."
+ ],
+ "Lembro direitinho da risada dele. O rosto anda ficando difícil.": [
+  "I remember his laugh perfectly. His face is getting harder.",
+  "Recuerdo muy bien su risa. Cada vez me cuesta más recordar su cara."
+ ],
+ "Bom dia. Se veio pedir adiantamento, volte amanhã. Amanhã eu digo o mesmo.": [
+  "Morning. If you want an advance, come back tomorrow. I'll say the same thing.",
+  "Buenos días. Si quieres un adelanto vuelve mañana. Te diré lo mismo."
+ ],
+ "Essa coluna aqui? Despesas com pão. Criança cresce depressa.": [
+  "This column? Bread expenses. Children grow fast.",
+  "¿Esta columna? Gastos de pan. Los niños crecen rápido."
+ ],
+ "As contas fecharam. Agora falta convencer minha cabeça a fechar também.": [
+  "The books are closed. Now if only my mind would shut down too.",
+  "Ya cerré las cuentas. Ahora falta convencer a mi cabeza de que cierre también."
+ ],
+ "Cheguei cedo pra pegar um lugar perto da janela. O gato chegou antes.": [
+  "I came early for a window seat. The cat beat me to it.",
+  "Llegué temprano por un sitio junto a la ventana. El gato se adelantó."
+ ],
+ "A sombra da torre parece bem menor vista daqui.": [
+  "The tower's shadow looks much smaller from here.",
+  "La sombra de la torre parece mucho menor desde aquí."
+ ],
+ "Até o vento parece bater mais baixo nessa porta depois que escurece.": [
+  "Even the wind knocks more softly on that door after dark.",
+  "Hasta el viento llama más despacio a esa puerta al anochecer."
+ ],
+ "O cheiro de café me trouxe até aqui. Ainda bem que errei a rua.": [
+  "The smell of coffee led me here. Glad I took a wrong turn.",
+  "El olor a café me trajo hasta aquí. Menos mal que me equivoqué de calle."
+ ],
+ "Ouvi duas versões da mesma história. As duas contadas pelo Orlan, eu acho.": [
+  "I heard two versions of the same story. Both from Orlan, I think.",
+  "Oí dos versiones de la misma historia. Creo que ambas de Orlan."
+ ],
+ "Deixei o banco perto do fogo pra quem ainda vem da estrada.": [
+  "I left the seat by the fire for whoever's still on the road.",
+  "Dejé el banco junto al fuego para quien aún esté de camino."
+ ],
+ "Eu sinto tanta falta dela... Desculpe, Thalion. Você estava dizendo alguma coisa?": [
+  "I miss her so much... Sorry, Thalion. Were you saying something?",
+  "La extraño tanto... Perdona, Thalion. ¿Decías algo?"
+ ],
+ "Hoje pus duas xícaras na mesa de novo. Faz tempo que só preciso de uma.": [
+  "I set out two cups again today. I've only needed one for a long time.",
+  "Hoy puse dos tazas otra vez. Hace mucho que solo necesito una."
+ ],
+ "Ela dobrava o cantinho das páginas. Eu reclamava tanto... Agora não desdobro nenhuma.": [
+  "She used to fold the corners of pages. I complained so much... Now I leave every one folded.",
+  "Doblaba las esquinas de las páginas. Tanto que me quejaba... Ahora no desdoblo ninguna."
+ ],
+ "O Bóris tinha razão, sabia? Tinha mesmo alguém cantando atrás desta parede.": [
+  "Bóris was right. Someone really was singing behind this wall.",
+  "Bóris tenía razón. De verdad había alguien cantando detrás de esta pared."
+ ],
+ "Thalion": [
+  "Thalion",
+  "Thalion"
+ ],
+ "Era a senhora.": [
+  "It was you.",
+  "Era usted."
+ ],
+ "Toda Noite das Lanternas. Há quinze anos.": [
+  "Every Night of Lanterns. For fifteen years.",
+  "Cada Noche de los Faroles. Desde hace quince años."
+ ],
+ "Uma porta?! Aqui embaixo, esse tempo todo?": [
+  "A door?! Down here all this time?",
+  "¡¿Una puerta?! ¿Aquí abajo todo este tiempo?"
+ ],
+ "Ela não abre para qualquer um. Põe a mão aqui, no meio da pedra.": [
+  "It won't open for just anyone. Put your hand here, in the middle of the stone.",
+  "No se abre para cualquiera. Pon la mano aquí, en el centro de la piedra."
+ ],
+ "Ela acendeu... com a minha mão?": [
+  "It lit up... just from my touch?",
+  "¿Se encendió... con mi mano?"
+ ],
+ "...Vamos descer.": [
+  "...Let's go down.",
+  "...Bajemos."
+ ],
+ "A Cripta dos Guardiões. Antes de ser Guilda, isto aqui era a Ordem.": [
+  "The Guardians' Crypt. Before it was the Guild, this was the Order.",
+  "La Cripta de los Guardianes. Antes de ser el Gremio, esto era la Orden."
+ ],
+ "As paredes... é a lenda. A história que a senhora contava para eu dormir.": [
+  "The walls... it's the legend. The story you told me at bedtime.",
+  "Las paredes... es la leyenda. El cuento que me contaba para dormir."
+ ],
+ "E esse desenho na pedra? Parece uma escada descendo... para onde?": [
+  "And this carving? Looks like steps leading down... where to?",
+  "¿Y este dibujo en la piedra? Parece una escalera que baja... ¿adónde?"
+ ],
+ "Um dia eu te conto. Hoje não.": [
+  "I'll tell you someday. Not today.",
+  "Algún día te lo contaré. Hoy no."
+ ],
+ "Isto estava no seu cesto. Enrolado nesta capa.": [
+  "This was in your basket. Wrapped in this cloak.",
+  "Esto estaba en tu cesta. Envuelto en esta capa."
+ ],
+ "É... o cabo de uma espada. Partido. Só o cabo.": [
+  "It's... a sword hilt. Broken. Just the hilt.",
+  "Es... la empuñadura de una espada. Rota. Solo la empuñadura."
+ ],
+ "Segura.": [
+  "Hold it.",
+  "Sujétala."
+ ],
+ "Ele está... brilhando.": [
+  "It's... glowing.",
+  "Está... brillando."
+ ],
+ "(baixinho) ...Ela escolheu.": [
+  "(softly) ...It has chosen.",
+  "(en voz baja) ...Ha elegido."
+ ],
+ "De quem era essa espada, Anciã?": [
+  "Whose sword was it, Elder?",
+  "¿De quién era esa espada, Anciana?"
+ ],
+ "De alguém que lutou por todo mundo. Menos por si mesmo.": [
+  "Someone who fought for everyone but himself.",
+  "De alguien que luchó por todos menos por sí mismo."
+ ],
+ "Esse cabo já foi a Juramento. Na noite em que você chegou, a lâmina se partiu em três sopros.": [
+  "This hilt was once Oath. The night you arrived, the blade broke into three breaths.",
+  "Esta empuñadura fue Juramento. La noche en que llegaste, la hoja se partió en tres alientos."
+ ],
+ "Cada sopro voltou para um dos três corações caídos. E enquanto os corações estiverem corrompidos, os Profanados vão voltar. Maiores.": [
+  "Each breath returned to one of the three fallen hearts. As long as they remain corrupted, the Desecrated will return. Bigger.",
+  "Cada aliento volvió a uno de los tres corazones caídos. Mientras sigan corruptos, los Profanados volverán. Más grandes."
+ ],
+ "Então eu vou buscar os três.": [
+  "Then I'll find all three.",
+  "Entonces iré a buscar los tres."
+ ],
+ "Eu sabia que você ia dizer isso. Eu treinei gente teimosa demais nesta vida.": [
+  "I knew you'd say that. I've trained too many stubborn souls in my time.",
+  "Sabía que dirías eso. He entrenado a demasiados testarudos en esta vida."
+ ],
+ "Dorme um pouco. Ao amanhecer, fala com o Tomás. Ele sabe para onde o primeiro coração caiu.": [
+  "Get some sleep. Speak to Tomás at dawn. He knows where the first heart fell.",
+  "Duerme un poco. Al amanecer habla con Tomás. Él sabe dónde cayó el primer corazón."
+ ],
+ "Você recebeu: Cabo da Juramento": [
+  "Received Oath's Hilt",
+  "Has recibido la empuñadura de Juramento"
+ ],
+ "QUEM EMPUNHA O JURAMENTO POR ALGUÉM, E NUNCA POR SI": [
+  "WHOEVER WIELDS OATH FOR ANOTHER, NEVER FOR THEMSELVES",
+  "QUIEN EMPUÑA JURAMENTO POR ALGUIEN Y NUNCA POR SÍ"
+ ],
+ "Parede dos Nomes": [
+  "Wall of Names",
+  "Muro de los Nombres"
+ ],
+ "PAREDE DOS NOMES": [
+  "WALL OF NAMES",
+  "MURO DE LOS NOMBRES"
+ ],
+ "Poço": [
+  "Well",
+  "Pozo"
+ ],
+ "Portão da vila": [
+  "Village gate",
+  "Puerta de la aldea"
+ ],
+ "Fim da Ponte Velha": [
+  "End of the Old Bridge",
+  "Final del Puente Viejo"
+ ],
+ "Padaria": [
+  "Bakery",
+  "Panadería"
+ ],
+ "Porta da Guilda": [
+  "Guild entrance",
+  "Entrada del Gremio"
+ ],
+ "Pão de mel da festa! Um por pessoa. Thalion, você já pegou três. Eu contei.": [
+  "Festival honey cakes! One each. Thalion, you've had three. I counted.",
+  "¡Pan de miel para la fiesta! Uno por persona. Thalion, ya llevas tres. Los conté."
+ ],
+ "Na minha época a gente soltava lanterna cantando. Agora ninguém lembra a letra... nem eu.": [
+  "We used to sing as we released the lanterns. Now nobody remembers the words... not even me.",
+  "Antes cantábamos al soltar los faroles. Ahora nadie recuerda la letra... ni yo."
+ ],
+ "Nenhuma caravana chegou este mês. A estrada do oeste anda dando voltas, dizem.": [
+  "No caravans this month. They say the western road keeps doubling back.",
+  "Este mes no llegó ninguna caravana. Dicen que el camino del oeste da vueltas."
+ ],
+ "Um dia eu vou ver as lanternas de Lumen. Dizem que lá o rio fica todo dourado.": [
+  "Someday I'll see the lanterns in Lumen. They say the whole river turns gold.",
+  "Algún día veré los faroles de Lumen. Dicen que el río se vuelve dorado."
+ ],
+ "Depois dos javalis, os bichos do pasto andam quietos demais. Não gosto disso.": [
+  "Ever since the boars, the animals in the pasture have been too quiet. I don't like it.",
+  "Desde lo de los jabalíes, los animales del prado están demasiado callados. No me gusta."
+ ],
+ "...Lanternas. Vinte anos soltando lanternas. E nenhuma nunca voltou, Thalion.": [
+  "...Lanterns. Twenty years sending them off. Not one ever came back, Thalion.",
+  "...Faroles. Veinte años soltándolos. Y nunca volvió ninguno, Thalion."
+ ],
+ "Noite de festa é noite de dor de barriga. Já separei o chá.": [
+  "Festival night means stomachaches. I've got the tea ready.",
+  "Noche de fiesta, noche de dolor de barriga. Ya tengo listo el té."
+ ],
+ "Bordei mais quatro nomes no Manto este ano. Quatro. A vila está encolhendo.": [
+  "I embroidered four more names on the Mantle this year. Four. The village is shrinking.",
+  "Bordé cuatro nombres más en el Manto este año. Cuatro. La aldea se encoge."
+ ],
+ "Eu sou o Orlan original. O outro é que é o clone. Pode anotar.": [
+  "I'm the original Orlan. The other one's the clone. Write that down.",
+  "Soy el Orlan original. El otro es el clon. Que conste."
+ ],
+ "Vá para a festa, novato. Eu fico de olho na estrada. Alguém tem que ficar.": [
+  "Go enjoy the festival, rookie. I'll watch the road. Someone has to.",
+  "Ve a la fiesta, novato. Yo vigilo el camino. Alguien tiene que hacerlo."
+ ],
+ "FÚRIA": [
+  "RAGE",
+  "FURIA"
+ ],
+ "Treinar todo dia... Tá. Mas quando ele voltar, eu vou na próxima.": [
+  "Train every day... Fine. But when he comes back, I'm going next time.",
+  "Entrenar a diario... Vale. Pero cuando vuelva, a la próxima voy yo."
+ ],
+ "Amanhecer": [
+  "Dawn",
+  "Amanecer"
+ ],
+ "Arinar, depois do fogo": [
+  "Arinar after the fire",
+  "Arinar después del incendio"
+ ],
+ "Essa aí já queria botar ovo à luz de vela!": [
+  "That one wanted to lay eggs by candlelight!",
+  "¡Esa ya quería poner huevos a la luz de las velas!"
+ ],
+ "Leve à mesa ao sul da fonte. Eu contei os pães!": [
+  "Take it to the table south of the fountain. I counted the loaves!",
+  "Llévalo a la mesa al sur de la fuente. ¡Conté los panes!"
+ ],
+ "Chegaram todos? Até o que você escondeu?": [
+  "All there? Even the one you hid?",
+  "¿Llegaron todos? ¿Hasta el que escondiste?"
+ ],
+ "Mais alto! O Bento é comprido!": [
+  "Higher! Bento's tall!",
+  "¡Más alto! ¡Bento es alto!"
+ ],
+ "Cinco! Agora até o Bento passa!": [
+  "Five! Even Bento can get through now!",
+  "¡Cinco! ¡Ahora hasta Bento puede pasar!"
+ ],
+ "Vila de Arinar": [
+  "Arinar Village",
+  "Aldea de Arinar"
+ ],
+ "A seta mostra onde você está.\nOs telhados são as casas e o círculo azul é a fonte da praça.\nAs estradas de terra saem pelos quatro portões.": [
+  "The arrow marks your position.\nRoofs are houses. The blue circle is the fountain.\nDirt roads lead through the four gates.",
+  "La flecha indica tu posición.\nLos tejados son casas y el círculo azul es la fuente.\nLos caminos de tierra salen por las cuatro puertas."
+ ],
+ "Sem poções": [
+  "No potions",
+  "Sin pociones"
+ ],
+ "Sem poções de vida": [
+  "No health potions",
+  "Sin pociones de vida"
+ ],
+ "A vida já está cheia": [
+  "Health is full",
+  "Vida al máximo"
+ ],
+ "+%d de vida": [
+  "+%d health",
+  "+%d de vida"
+ ],
+ "+%d de %s": [
+  "+%d %s",
+  "+%d de %s"
+ ],
+ "Sem poções de ": [
+  "Out of ",
+  "Sin pociones de "
+ ],
+ "A vida": [
+  "Health",
+  "La vida"
+ ],
+ "A mana": [
+  "Mana",
+  "El maná"
+ ],
+ " já está cheia": [
+  " is full",
+  " al máximo"
+ ],
+ "Termine os preparativos e espere a noite no banco da praça.": [
+  "Finish preparations and wait for nightfall on the bench in the square.",
+  "Termina los preparativos y espera la noche en el banco de la plaza."
+ ],
+ "Anoitecendo...": [
+  "Night falls...",
+  "Anochece..."
+ ],
+ "Amanhecendo...": [
+  "Dawn breaks...",
+  "Amanece..."
+ ],
+ "%s  · Nv %d": [
+  "%s  · Lv %d",
+  "%s  · Nv %d"
+ ],
+ "Golpe": [
+  "Strike",
+  "Golpe"
+ ],
+ "Pulou": [
+  "Jumped",
+  "Saltaste"
+ ],
+ "Rolou": [
+  "Rolled",
+  "Rodaste"
+ ],
+ "Aparar": [
+  "Parry",
+  "Desviar"
+ ],
+ "Defendeu": [
+  "Blocked",
+  "Bloqueaste"
+ ],
+ "Mover": [
+  "Move",
+  "Mover"
+ ],
+ "Arraste aqui para andar. Arraste o resto da tela para girar a câmera.": [
+  "Drag here to walk. Drag elsewhere to rotate the camera.",
+  "Arrastra aquí para caminar. Arrastra en el resto de la pantalla para girar la cámara."
+ ],
+ "Atacar": [
+  "Attack",
+  "Atacar"
+ ],
+ "Toque para golpear. Toques seguidos fazem um combo.": [
+  "Tap to strike. Tap repeatedly for a combo.",
+  "Toca para golpear. Toca varias veces para encadenar golpes."
+ ],
+ "Rolar": [
+  "Roll",
+  "Rodar"
+ ],
+ "Esquiva de qualquer golpe. Gasta fôlego (barra verde).": [
+  "Dodge any strike. Uses stamina (green bar).",
+  "Esquiva cualquier golpe. Consume aguante (barra verde)."
+ ],
+ "Defender": [
+  "Block",
+  "Bloquear"
+ ],
+ "Segure para levantar o escudo.": [
+  "Hold to raise your shield.",
+  "Mantén pulsado para levantar el escudo."
+ ],
+ "Toque no último instante antes do golpe: o inimigo fica tonto.": [
+  "Tap just before impact to stun the enemy.",
+  "Toca justo antes del impacto para aturdir al enemigo."
+ ],
+ "Mirar": [
+  "Lock on",
+  "Fijar objetivo"
+ ],
+ "Trava a câmera no inimigo mais perto.": [
+  "Locks the camera onto the nearest enemy.",
+  "Fija la cámara en el enemigo más cercano."
+ ],
+ "Pular": [
+  "Jump",
+  "Saltar"
+ ],
+ "Pula e sobe em caixas e muros baixos.": [
+  "Jump onto crates and low walls.",
+  "Salta sobre cajas y muros bajos."
+ ],
+ "Menu": [
+  "Menu",
+  "Menú"
+ ],
+ "Mochila, atributos, mapa e opções.": [
+  "Bag, attributes, map and settings.",
+  "Mochila, atributos, mapa y opciones."
+ ],
+ "Javali raspando a pata no chão vai investir: role para o lado e bata enquanto ele estiver cansado. As poções (lá em cima, à esquerda) curam.": [
+  "A boar pawing the ground is about to charge. Roll aside and attack while it's tired. Potions at the top left restore health.",
+  "Si el jabalí rasca el suelo va a embestir. Rueda a un lado y ataca cuando se canse. Las pociones de arriba a la izquierda curan."
+ ],
+ "%d de ouro": [
+  "%d gold",
+  "%d de oro"
+ ],
+ "Vender %d": [
+  "Sell %d",
+  "Vender %d"
+ ],
+ "A mochila está vazia. O que os monstros deixarem cair e as recompensas das missões aparecem aqui.": [
+  "Your bag is empty. Monster drops and quest rewards appear here.",
+  "Tu mochila está vacía. Aquí aparecerán el botín y las recompensas de misiones."
+ ],
+ "Toque num item para ver, usar, equipar ou vender.": [
+  "Tap an item to inspect, use, equip or sell it.",
+  "Toca un objeto para verlo, usarlo, equiparlo o venderlo."
+ ],
+ "Cura  %d de vida": [
+  "Restores %d health",
+  "Recupera %d de vida"
+ ],
+ "%s %s · Nível %d": [
+  "%s %s · Level %d",
+  "%s %s · Nivel %d"
+ ],
+ "Ataque": [
+  "Attack",
+  "Ataque"
+ ],
+ "▲ melhor que o equipado": [
+  "▲ better than equipped",
+  "▲ mejor que lo equipado"
+ ],
+ "▼ pior que o equipado": [
+  "▼ worse than equipped",
+  "▼ peor que lo equipado"
+ ],
+ "Equipado: %s": [
+  "Equipped: %s",
+  "Equipado: %s"
+ ],
+ "%s · Nível %d": [
+  "%s · Level %d",
+  "%s · Nivel %d"
+ ],
+ "Facção: %s": [
+  "Faction: %s",
+  "Facción: %s"
+ ],
+ "Profanados": [
+  "Desecrated",
+  "Profanados"
+ ],
+ "Arma": [
+  "Weapon",
+  "Arma"
+ ],
+ "Elmo": [
+  "Helmet",
+  "Casco"
+ ],
+ "Armadura": [
+  "Armor",
+  "Armadura"
+ ],
+ "Anel": [
+  "Ring",
+  "Anillo"
+ ],
+ "A mochila está cheia": [
+  "Bag full",
+  "Mochila llena"
+ ],
+ "Mana": [
+  "Mana",
+  "Maná"
+ ],
+ "Fôlego": [
+  "Stamina",
+  "Aguante"
+ ],
+ "Cartas": [
+  "Cards",
+  "Cartas"
+ ],
+ "Nível %d": [
+  "Level %d",
+  "Nivel %d"
+ ],
+ "Pontos para gastar: %d": [
+  "Available points: %d",
+  "Puntos disponibles: %d"
+ ],
+ "Cada nível que você sobe dá 1 ponto.\nToque no + para fortalecer o herói.": [
+  "Gain 1 point per level.\nTap + to strengthen your hero.",
+  "Ganas 1 punto por nivel.\nToca + para mejorar al héroe."
+ ],
+ "Derrote inimigos e cumpra missões para subir de nível e ganhar pontos.": [
+  "Defeat enemies and complete quests to level up and earn points.",
+  "Derrota enemigos y completa misiones para subir de nivel y ganar puntos."
+ ],
+ "Recompensa:": [
+  "Reward:",
+  "Recompensa:"
+ ],
+ "Concluídas: ": [
+  "Completed: ",
+  "Completadas: "
+ ],
+ "Derrotados: %d": [
+  "Defeated: %d",
+  "Derrotados: %d"
+ ],
+ "Conectado: ": [
+  "Connected: ",
+  "Conectado: "
+ ],
+ "Reconhecido: o automático já funciona.": [
+  "Recognized. Automatic mapping is ready.",
+  "Reconocido. El modo automático ya funciona."
+ ],
+ "Abrir o Bluetooth do celular": [
+  "Open Bluetooth settings",
+  "Abrir ajustes de Bluetooth"
+ ],
+ "Abra no celular: Configurações > Bluetooth": [
+  "Open Settings > Bluetooth on your phone",
+  "Abre Ajustes > Bluetooth en el móvil"
+ ],
+ "\n   e escolha o controle.\n3. Volte para o jogo: ele aparece aqui sozinho.": [
+  "\n   and select the controller.\n3. Return to the game. It will appear here.",
+  "\n   y elige el mando.\n3. Vuelve al juego. Aparecerá aquí."
+ ],
+ "Mapeamento automático": [
+  "Automatic mapping",
+  "Asignación automática"
+ ],
+ "Modo: ": [
+  "Mode: ",
+  "Modo: "
+ ],
+ "normal (do seu jeito)": [
+  "normal (custom)",
+  "normal (personalizado)"
+ ],
+ "Aperte no controle o botão para:\n": [
+  "Press the controller button for:\n",
+  "Pulsa el botón del mando para:\n"
+ ],
+ "Câmera: %d%%": [
+  "Camera: %d%%",
+  "Cámara: %d%%"
+ ],
+ "Jogando no computador (%s)": [
+  "Playing on a computer (%s)",
+  "Jugando en ordenador (%s)"
+ ],
+ "Celular: teclado bluetooth também funciona": [
+  "Mobile also supports Bluetooth keyboards",
+  "En móvil también funciona un teclado Bluetooth"
+ ],
+ "Mouse gira a câmera: ": [
+  "Mouse controls camera: ",
+  "El ratón gira la cámara: "
+ ],
+ "Mouse: %d%%": [
+  "Mouse: %d%%",
+  "Ratón: %d%%"
+ ],
+ "Botões de toque na tela: ": [
+  "Touch buttons: ",
+  "Botones táctiles: "
+ ],
+ "Clique no jogo para o mouse olhar em volta (o cursor some).\nEsc abre o menu e solta o mouse.": [
+  "Click to look around with the mouse (cursor hidden).\nEsc opens the menu and releases the cursor.",
+  "Haz clic para mirar con el ratón (se oculta el cursor).\nEsc abre el menú y libera el cursor."
+ ],
+ "Aperte a tecla (ou botão do mouse) para:\n": [
+  "Press a key or mouse button for:\n",
+  "Pulsa una tecla o botón del ratón para:\n"
+ ],
+ "Esc cancela": [
+  "Esc to cancel",
+  "Esc para cancelar"
+ ],
+ "Volume geral": [
+  "Master volume",
+  "Volumen general"
+ ],
+ "Efeitos (golpes, passos, vozes)": [
+  "Effects (hits, steps, voices)",
+  "Efectos (golpes, pasos, voces)"
+ ],
+ "Ambiente (pássaros, vento, rio)": [
+  "Ambience (birds, wind, river)",
+  "Ambiente (aves, viento, río)"
+ ],
+ "ADM • Missões": [
+  "Admin • Quests",
+  "Admin • Misiones"
+ ],
+ "A mudança será salva no personagem atual.": [
+  "Changes will be saved to the current character.",
+  "El cambio se guardará en el personaje actual."
+ ],
+ "Completar agora • ": [
+  "Complete now • ",
+  "Completar ahora • "
+ ],
+ "Ir direto ao início de uma missão": [
+  "Jump to the start of a quest",
+  "Ir al inicio de una misión"
+ ],
+ "Voltar às opções": [
+  "Back to settings",
+  "Volver a opciones"
+ ],
+ "Completar ": [
+  "Complete ",
+  "Completar "
+ ],
+ "Recomeçar em ": [
+  "Restart at ",
+  "Reiniciar en "
+ ],
+ "Você receberá a recompensa.": [
+  "You will receive the reward.",
+  "Recibirás la recompensa."
+ ],
+ "O objetivo atual será substituído. O salto não dá recompensas.": [
+  "This replaces your current objective. Skipping grants no rewards.",
+  "Se sustituirá el objetivo actual. Saltar no otorga recompensas."
+ ],
+ "Confirmar e salvar": [
+  "Confirm and save",
+  "Confirmar y guardar"
+ ],
+ "Salvar o jogo": [
+  "Save game",
+  "Guardar partida"
+ ],
+ "Jogo salvo": [
+  "Game saved",
+  "Partida guardada"
+ ],
+ "Câmera: ": [
+  "Camera: ",
+  "Cámara: "
+ ],
+ "Gráficos: ": [
+  "Graphics: ",
+  "Gráficos: "
+ ],
+ "Estilo: ": [
+  "Style: ",
+  "Estilo: "
+ ],
+ "Shaders: ": [
+  "Shaders: ",
+  "Shaders: "
+ ],
+ "Ligados": [
+  "On",
+  "Activados"
+ ],
+ "Desligados": [
+  "Off",
+  "Desactivados"
+ ],
+ "Tremor da câmera: ": [
+  "Camera shake: ",
+  "Sacudida de cámara: "
+ ],
+ "Sim": [
+  "Yes",
+  "Sí"
+ ],
+ "Não": [
+  "No",
+  "No"
+ ],
+ "Vibração: ": [
+  "Vibration: ",
+  "Vibración: "
+ ],
+ "Tela inicial": [
+  "Title screen",
+  "Pantalla inicial"
+ ],
+ "Nível %d!": [
+  "Level %d!",
+  "¡Nivel %d!"
+ ],
+ "Você ganhou 1 ponto: Menu > Atributos": [
+  "You earned 1 point. Menu > Attributes",
+  "Ganaste 1 punto. Menú > Atributos"
+ ],
+ "Inimigo derrotado": [
+  "Enemy defeated",
+  "Enemigo derrotado"
+ ],
+ "+%d XP   +%d de ouro": [
+  "+%d XP   +%d gold",
+  "+%d XP   +%d de oro"
+ ],
+ "VOCÊ MORREU": [
+  "YOU DIED",
+  "HAS MUERTO"
+ ],
+ "Escolta até Luminaris": [
+  "Escort to Luminaris",
+  "Escolta a Luminaris"
+ ],
+ "Uma caravana de mercadores precisa de proteção pela Estrada Velha.": [
+  "A merchant caravan needs protection along the Old Road.",
+  "Una caravana de mercaderes necesita protección por el Camino Viejo."
+ ],
+ "Rank Bronze": [
+  "Bronze Rank",
+  "Rango Bronce"
+ ],
+ "Ervas para a Anciã": [
+  "Herbs for the Elder",
+  "Hierbas para la Anciana"
+ ],
+ "A Mirtes precisa de folhas de Lunária que só brotam na margem do rio.": [
+  "Mirtes needs Lunaria leaves that grow only on the riverbank.",
+  "Mirtes necesita hojas de Lunaria que solo brotan a orillas del río."
+ ],
+ "Em breve": [
+  "Coming soon",
+  "Próximamente"
+ ],
+ "O Portão das Almas": [
+  "The Soul Gate",
+  "El Portal de las Almas"
+ ],
+ "Ninguém volta do Portão. Ninguém deveria ir.": [
+  "Nobody returns from the Gate. Nobody should go.",
+  "Nadie vuelve del Portal. Nadie debería ir."
+ ],
+ "Proibido": [
+  "Forbidden",
+  "Prohibido"
+ ],
+ "PROCURA-SE": [
+  "WANTED",
+  "SE BUSCA"
+ ],
+ "Recompensa: %d de ouro · %d XP": [
+  "Reward: %d gold · %d XP",
+  "Recompensa: %d de oro · %d XP"
+ ],
+ "ACEITA": [
+  "ACCEPTED",
+  "ACEPTADA"
+ ],
+ "Missão aceita: ": [
+  "Quest accepted: ",
+  "Misión aceptada: "
+ ],
+ "Nenhum trabalho novo para você hoje.": [
+  "No new jobs for you today.",
+  "Hoy no hay nuevos encargos para ti."
+ ],
+ "Vitalidade": [
+  "Vitality",
+  "Vitalidad"
+ ],
+ "Vida máxima": [
+  "Max health",
+  "Vida máxima"
+ ],
+ "Sintonia": [
+  "Attunement",
+  "Sintonía"
+ ],
+ "Mana (magias)": [
+  "Mana (spells)",
+  "Maná (hechizos)"
+ ],
+ "Fôlego: golpear, rolar, correr e segurar o escudo": [
+  "Stamina for strikes, rolls, running and blocking",
+  "Aguante para atacar, rodar, correr y bloquear"
+ ],
+ "Ataque com a arma (golpes pesados)": [
+  "Weapon attack (heavy strikes)",
+  "Ataque con arma (golpes pesados)"
+ ],
+ "Ataque com a arma (golpes rápidos)": [
+  "Weapon attack (quick strikes)",
+  "Ataque con arma (golpes rápidos)"
+ ],
+ "Defesa: apanha menos": [
+  "Defense reduces damage",
+  "Defensa para recibir menos daño"
+ ],
+ "Feitiços (em breve)": [
+  "Spells (coming soon)",
+  "Hechizos (próximamente)"
+ ],
+ "Fé": [
+  "Faith",
+  "Fe"
+ ],
+ "Milagres (em breve)": [
+  "Miracles (coming soon)",
+  "Milagros (próximamente)"
+ ],
+ "Banco da praça": [
+  "Bench in the square",
+  "Banco de la plaza"
+ ],
+ "Lanterna de Passagem": [
+  "Lantern of Passage",
+  "Farol de Paso"
+ ],
+ "Preparativos da festa": [
+  "Festival preparations",
+  "Preparativos de la fiesta"
+ ],
+ "Salão do Uivo": [
+  "Hall of Howls",
+  "Salón del Aullido"
+ ],
+ "%d Poções de Vida": [
+  "%d Health Potions",
+  "%d pociones de vida"
+ ],
+ "Andar para frente": [
+  "Move forward",
+  "Avanzar"
+ ],
+ "Andar para trás": [
+  "Move back",
+  "Retroceder"
+ ],
+ "Andar para a esquerda": [
+  "Move left",
+  "Mover a la izquierda"
+ ],
+ "Andar para a direita": [
+  "Move right",
+  "Mover a la derecha"
+ ],
+ "Escudo (segurar)": [
+  "Shield (hold)",
+  "Escudo (mantener)"
+ ],
+ "Focar no inimigo": [
+  "Lock on to enemy",
+  "Fijar enemigo"
+ ],
+ "Trocar alvo (esquerda)": [
+  "Switch target (left)",
+  "Cambiar objetivo (izquierda)"
+ ],
+ "Trocar alvo (direita)": [
+  "Switch target (right)",
+  "Cambiar objetivo (derecha)"
+ ],
+ "Câmera para trás": [
+  "Look back",
+  "Mirar atrás"
+ ],
+ "Aproximar câmera": [
+  "Zoom in",
+  "Acercar cámara"
+ ],
+ "Afastar câmera": [
+  "Zoom out",
+  "Alejar cámara"
+ ],
+ "Poção de vida": [
+  "Health potion",
+  "Poción de vida"
+ ],
+ "Poção de mana": [
+  "Mana potion",
+  "Poción de maná"
+ ],
+ "Mouse esquerdo": [
+  "Left mouse button",
+  "Botón izquierdo"
+ ],
+ "Mouse direito": [
+  "Right mouse button",
+  "Botón derecho"
+ ],
+ "Mouse do meio": [
+  "Middle mouse button",
+  "Botón central"
+ ],
+ "Roda para cima": [
+  "Scroll up",
+  "Rueda arriba"
+ ],
+ "Roda para baixo": [
+  "Scroll down",
+  "Rueda abajo"
+ ],
+ "Mouse lateral 1": [
+  "Mouse side button 1",
+  "Botón lateral 1"
+ ],
+ "Mouse lateral 2": [
+  "Mouse side button 2",
+  "Botón lateral 2"
+ ],
+ "Mouse %d": [
+  "Mouse %d",
+  "Ratón %d"
+ ],
+ "Espaço": [
+  "Space",
+  "Espacio"
+ ],
+ "Isso!": [
+  "That's it!",
+  "¡Eso!"
+ ],
+ "Boa, novato!": [
+  "Well done, rookie!",
+  "¡Bien hecho, novato!"
+ ],
+ "Perfeito!": [
+  "Perfect!",
+  "¡Perfecto!"
+ ],
+ "Toque em APARAR quando a espada do Roderic descer": [
+  "Tap PARRY as Roderic's sword comes down",
+  "Toca DESVIAR cuando baje la espada de Roderic"
+ ],
+ "Em guarda!": [
+  "On guard!",
+  "¡En guardia!"
+ ],
+ "Agora um golpe diferente. Leia!": [
+  "A different strike now. Watch closely!",
+  "Ahora un golpe distinto. ¡Fíjate bien!"
+ ],
+ "Nada de escudo! APARE!": [
+  "No shield! PARRY!",
+  "¡Sin escudo! ¡DESVÍA!"
+ ],
+ "Cedo demais!": [
+  "Too soon!",
+  "¡Demasiado pronto!"
+ ],
+ "Tarde! Quando a espada DESCER!": [
+  "Too late! As the sword comes DOWN!",
+  "¡Tarde! ¡Cuando BAJE la espada!"
+ ],
+ "Chega! Muito bem.": [
+  "Enough! Well done.",
+  "¡Basta! Muy bien."
+ ],
+ "Viajante": [
+  "Traveler",
+  "Viajero"
+ ],
+ "Visitante": [
+  "Visitor",
+  "Visitante"
+ ],
+ "A seta mostra onde você está.\nNo fundo ficam o quadro de missões e o balcão; a lareira e a tesouraria à direita; o palco do Mago Orlan à esquerda.\nA saída é a porta no meio da parede de baixo.": [
+  "The arrow marks your position.\nThe quest board and counter are at the back, the fireplace and treasury on the right and Orlan's stage on the left.\nExit through the door at the bottom center.",
+  "La flecha indica tu posición.\nAl fondo están el tablón y el mostrador. A la derecha la chimenea y la tesorería. A la izquierda el escenario de Orlan.\nLa salida está en el centro de la pared inferior."
+ ],
+ "Bar": [
+  "Bar",
+  "Bar"
+ ],
+ "Tesouraria": [
+  "Treasury",
+  "Tesorería"
+ ],
+ "Lareira": [
+  "Fireplace",
+  "Chimenea"
+ ],
+ "Palco": [
+  "Stage",
+  "Escenario"
+ ],
+ "Mezanino": [
+  "Mezzanine",
+  "Entresuelo"
+ ],
+ "Saída": [
+  "Exit",
+  "Salida"
+ ],
+ "Você chegou!": [
+  "You've arrived!",
+  "¡Has llegado!"
+ ],
+ "O caminho travou: mexa um pouco e toque de novo": [
+  "Path blocked. Move a little and tap again.",
+  "Camino bloqueado. Muévete un poco y vuelve a tocar."
+ ],
+ "Indo até: Anciã Mirtes": [
+  "Heading to Elder Mirtes",
+  "Rumbo a la Anciana Mirtes"
+ ],
+ "Indo até: Quadro de Missões": [
+  "Heading to the quest board",
+  "Rumbo al tablón de misiones"
+ ],
+ "Indo para a vila": [
+  "Heading to the village",
+  "Rumbo a la aldea"
+ ],
+ "Não achei um caminho daqui": [
+  "No path from here",
+  "No hay camino desde aquí"
+ ],
+ "Quinze anos depois...": [
+  "Fifteen years later...",
+  "Quince años después..."
+ ],
+ "Guilda dos Aventureiros de Arinar — a manhã do alistamento": [
+  "Arinar Adventurers' Guild — enrollment morning",
+  "Gremio de Aventureros de Arinar — mañana de inscripción"
+ ],
+ "Desça do mezanino e fale com a Anciã Mirtes": [
+  "Go downstairs and speak to Elder Mirtes",
+  "Baja del entresuelo y habla con la Anciana Mirtes"
+ ],
+ "Dica: toque no quadro da missão (canto de cima) e o herói vai sozinho": [
+  "Tap the quest in the top corner to walk there automatically",
+  "Toca la misión en la esquina superior para ir automáticamente"
+ ],
+ "Ler o quadro": [
+  "Read the board",
+  "Leer el tablón"
+ ],
+ "Falar com ": [
+  "Talk to ",
+  "Hablar con "
+ ],
+ "A estrada do leste ainda não... Primeiro termine o que começou em Arinar.": [
+  "Not the East Road yet... First finish what you started in Arinar.",
+  "Aún no puedes ir al este... Primero termina lo que empezaste en Arinar."
+ ],
+ "Pista de testes": [
+  "Test grounds",
+  "Zona de pruebas"
+ ],
+ "Salão do Uivo (chefe)": [
+  "Hall of Howls (boss)",
+  "Salón del Aullido (jefe)"
+ ],
+ "Rever a abertura": [
+  "Replay opening",
+  "Volver a ver la introducción"
+ ],
+ "A seta mostra onde você está.\nA vila fica no morro: a Guilda lá no alto, a praça da fonte no meio e o rio lá embaixo, com a Ponte Velha e o campo de treino do outro lado.\nO portal do Salão do Uivo fica no fim da trilha do norte, depois do Mirante.": [
+  "The arrow marks your position.\nThe Guild is uphill, the fountain halfway down and the river below. Cross the Old Bridge to reach the training grounds.\nThe Hall of Howls portal is past the lookout on the north trail.",
+  "La flecha indica tu posición.\nEl Gremio está arriba, la fuente a media altura y el río abajo. Cruza el Puente Viejo para llegar al campo de entrenamiento.\nEl portal del Salón del Aullido está al final del sendero norte, tras el mirador."
+ ],
+ "Ferraria do Tomás": [
+  "Tomás's forge",
+  "Herrería de Tomás"
+ ],
+ "%s não está por aqui": [
+  "%s isn't here",
+  "%s no está aquí"
+ ],
+ "Não sei onde fica: ": [
+  "Unknown location: ",
+  "Ubicación desconocida: "
+ ],
+ "Indo até: ": [
+  "Heading to: ",
+  "Rumbo a: "
+ ],
+ "Ferraria": [
+  "Smithy",
+  "Herrería"
+ ],
+ "Doutor Cardo": [
+  "Doctor Cardo",
+  "Doctor Cardo"
+ ],
+ "Poção de vida fresquinha. %d de ouro cada. Quer quantas?": [
+  "Fresh health potions. %d gold each. How many?",
+  "Pociones de vida recién hechas. %d de oro cada una. ¿Cuántas quieres?"
+ ],
+ "Mais alguma coisa?": [
+  "Anything else?",
+  "¿Algo más?"
+ ],
+ "Comprar 1 poção (%d ouro)  ·  você tem %d de ouro": [
+  "Buy 1 potion (%d gold)  ·  You have %d gold",
+  "Comprar 1 poción (%d de oro)  ·  Tienes %d de oro"
+ ],
+ "Só vim conversar": [
+  "Just here to chat",
+  "Solo vine a charlar"
+ ],
+ "Até mais": [
+  "See you",
+  "Hasta luego"
+ ],
+ "+1 Poção de Vida  (agora: %d)": [
+  "+1 Health Potion (total: %d)",
+  "+1 poción de vida (total: %d)"
+ ],
+ "Hm. Faltou ouro, rapaz. Remédio bom não é de graça. Volte depois de caçar uns javalis.": [
+  "Hmm. You're short on gold, lad. Good medicine isn't free. Come back after hunting some boars.",
+  "Mmm. Te falta oro, muchacho. La buena medicina no es gratis. Vuelve después de cazar unos jabalíes."
+ ],
+ "A seta mostra onde você está.\nA Estrada do Leste sai da Ponte de Pedra e segue para o nascer do sol, entre a fazenda abandonada e a torre em ruínas.\nNo fim dela fica o Vau das Garças (fechado por enquanto). Para voltar a Arinar, atravesse a ponte para o oeste.": [
+  "The arrow marks your position.\nThe East Road runs from the Stone Bridge toward sunrise, between the abandoned farm and ruined tower.\nHeron Ford is closed for now. Cross the bridge west to return to Arinar.",
+  "La flecha indica tu posición.\nEl Camino del Este va desde el Puente de Piedra hacia el amanecer entre la granja abandonada y la torre en ruinas.\nEl Vado de las Garzas está cerrado. Cruza el puente al oeste para volver a Arinar."
+ ],
+ "Estrada do Leste": [
+  "East Road",
+  "Camino del Este"
+ ],
+ "o caminho para o nascer do sol": [
+  "the road to sunrise",
+  "el camino hacia el amanecer"
+ ],
+ "Atq %d": [
+  "ATK %d",
+  "ATQ %d"
+ ],
+ "Def %d": [
+  "DEF %d",
+  "DEF %d"
+ ],
+ "Vida %d": [
+  "HP %d",
+  "Vida %d"
+ ],
+ "Vel +%d%%": [
+  "Speed +%d%%",
+  "Velocidad +%d%%"
+ ],
+ "Ovos Cozidos": [
+  "Boiled Eggs",
+  "Huevos cocidos"
+ ],
+ "Da Dona Carlota. Cura um pouco de vida.": [
+  "From Dona Carlota. Restores a little health.",
+  "De Doña Carlota. Recupera un poco de vida."
+ ],
+ "Pão do Anselmo": [
+  "Anselmo's Bread",
+  "Pan de Anselmo"
+ ],
+ "Ainda quentinho. Cura um quarto da vida.": [
+  "Still warm. Restores a quarter of your health.",
+  "Aún caliente. Recupera un cuarto de la vida."
+ ],
+ "Carne de Javali": [
+  "Boar Meat",
+  "Carne de jabalí"
+ ],
+ "Assada na fogueira. Cura bastante, mas demora para comer.": [
+  "Fire-roasted. Restores lots of health but takes time to eat.",
+  "Asada al fuego. Recupera mucha vida, pero tardas en comerla."
+ ],
+ "Erva-de-sangue": [
+  "Bloodleaf",
+  "Hierba de sangre"
+ ],
+ "Folha vermelha da beira do rio. Mastigar cura um pouco.": [
+  "Red leaves from the riverbank. Chew to recover a little health.",
+  "Hoja roja de la ribera. Masticarla recupera algo de vida."
+ ],
+ "Couro de Javali": [
+  "Boar Hide",
+  "Piel de jabalí"
+ ],
+ "Couro grosso. A Ilma paga bem, ou você vende.": [
+  "Thick hide. Ilma pays well, or you can sell it elsewhere.",
+  "Piel gruesa. Ilma paga bien, o puedes venderla."
+ ],
+ "Lasca de Cristal Roxo": [
+  "Purple Crystal Shard",
+  "Fragmento de cristal morado"
+ ],
+ "Morna e viva. O Mestre Edgar gosta de estudar essas coisas.": [
+  "Warm and alive. Master Edgar likes studying these things.",
+  "Cálido y vivo. Al maestro Edgar le gusta estudiar estas cosas."
+ ],
+ "Consumível": [
+  "Consumable",
+  "Consumible"
+ ],
+ "Material": [
+  "Material",
+  "Material"
+ ],
+ "A primeira vez depois de atualizar demora mais.": [
+  "The first launch after an update takes longer.",
+  "El primer inicio tras actualizar tarda más."
+ ],
+ "perto": [
+  "near",
+  "cerca"
+ ],
+ "longe": [
+  "far",
+  "lejos"
+ ],
+ "Alto": [
+  "High",
+  "Alto"
+ ],
+ "Médio": [
+  "Medium",
+  "Medio"
+ ],
+ "Leve": [
+  "Low",
+  "Bajo"
+ ],
+ "Desenho": [
+  "Cartoon",
+  "Dibujo"
+ ],
+ "automático": [
+  "automatic",
+  "automático"
+ ],
+ "ligado": [
+  "on",
+  "activado"
+ ],
+ "desligado": [
+  "off",
+  "desactivado"
+ ],
+ "Orc Batedor": [
+  "Orc Scout",
+  "Orco explorador"
+ ],
+ "Orc Saqueador": [
+  "Orc Raider",
+  "Orco saqueador"
+ ],
+ "Esqueleto Errante": [
+  "Wandering Skeleton",
+  "Esqueleto errante"
+ ],
+ "Mago Esquelético": [
+  "Skeletal Mage",
+  "Mago esquelético"
+ ],
+ "Grumbak, o Rei Orc": [
+  "Grumbak the Orc King",
+  "Grumbak, el rey orco"
+ ],
+ "Lobo Cinzento": [
+  "Gray Wolf",
+  "Lobo gris"
+ ],
+ "Profanado Abissal": [
+  "Abyssal Desecrated",
+  "Profanado abisal"
+ ],
+ "Profanado Espadachim": [
+  "Desecrated Swordsman",
+  "Espadachín profanado"
+ ],
+ "Javali Corrompido": [
+  "Corrupted Boar",
+  "Jabalí corrupto"
+ ],
+ "Cavaleiro Sombrio": [
+  "Dark Knight",
+  "Caballero oscuro"
+ ],
+ "Comum": [
+  "Common",
+  "Común"
+ ],
+ "Incomum": [
+  "Uncommon",
+  "Poco común"
+ ],
+ "Rara": [
+  "Rare",
+  "Rara"
+ ],
+ "Épica": [
+  "Epic",
+  "Épica"
+ ],
+ "Lendária": [
+  "Legendary",
+  "Legendaria"
+ ],
+ "Espada Básica": [
+  "Basic Sword",
+  "Espada básica"
+ ],
+ "Túnica de Pano Reforçada": [
+  "Reinforced Cloth Tunic",
+  "Túnica de tela reforzada"
+ ],
+ "Cajado de Aprendiz": [
+  "Apprentice Staff",
+  "Bastón de aprendiz"
+ ],
+ "Manto de Pano": [
+  "Cloth Cloak",
+  "Manto de tela"
+ ],
+ "Cajado de Cura": [
+  "Healing Staff",
+  "Bastón de curación"
+ ],
+ "Hábito de Pano": [
+  "Cloth Habit",
+  "Hábito de tela"
+ ],
+ "Espada do Cruzado": [
+  "Crusader Sword",
+  "Espada de cruzado"
+ ],
+ "Tabardo de Linho": [
+  "Linen Tabard",
+  "Tabardo de lino"
+ ],
+ "Espada Enegrecida": [
+  "Blackened Sword",
+  "Espada ennegrecida"
+ ],
+ "Gibão de Malha Negra": [
+  "Black Mail Doublet",
+  "Jubón de malla negra"
+ ],
+ "Foice Enferrujada": [
+  "Rusty Scythe",
+  "Guadaña oxidada"
+ ],
+ "Manto Esfarrapado": [
+  "Tattered Cloak",
+  "Manto andrajoso"
+ ],
+ "Cetro de Ônix": [
+  "Onyx Scepter",
+  "Cetro de ónice"
+ ],
+ "Túnica Sombria": [
+  "Dark Tunic",
+  "Túnica sombría"
+ ],
+ "Cajado de Osso": [
+  "Bone Staff",
+  "Bastón de hueso"
+ ],
+ "Veste do Ritual": [
+  "Ritual Robe",
+  "Vestidura ritual"
+ ],
+ "Pão de Mel": [
+  "Honey Cake",
+  "Pan de miel"
+ ],
+ "Ensopado da Lia": [
+  "Lia's Stew",
+  "Estofado de Lia"
+ ],
+ "Pegar": [
+  "Pick up",
+  "Recoger"
+ ],
+ "Nova missão: ": [
+  "New quest: ",
+  "Nueva misión: "
+ ],
+ "Você recebeu": [
+  "You received",
+  "Has recibido"
+ ],
+ "Novo objetivo": [
+  "New objective",
+  "Nuevo objetivo"
+ ],
+ "Fim do Capítulo 1": [
+  "End of Chapter 1",
+  "Fin del capítulo 1"
+ ],
+ "O Portão das Almas espera por Thalion...": [
+  "The Soul Gate awaits Thalion...",
+  "El Portal de las Almas espera a Thalion..."
+ ],
+ "Missão cumprida: ": [
+  "Quest complete: ",
+  "Misión completada: "
+ ],
+ "Cartas %d/%d": [
+  "Cards %d/%d",
+  "Cartas %d/%d"
+ ],
+ "a Vida": [
+  "Life",
+  "la Vida"
+ ],
+ "o Esquecimento": [
+  "Oblivion",
+  "el Olvido"
+ ],
+ "o Caminho": [
+  "the Path",
+  "el Camino"
+ ],
+ "Espada": [
+  "Sword",
+  "Espada"
+ ],
+ "Espada do Corvo": [
+  "Sword of the Raven",
+  "Espada del Cuervo"
+ ],
+ "Espada da Aurora": [
+  "Sword of Dawn",
+  "Espada de la Aurora"
+ ],
+ "Espada do Lobo": [
+  "Sword of the Wolf",
+  "Espada del Lobo"
+ ],
+ "Espada da Lança": [
+  "Sword of the Spear",
+  "Espada de la Lanza"
+ ],
+ "Espada do Eclipse": [
+  "Sword of the Eclipse",
+  "Espada del Eclipse"
+ ],
+ "Espada de Arinar": [
+  "Sword of Arinar",
+  "Espada de Arinar"
+ ],
+ "Elmo do Corvo": [
+  "Helmet of the Raven",
+  "Casco del Cuervo"
+ ],
+ "Elmo da Aurora": [
+  "Helmet of Dawn",
+  "Casco de la Aurora"
+ ],
+ "Elmo do Lobo": [
+  "Helmet of the Wolf",
+  "Casco del Lobo"
+ ],
+ "Elmo da Lança": [
+  "Helmet of the Spear",
+  "Casco de la Lanza"
+ ],
+ "Elmo do Eclipse": [
+  "Helmet of the Eclipse",
+  "Casco del Eclipse"
+ ],
+ "Elmo de Arinar": [
+  "Helmet of Arinar",
+  "Casco de Arinar"
+ ],
+ "Capuz": [
+  "Hood",
+  "Capucha"
+ ],
+ "Capuz do Corvo": [
+  "Hood of the Raven",
+  "Capucha del Cuervo"
+ ],
+ "Capuz da Aurora": [
+  "Hood of Dawn",
+  "Capucha de la Aurora"
+ ],
+ "Capuz do Lobo": [
+  "Hood of the Wolf",
+  "Capucha del Lobo"
+ ],
+ "Capuz da Lança": [
+  "Hood of the Spear",
+  "Capucha de la Lanza"
+ ],
+ "Capuz do Eclipse": [
+  "Hood of the Eclipse",
+  "Capucha del Eclipse"
+ ],
+ "Capuz de Arinar": [
+  "Hood of Arinar",
+  "Capucha de Arinar"
+ ],
+ "Coroa": [
+  "Crown",
+  "Corona"
+ ],
+ "Coroa do Corvo": [
+  "Crown of the Raven",
+  "Corona del Cuervo"
+ ],
+ "Coroa da Aurora": [
+  "Crown of Dawn",
+  "Corona de la Aurora"
+ ],
+ "Coroa do Lobo": [
+  "Crown of the Wolf",
+  "Corona del Lobo"
+ ],
+ "Coroa da Lança": [
+  "Crown of the Spear",
+  "Corona de la Lanza"
+ ],
+ "Coroa do Eclipse": [
+  "Crown of the Eclipse",
+  "Corona del Eclipse"
+ ],
+ "Coroa de Arinar": [
+  "Crown of Arinar",
+  "Corona de Arinar"
+ ],
+ "Armadura do Corvo": [
+  "Armor of the Raven",
+  "Armadura del Cuervo"
+ ],
+ "Armadura da Aurora": [
+  "Armor of Dawn",
+  "Armadura de la Aurora"
+ ],
+ "Armadura do Lobo": [
+  "Armor of the Wolf",
+  "Armadura del Lobo"
+ ],
+ "Armadura da Lança": [
+  "Armor of the Spear",
+  "Armadura de la Lanza"
+ ],
+ "Armadura do Eclipse": [
+  "Armor of the Eclipse",
+  "Armadura del Eclipse"
+ ],
+ "Armadura de Arinar": [
+  "Armor of Arinar",
+  "Armadura de Arinar"
+ ],
+ "Manto": [
+  "Cloak",
+  "Manto"
+ ],
+ "Manto do Corvo": [
+  "Cloak of the Raven",
+  "Manto del Cuervo"
+ ],
+ "Manto da Aurora": [
+  "Cloak of Dawn",
+  "Manto de la Aurora"
+ ],
+ "Manto do Lobo": [
+  "Cloak of the Wolf",
+  "Manto del Lobo"
+ ],
+ "Manto da Lança": [
+  "Cloak of the Spear",
+  "Manto de la Lanza"
+ ],
+ "Manto do Eclipse": [
+  "Cloak of the Eclipse",
+  "Manto del Eclipse"
+ ],
+ "Manto de Arinar": [
+  "Cloak of Arinar",
+  "Manto de Arinar"
+ ],
+ "Couraça": [
+  "Cuirass",
+  "Coraza"
+ ],
+ "Couraça do Corvo": [
+  "Cuirass of the Raven",
+  "Coraza del Cuervo"
+ ],
+ "Couraça da Aurora": [
+  "Cuirass of Dawn",
+  "Coraza de la Aurora"
+ ],
+ "Couraça do Lobo": [
+  "Cuirass of the Wolf",
+  "Coraza del Lobo"
+ ],
+ "Couraça da Lança": [
+  "Cuirass of the Spear",
+  "Coraza de la Lanza"
+ ],
+ "Couraça do Eclipse": [
+  "Cuirass of the Eclipse",
+  "Coraza del Eclipse"
+ ],
+ "Couraça de Arinar": [
+  "Cuirass of Arinar",
+  "Coraza de Arinar"
+ ],
+ "Anel do Corvo": [
+  "Ring of the Raven",
+  "Anillo del Cuervo"
+ ],
+ "Anel da Aurora": [
+  "Ring of Dawn",
+  "Anillo de la Aurora"
+ ],
+ "Anel do Lobo": [
+  "Ring of the Wolf",
+  "Anillo del Lobo"
+ ],
+ "Anel da Lança": [
+  "Ring of the Spear",
+  "Anillo de la Lanza"
+ ],
+ "Anel do Eclipse": [
+  "Ring of the Eclipse",
+  "Anillo del Eclipse"
+ ],
+ "Anel de Arinar": [
+  "Ring of Arinar",
+  "Anillo de Arinar"
+ ],
+ "Sinete": [
+  "Signet",
+  "Sello"
+ ],
+ "Sinete do Corvo": [
+  "Signet of the Raven",
+  "Sello del Cuervo"
+ ],
+ "Sinete da Aurora": [
+  "Signet of Dawn",
+  "Sello de la Aurora"
+ ],
+ "Sinete do Lobo": [
+  "Signet of the Wolf",
+  "Sello del Lobo"
+ ],
+ "Sinete da Lança": [
+  "Signet of the Spear",
+  "Sello de la Lanza"
+ ],
+ "Sinete do Eclipse": [
+  "Signet of the Eclipse",
+  "Sello del Eclipse"
+ ],
+ "Sinete de Arinar": [
+  "Signet of Arinar",
+  "Sello de Arinar"
+ ],
+ "Guerreiro": [
+  "Warrior",
+  "Guerrero"
+ ],
+ "Sem poções de mana": [
+  "No mana potions",
+  "Sin pociones de maná"
+ ],
+ "A mana já está cheia": [
+  "Mana is full",
+  "Maná al máximo"
+ ],
+ "vida": [
+  "health",
+  "vida"
+ ],
+ "mana": [
+  "mana",
+  "maná"
+ ],
+ "sim": [
+  "yes",
+  "sí"
+ ],
+ "não": [
+  "no",
+  "no"
+ ],
+ "mostrar": [
+  "show",
+  "mostrar"
+ ],
+ "esconder": [
+  "hide",
+  "ocultar"
+ ],
+ "mapear tudo": [
+  "map all",
+  "asignar todo"
+ ],
+ "Controle conectado: ": [
+  "Controller connected: ",
+  "Mando conectado: "
+ ],
+ "Controle desconectado": [
+  "Controller disconnected",
+  "Mando desconectado"
+ ],
+ "Botão %d": [
+  "Button %d",
+  "Botón %d"
+ ],
+ "Eixo %d": [
+  "Axis %d",
+  "Eje %d"
+ ],
+ "Controle desconhecido: use \"Mapear tudo\".": [
+  "Unknown controller. Use \"Map all\".",
+  "Mando desconocido. Usa \"Asignar todo\"."
+ ],
+ "Mestre Edgar": [
+  "Master Edgar",
+  "Maestro Edgar"
+ ],
+ "Vó Zefa": [
+  "Grandma Zefa",
+  "Abuela Zefa"
+ ],
+ "Tonho, o Lavrador": [
+  "Tonho the Farmer",
+  "Tonho, el labrador"
+ ],
+ "Bóris, o Queijeiro": [
+  "Bóris the Cheesemaker",
+  "Bóris, el quesero"
+ ],
+ "Dalva, a Feirante": [
+  "Dalva the Merchant",
+  "Dalva, la vendedora"
+ ],
+ "Ilma, a Tecelã": [
+  "Ilma the Weaver",
+  "Ilma, la tejedora"
+ ],
+ "Anselmo, o Padeiro": [
+  "Anselmo the Baker",
+  "Anselmo, el panadero"
+ ],
+ "Mago Orlan": [
+  "Mage Orlan",
+  "Mago Orlan"
+ ],
+ "Clone Orlan": [
+  "Orlan's Clone",
+  "Clon de Orlan"
+ ],
+ "Nenhum controle conectado": [
+  "No controller connected",
+  "No hay ningún mando conectado"
+ ],
+ "Mochila  %d/24": [
+  "Bag  %d/24",
+  "Mochila  %d/24"
+ ],
+ "Inverter câmera (cima/baixo): ": [
+  "Invert camera (up/down): ",
+  "Invertir cámara (arriba/abajo): "
+ ],
+ "onde o rio encontra o morro": [
+  "where the river meets the hill",
+  "donde el río se encuentra con la colina"
+ ],
+ "Sem fôlego": [
+  "Out of stamina",
+  "Sin aguante"
+ ],
+ "Golpe %d": [
+  "Strike %d",
+  "Golpe %d"
+ ],
+ "Alto demais para escalar": [
+  "Too high to climb",
+  "Demasiado alto para trepar"
+ ],
+ "Alto demais para escalar (%s m)": [
+  "Too high to climb (%s m)",
+  "Demasiado alto para trepar (%s m)"
+ ],
+ "Não tem espaço em cima": [
+  "No room above",
+  "No hay espacio arriba"
+ ],
+ "Estreito demais para subir (%s m)": [
+  "Too narrow to climb (%s m)",
+  "Demasiado estrecho para subir (%s m)"
+ ],
+ "Sem espaço em cima: só dá para se pendurar (%s m)": [
+  "No room above. You can only hang here (%s m)",
+  "Sin espacio arriba. Solo puedes colgarte (%s m)"
+ ],
+ "Pulou por cima %s m": [
+  "Vaulted %s m",
+  "Saltaste %s m"
+ ],
+ "Lição do Guarda": [
+  "Guard's Lesson",
+  "Lección del guardia"
+ ],
+ "Guarda quebrada!": [
+  "Guard broken!",
+  "¡Guardia rota!"
+ ],
+ "Esquiva perfeita!": [
+  "Perfect dodge!",
+  "¡Esquiva perfecta!"
+ ],
+ "Aparos: %d/%d": [
+  "Parries: %d/%d",
+  "Desvíos: %d/%d"
+ ],
+ "Esqueleto espadachim": [
+  "Skeleton swordsman",
+  "Esqueleto espadachín"
+ ],
+ "Vorhal, o Cavaleiro Uivante": [
+  "Vorhal, the Howling Knight",
+  "Vorhal, el Caballero Aullador"
+ ],
+ "VORHAL, O CAVALEIRO UIVANTE": [
+  "VORHAL, THE HOWLING KNIGHT",
+  "VORHAL, EL CABALLERO AULLADOR"
+ ],
+ "Ele está juntando poder! Bata para interromper!": [
+  "He's gathering power! Strike to interrupt him!",
+  "¡Está acumulando poder! ¡Golpea para interrumpirlo!"
+ ],
+ "Interrompido! Contra-ataque!": [
+  "Interrupted! Counterattack!",
+  "¡Interrumpido! ¡Contraataca!"
+ ],
+ "Vorhal está em FÚRIA!": [
+  "Vorhal is ENRAGED!",
+  "¡Vorhal está FURIOSO!"
+ ],
+ "Vorhal acende o espadão!": [
+  "Vorhal ignites his greatsword!",
+  "¡Vorhal prende fuego a su espadón!"
+ ],
+ "CHEFE DERROTADO": [
+  "BOSS DEFEATED",
+  "JEFE DERROTADO"
+ ],
+ "Herói": [
+  "Hero",
+  "Héroe"
+ ],
+ "Som: desligado": [
+  "Sound: off",
+  "Sonido: desactivado"
+ ],
+ "Espada e escudo": [
+  "Sword and shield",
+  "Espada y escudo"
+ ],
+ "Volte para Arinar": [
+  "Return to Arinar",
+  "Vuelve a Arinar"
+ ],
+ "Conte tudo à Anciã Mirtes, na Guilda": [
+  "Tell Elder Mirtes everything at the Guild",
+  "Cuéntaselo todo a la Anciana Mirtes en el Gremio"
+ ],
+ "Bárbara, a Tesoureira": [
+  "Bárbara the Treasurer",
+  "Bárbara, la tesorera"
+ ],
+ "O porão da Guilda. Cheiro de queijo, de vela e de terra molhada.": [
+  "The Guild cellar. The smell of cheese, candles and wet earth.",
+  "El sótano del Gremio. Olor a queso, a velas y a tierra mojada."
+ ],
+ "Embaixo da Guilda, um salão de pedra que nenhum mapa mostra.": [
+  "Beneath the Guild lies a stone hall no map shows.",
+  "Bajo el Gremio hay una sala de piedra que no aparece en ningún mapa."
+ ],
+ "\"Quando o portão sangrar e os três corações caírem, a terra vai crescer sem parar, esquecer o próprio nome e perder o caminho.\"": [
+  "\"When the gate bleeds and the three hearts fall, the land will grow without end, forget its own name and lose its way.\"",
+  "\"Cuando el portal sangre y caigan los tres corazones, la tierra crecerá sin cesar, olvidará su nombre y perderá el camino.\""
+ ],
+ "\"Então virá quem empunhe o Juramento por alguém, e nunca por si.\"": [
+  "\"Then one will come who wields Oath for another, never for himself.\"",
+  "\"Entonces vendrá quien empuñe Juramento por alguien y nunca por sí mismo.\""
+ ],
+ "\"Ele vai buscar a Vida que não morre, o Sono que não acorda e o Caminho que não leva a lugar nenhum.\"": [
+  "\"He will seek the Life that never dies, the Sleep that never wakes and the Path that leads nowhere.\"",
+  "\"Buscará la Vida que no muere, el Sueño que no despierta y el Camino que no lleva a ninguna parte.\""
+ ],
+ "\"E com os três vai fechar a ferida do mundo.\"": [
+  "\"And with the three he will seal the wound of the world.\"",
+  "\"Y con los tres cerrará la herida del mundo.\""
+ ],
+ "Como conectar:\n1. Ligue o controle no modo de parear:\n   Xbox: segure o botão de parear (em cima)\n   PS4/PS5: segure Share/Create + o botão PS\n   8BitDo e outros: veja o manual (quase sempre Start + Y ou X)\n2. No Bluetooth do celular, toque em \"Parear novo dispositivo\"\n   e escolha o controle.\n3. Volte para o jogo: ele aparece aqui sozinho.": [
+  "How to connect\n1. Put your controller in pairing mode.\n   Xbox: hold the pairing button on top.\n   PS4/PS5: hold Share/Create and PS.\n   For 8BitDo and others check the manual.\n2. In Bluetooth settings, tap Pair new device and select your controller.\n3. Return here to see it.",
+  "Cómo conectar\n1. Pon el mando en modo de emparejamiento.\n   Xbox: mantén pulsado el botón superior de emparejamiento.\n   PS4/PS5: mantén Share/Create y PS.\n   Para 8BitDo y otros consulta el manual.\n2. En Bluetooth, pulsa Vincular nuevo dispositivo y elige el mando.\n3. Vuelve al juego para verlo."
+ ]
+}

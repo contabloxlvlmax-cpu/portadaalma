@@ -273,7 +273,7 @@ func _acertar() -> void:
 			if _ap:
 				_ap.seek(0.0, true)
 			if hud and hud.has_method("mostrar_aviso") and feitos < qtd:
-				hud.mostrar_aviso("Aparos: %d/%d" % [feitos, qtd])
+				hud.mostrar_aviso(tr("Aparos: %d/%d") % [feitos, qtd])
 			_fase = "tonto"
 			_t = 0.0
 		"defendido", "quebrou":

@@ -240,8 +240,8 @@ func _preparativos(passo: Dictionary) -> Dictionary:
 	if not (missao_prog & PAVIO):
 		dica = "Pegue a galinha"
 	if postes < 5:
-		dica = "Lanternas %d/5" % postes
-	return {"tipo": "evento", "lugar": "Preparativos da festa", "obj": "Preparativos: %d/3 • %s" % [feitas, dica]}
+		dica = tr("Lanternas %d/5") % postes
+	return {"tipo": "evento", "lugar": "Preparativos da festa", "obj": tr("Preparativos: %d/3 • %s") % [feitas, tr(dica)]}
 
 
 func passo_atual() -> Dictionary:
@@ -300,13 +300,13 @@ func texto_objetivo() -> String:
 		var q := quem_da()
 		if q == "quadro":
 			return "Escolha uma missão no Quadro de Missões"
-		return "Fale com %s para receber a missão" % ("a Anciã Mirtes" if q == "Anciã Mirtes" else q)
+		return tr("Fale com %s para receber a missão") % tr("a Anciã Mirtes" if q == "Anciã Mirtes" else q)
 	var p := passo_atual()
-	var o := str(p.get("obj", ""))
+	var o := tr(str(p.get("obj", "")))
 	match str(p.get("tipo", "")):
 		"caca":
 			if o == "":
-				o = str(p.get("alvo", "")) + ": %d/%d"
+				o = tr(str(p.get("alvo", ""))) + ": %d/%d"
 			if "%d" in o:
 				return o % [missao_prog, int(p.get("qtd", 1))]
 			return o
@@ -435,7 +435,7 @@ func receber_kit() -> Array:
 		nomes.append(str(i["n"]))
 	var np := int(k.get("pocoes", 3))
 	pocoes[0] = int(pocoes[0]) + np
-	nomes.append("%d Poções de Vida" % np)
+	nomes.append(tr("%d Poções de Vida") % np)
 	marcos["kit"] = true
 	calcular()
 	hp = hp_max

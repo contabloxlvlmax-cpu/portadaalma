@@ -812,7 +812,7 @@ func _interacoes() -> void:
 		"":
 			hud.esconder_interacao()
 		_:
-			hud.mostrar_interacao("Falar com " + perto.split(",")[0], _conversar.bind(perto))
+			hud.mostrar_interacao(tr("Falar com ") + tr(perto.split(",")[0]), _conversar.bind(perto))
 
 
 func _process(delta: float) -> void:

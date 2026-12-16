@@ -69,13 +69,13 @@ static func vida(i: Dictionary) -> float:
 static func texto_atributos(i: Dictionary) -> String:
 	var p: Array = []
 	if int(i.get("a", 0)) > 0:
-		p.append("Atq %d" % roundi(atk(i)))
+		p.append(str(TranslationServer.translate("Atq %d")) % roundi(atk(i)))
 	if int(i.get("d", 0)) > 0:
-		p.append("Def %d" % roundi(defe(i)))
+		p.append(str(TranslationServer.translate("Def %d")) % roundi(defe(i)))
 	if int(i.get("h", 0)) > 0:
-		p.append("Vida %d" % roundi(vida(i)))
+		p.append(str(TranslationServer.translate("Vida %d")) % roundi(vida(i)))
 	if int(i.get("v", 0)) > 0:
-		p.append("Vel +%d%%" % int(i["v"]))
+		p.append(str(TranslationServer.translate("Vel +%d%%")) % int(i["v"]))
 	return " · ".join(p)
 
 
@@ -146,9 +146,9 @@ static func nome_tipo(s: String) -> String:
 
 static func nome(i: Dictionary) -> String:
 	if e_pilha(i):
-		return str(i["n"]) + (" x%d" % int(i["q"]) if int(i.get("q", 1)) > 1 else "")
+		return str(TranslationServer.translate(str(i["n"]))) + (" x%d" % int(i["q"]) if int(i.get("q", 1)) > 1 else "")
 	var u := int(i.get("u", 0))
-	return str(i["n"]) + (" +%d" % u if u > 0 else "")
+	return str(TranslationServer.translate(str(i["n"]))) + (" +%d" % u if u > 0 else "")
 
 
 static func icone(i: Dictionary) -> Texture2D:

@@ -127,7 +127,7 @@ func _mostrar_linha() -> void:
 	_nome_fundo.visible = quem != ""
 	_nome.text = quem
 	_nome_fundo.size.x = maxf(220.0, 34.0 + 17.0 * quem.length())
-	_texto.text = str(l.get("t", ""))
+	_texto.text = tr(str(l.get("t", "")))
 	_texto.add_theme_color_override("font_color", MARFIM if quem != "" else Color(0.85, 0.82, 0.95))
 	_vis = 0.0
 	_texto.visible_characters = 0
