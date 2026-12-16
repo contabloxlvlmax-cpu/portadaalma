@@ -98,6 +98,7 @@ var segurando_escudo := false            # escudo levantado de verdade (pode est
 var foco: Node3D = null                  # inimigo focado
 var encaixe_escudo := Transform3D.IDENTITY
 var escudo: Node3D
+var espada_kit: Node3D
 var armado := true                       # 13/12: antes de receber o kit da Mirtes ele não tem espada nem escudo
 var camada: SkeletonModifier3D
 var andar_tras := false
@@ -199,6 +200,7 @@ func trocar_modelo(caminho: String, anims := "") -> void:
 	set_meta("mats_desenho", [])
 	if modelo != null:
 		modelo.queue_free()
+	espada_kit = null
 	modelo = load(caminho).instantiate()
 	corpo.add_child(modelo)
 	modelo.position.y = -PIVO
@@ -331,11 +333,13 @@ func _fechar_maos(sk: Skeleton3D) -> void:
 				sk.set_bone_pose_rotation(i, q)
 
 
-# modelo sem espada própria: pendura a espada do guardião (modelos/espada.glb) na mão direita
+# Thalion recebe o kit da Mirtes. Outros modelos mantêm a espada anterior.
 func _montar_espada_solta(sk: Skeleton3D) -> void:
-	if not ResourceLoader.exists(ESPADA_SOLTA) or sk.find_bone("RightHand") < 0:
+	var kit := modelo.scene_file_path == "res://modelos/heroi.glb"
+	var caminho := "res://aventura/modelos/kit/espada.glb" if kit else ESPADA_SOLTA
+	if not ResourceLoader.exists(caminho) or sk.find_bone("RightHand") < 0:
 		return
-	var e: Node3D = load(ESPADA_SOLTA).instantiate()
+	var e: Node3D = load(caminho).instantiate()
 	var no := _anexo(sk, "RightHand")
 	no.add_child(e)
 	e.transform = reencaixe.descanso_velho("RightHand").affine_inverse()
@@ -344,7 +348,8 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 	# a mão deslizar ao longo do objeto e cobrir a guarda.
 	var mi: MeshInstance3D = null
 	for n in e.find_children("*", "MeshInstance3D", true, false):
-		mi = n
+		if not kit or n.name == &"Prata":
+			mi = n
 	var dedos := ["RightHandIndex1", "RightHandPinky1", "RightHandIndex3", "RightHandPinky3"]
 	if mi == null or mi.mesh == null:
 		return
@@ -358,6 +363,15 @@ func _montar_espada_solta(sk: Skeleton3D) -> void:
 	punho = quadro_rest.affine_inverse() * punho
 	var centro_local := Vector3(-0.2902,0.7678,-0.1230)
 	var eixo := Vector3(-0.44504,0.51846,0.73017).normalized()
+	if kit:
+		# O GLB novo aponta para -Y. Preserva o alcance e o plano das animações.
+		espada_kit = e
+		mi.name = "EspadaPrata"
+		centro_local = Vector3(0, 0.512, 0)
+		var lateral := Vector3(-0.208564, -0.851548, 0.481006).slide(eixo).normalized()
+		var alinhamento := Basis(lateral, -eixo, lateral.cross(-eixo))
+		e.basis = e.basis * alinhamento.scaled(Vector3.ONE * (0.843 / 1.19))
+		eixo = Vector3.DOWN
 	var linha := sk.get_bone_global_rest(sk.find_bone("RightHandIndex1")).origin - sk.get_bone_global_rest(sk.find_bone("RightHandPinky1")).origin
 	linha = (quadro_rest.basis.inverse()*linha).normalized()
 	var atual := (e.basis*mi.basis*eixo).normalized()
@@ -450,7 +464,17 @@ func _montar_escudo() -> void:
 	if sk.find_bone("LeftForeArm") < 0:
 		return
 	var ba := _anexo(sk, "LeftForeArm")
-	escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
+	if modelo.scene_file_path == "res://modelos/heroi.glb":
+		escudo = Node3D.new()
+		escudo.name = "EscudoMirtes"
+		var disco: Node3D = load("res://aventura/modelos/kit/escudo.glb").instantiate()
+		escudo.add_child(disco)
+		# Alças transversais ao antebraço, mantendo o pivô da defesa.
+		disco.rotation.z = PI * 0.5
+		disco.scale = Vector3.ONE * 0.78
+		disco.position.z = 0.03
+	else:
+		escudo = load("res://aventura/modelos/escudo/escudo.gltf").instantiate()
 	ba.add_child(escudo)
 	encaixe_escudo = Transform3D(Basis(Vector3.UP,PI*0.5),Vector3(0.07,-0.13,0.0))
 	if reencaixe != null and sk.find_bone("LeftHand") >= 0:
@@ -519,6 +543,8 @@ func rolar(guardar := true) -> bool:
 # mostra/esconde espada e escudo (antes do kit da Guilda o Thalion está desarmado)
 func armar(sim: bool) -> void:
 	armado = sim
+	if espada_kit:
+		espada_kit.visible = sim
 	if modelo:
 		for n in modelo.find_children("*", "MeshInstance3D", true, false):
 			if str(n.name).to_lower().contains("espada"):
