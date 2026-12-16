@@ -227,7 +227,7 @@ const BANCO := 512
 
 func _preparativos(passo: Dictionary) -> Dictionary:
 	if missao_prog & BANCO:
-		return {"tipo": "evento", "obj": "Espere a noite no banco da praça"}
+		return {"tipo": "evento", "lugar": "Banco da praça", "obj": "Espere a noite no banco da praça"}
 	var postes := 0
 	for i in 5:
 		if missao_prog & (1 << i):
@@ -241,7 +241,7 @@ func _preparativos(passo: Dictionary) -> Dictionary:
 		dica = "Pegue a galinha"
 	if postes < 5:
 		dica = "Lanternas %d/5" % postes
-	return {"tipo": "evento", "obj": "Preparativos: %d/3 • %s" % [feitas, dica]}
+	return {"tipo": "evento", "lugar": "Preparativos da festa", "obj": "Preparativos: %d/3 • %s" % [feitas, dica]}
 
 
 func passo_atual() -> Dictionary:

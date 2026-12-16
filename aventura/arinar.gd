@@ -1834,6 +1834,8 @@ func guiar_missao() -> void:
 
 # ---------------------------------------------------------------- missões: lugares, motor e conversas com os moradores
 func _lugar_pos(nome: String):
+	if prologo and nome in ["Preparativos da festa", "Banco da praça"]:
+		return prologo.destino_festa()
 	if prologo and prologo.lugares.has(nome):
 		return prologo.lugares[nome]
 	if nome == "Pasto da Ribeira":

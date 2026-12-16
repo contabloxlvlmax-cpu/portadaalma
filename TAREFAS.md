@@ -18,7 +18,7 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Quarto do Thalion | guilda.gd, quarto.gd, guia.gd e testes | feito |
 | Codex | Reconstrução do mezanino | quarto.gd, guilda.gd e teste do quarto | feito |
 | Codex | Sótão da Guilda | quarto.gd, guilda.gd e testes | feito |
-| Codex | Sombras e Parede dos Nomes | project.godot, arinar.gd, prologo.gd e testes | feito |
+| Codex | Sombras e Parede dos Nomes | project.godot, estado.gd, arinar.gd, prologo.gd e testes | feito |
 | Codex | Voo da abertura | abertura.gd, arinar.gd e teste da abertura | feito |
 | Claude | Capa nova da tela inicial (Arinar de longe + mergulho até a Guilda) | `aventura/inicio.gd`, `teste/teste_inicio_abertura.gd`, `teste/_foto_capa.gd` | feito |
 | Codex | Capa no APK | inicio.gd, abertura.gd e teste da capa | feito |
@@ -28,3 +28,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Espada clássica | heroi.gd e validar_encaixes.gd | feito |
 | Codex | Noite em Chamas | prologo.gd, ruínas, áudio e teste da missão | feito |
 | Codex | Meteoros de Arinar | prólogo, missões, ruínas e teste | feito |
+| Codex | Guia das lanternas | estado.gd, arinar.gd, prologo.gd e teste | feito |
