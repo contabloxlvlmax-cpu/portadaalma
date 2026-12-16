@@ -1782,3 +1782,7 @@ Medido no teste: 1606 -> 903 desenhos por quadro, 491 mil -> 375 mil triângulos
 16/12/2026 — Toque na capa do APK (Codex)
 aventura/inicio.gd aceita o primeiro toque mesmo durante a carga. Nesse caso abre o menu simples, também usado se as casas demorarem mais de oito segundos para carregar ou faltarem dados da vila. A capa pronta mantém o mergulho e usa o bairro leve. aventura/abertura.gd evita a transição preta se faltarem os dados do voo. A exportação ainda precisa incluir *.bin, *.json, *.txt.
 Teste em perfil isolado com teste/teste_inicio_abertura.gd, --headless --max-fps 120, no modo normal, com TOQUE_CEDO=1 e com TESTAR_VOO=1 ABERTURA_PASSO=0.13. Validar a instalação do APK no Android.
+
+16/12/2026 — Kit inicial da Mirtes (Codex)
+aventura/heroi.gd usa aventura/modelos/kit/espada.glb e escudo.glb no Thalion. O kit inteiro acompanha a entrega e o rastro acompanha a ponta. As outras classes mantêm os modelos anteriores.
+Teste no Godot 4.8 sem tela com teste/validar_encaixes.gd (104 poses), teste_prologo e teste_luta (em cópia temporária com espera de quadro de processo no lugar do desenho). No Android, conferir antes e depois de falar com a Mirtes, correr, defender e atacar.

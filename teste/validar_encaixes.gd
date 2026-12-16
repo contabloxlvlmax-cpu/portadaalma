@@ -20,7 +20,15 @@ func executar():
 	h.set_physics_process(false)
 	h.set_process(false)
 	h.trocar_modelo("res://modelos/heroi.glb","res://aventura/modelos/anim/g.glb")
+	exigir(h.espada_kit != null and h.espada_kit.scene_file_path.ends_with("/kit/espada.glb"),"Espada da Mirtes ausente")
+	exigir(h.escudo.get_child(0).scene_file_path.ends_with("/kit/escudo.glb"),"Escudo da Mirtes ausente")
+	if erros:
+		quit(1)
+		return
+	h.armar(false)
+	exigir(not h.espada_kit.is_visible_in_tree() and not h.escudo.is_visible_in_tree(),"Kit visível antes da entrega")
 	h.armar(true)
+	exigir(h.espada_kit.is_visible_in_tree() and h.escudo.is_visible_in_tree(),"Kit oculto após a entrega")
 	sk=h.modelo.find_children("*","Skeleton3D",true,false)[0]
 	var item:MeshInstance3D
 	var corpo:MeshInstance3D
@@ -60,6 +68,7 @@ func executar():
 				centro+=ponto("Right"+dedo)*0.25
 			var encaixe:Vector3=item.global_transform*item.get_meta("centro_local")
 			exigir(encaixe.distance_to(centro)<0.002,n+" mão fora do pivô")
+			exigir(absf(encaixe.distance_to(h.rastro.ponta.global_position)-0.843)<0.01,n+" alcance do rastro")
 			var braco:=ponto("LeftForeArm")-ponto("LeftHand")
 			exigir(braco.normalized().dot(h.escudo.global_basis.y.normalized())>0.999,n+" eixo do antebraço")
 			var cabeca:=ponto("Head")+Vector3.UP*0.11

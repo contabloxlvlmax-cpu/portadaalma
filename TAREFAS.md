@@ -22,3 +22,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Voo da abertura | abertura.gd, arinar.gd e teste da abertura | feito |
 | Claude | Capa nova da tela inicial (Arinar de longe + mergulho até a Guilda) | `aventura/inicio.gd`, `teste/teste_inicio_abertura.gd`, `teste/_foto_capa.gd` | feito |
 | Codex | Capa no APK | inicio.gd, abertura.gd e teste da capa | feito |
+| Codex | Kit inicial da Mirtes | heroi.gd, GLBs e teste de encaixes | feito |
