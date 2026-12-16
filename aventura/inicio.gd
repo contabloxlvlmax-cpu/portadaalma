@@ -38,7 +38,10 @@ var bloco_menu: VBoxContainer
 var toque: Label
 var cortina: ColorRect
 var _escala_antes := 1.0
-var _plantinhas: Array = []
+const CASAS := "res://aventura/modelos/arinar/arinar.gltf"
+var _carregando_casas := false
+var _inicio_carga := 0
+var _fps_antes := 0
 var _msaa_antes := Viewport.MSAA_DISABLED
 
 
@@ -51,17 +54,58 @@ func _ready() -> void:
 	add_child(cam)
 	_tela()
 	_musica()
-	# primeiro mostra a cortina preta com o título; a vila é montada no quadro seguinte (leva uns segundos no celular)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	_montar_vila()
+	var vp := get_viewport()
+	_escala_antes = vp.scaling_3d_scale
+	_msaa_antes = vp.msaa_3d
+	_fps_antes = Engine.max_fps
+	vp.scaling_3d_scale = 0.6
+	vp.msaa_3d = Viewport.MSAA_DISABLED
+	Engine.max_fps = 30
+	_inicio_carga = Time.get_ticks_msec()
+	if not FileAccess.file_exists("res://aventura/dados/arinar_terreno.bin") or not FileAccess.file_exists("res://aventura/dados/arinar_altura.bin"):
+		_menu_simples()
+		return
+	_carregando_casas = ResourceLoader.load_threaded_request(CASAS) == OK
+	if not _carregando_casas:
+		_menu_simples()
 
 
-func _montar_vila() -> void:
+func _preparar_capa() -> void:
+	if Time.get_ticks_msec() - _inicio_carga > 8000:
+		_menu_simples()
+		return
+	if not _carregando_casas:
+		return
+	var estado := ResourceLoader.load_threaded_get_status(CASAS)
+	if estado == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	_carregando_casas = false
+	var casas := ResourceLoader.load_threaded_get(CASAS) as PackedScene
+	if casas == null:
+		_menu_simples()
+		return
+	_montar_vila(casas)
+
+
+func _menu_simples() -> void:
+	# A capa 3D é opcional. Um toque durante a leitura abre o menu imediatamente.
+	toque.hide()
+	bloco_titulo.scale = Vector2(0.72,0.72)
+	_abrir_menu()
+
+
+func _montar_vila(casas: PackedScene) -> void:
 	vila = preload("res://aventura/arinar.gd").new()
 	vila.cinema = true
-	vila.ETAPAS = ["_terreno", "_vila", "_agua", "_rio", "_natureza", "_ciclo"]
+	vila.voo_abertura = true
+	vila.casas_do_voo = casas
+	vila._criar_ruido()
 	add_child(vila)
+	if not vila.ciclo or vila.porta_guilda == Vector2.ZERO:
+		vila.queue_free()
+		vila = null
+		_menu_simples()
+		return
 	move_child(cam, -1)
 	cam.make_current()
 	var hora := float(OS.get_environment("INICIO_CAPA_HORA")) if OS.get_environment("INICIO_CAPA_HORA") != "" else 17.6
@@ -72,42 +116,6 @@ func _montar_vila() -> void:
 	vila.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	vila.env.fog_density = 0.0017
 	vila.env.fog_sky_affect = 0.35
-	# 15/12: LEVE no celular (a 1ª versão travava muito): sem sombra do sol, sem brilho, sem pétalas/jardins,
-	# 3D em resolução menor (os textos continuam nítidos), 30 quadros por segundo, e de longe só as casas aparecem
-	# inteiras: as árvores ficam até 230 m e as plantas pequenas somem.
-	vila.sol.shadow_enabled = false
-	vila.env.glow_enabled = false
-	vila.env.ssao_enabled = false
-	if vila.brisa:
-		vila.brisa.queue_free()
-		vila.brisa = null
-	var jd := vila.get_node_or_null("Jardins")
-	if jd:
-		jd.queue_free()
-	for n in vila.find_children("*", "GeometryInstance3D", true, false):
-		var g := n as GeometryInstance3D
-		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-			g.visible = false        # caixas que só fazem sombra (sem sol com sombra, ficariam brancas na tela)
-			continue
-		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if g is MultiMeshInstance3D:
-			# árvores grandes até 230 m; flores, pedrinhas e arbustos só perto
-			var aabb := g.get_aabb()
-			if aabb.size.y > 3.0:
-				g.visibility_range_end = 230.0
-			else:
-				g.visibility_range_end = 0.001
-				_plantinhas.append(g)
-		elif g.visibility_range_end > 0.0 and g.visibility_range_end < 400.0:
-			g.visibility_range_end = 0.0
-	var vp := get_viewport()
-	_escala_antes = vp.scaling_3d_scale
-	_msaa_antes = vp.msaa_3d
-	vp.scaling_3d_scale = 0.6
-	vp.msaa_3d = Viewport.MSAA_DISABLED
-	Engine.max_fps = 30
-	if vila.porta_guilda == Vector2.ZERO:
-		vila._achar_porta_guilda()
 	centro.y = vila.altura(centro.x, centro.z) + 4.0
 	var porta := Vector3(vila.porta_guilda.x, vila.porta_y, vila.porta_guilda.y)
 	var n: Vector2 = vila.porta_normal
@@ -135,7 +143,7 @@ func _pose_capa() -> void:
 
 # toque/clique em qualquer lugar da capa: mergulha na vila
 func _input(ev: InputEvent) -> void:
-	if fase != "capa":
+	if fase not in ["preparando", "capa"]:
 		return
 	var tocou: bool = (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed) \
 		or (ev is InputEventKey and ev.pressed and not ev.echo)
@@ -145,6 +153,9 @@ func _input(ev: InputEvent) -> void:
 
 
 func tocar() -> void:
+	if fase == "preparando":
+		_menu_simples()
+		return
 	if fase != "capa":
 		return
 	fase = "zoom"
@@ -159,9 +170,6 @@ func tocar() -> void:
 
 func _abrir_menu() -> void:
 	fase = "menu"
-	for g in _plantinhas:
-		if is_instance_valid(g):
-			(g as GeometryInstance3D).visibility_range_end = 60.0
 	bloco_menu.visible = true
 	bloco_menu.modulate.a = 0.0
 	create_tween().tween_property(bloco_menu, "modulate:a", 1.0, 0.6)
@@ -352,7 +360,7 @@ func _carregar(cena: String) -> void:
 		return
 	_indo = cena
 	# devolve a qualidade normal para o jogo
-	Engine.max_fps = 0
+	Engine.max_fps = _fps_antes
 	get_viewport().scaling_3d_scale = _escala_antes
 	get_viewport().msaa_3d = _msaa_antes
 	if musica:
@@ -415,6 +423,10 @@ func _seguir_carga(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _indo != "":
 		_seguir_carga(delta)
+		return
+	if fase == "preparando":
+		_preparar_capa()
+		return
 	if cam == null or vila == null or not cam.is_inside_tree():
 		return
 	t += delta
@@ -436,3 +448,14 @@ func _process(delta: float) -> void:
 		# respira de leve perto da Guilda
 		cam.global_position = perto_pos + Vector3(sin(t * 0.3) * 0.6, sin(t * 0.21) * 0.25, cos(t * 0.27) * 0.4)
 		cam.look_at(perto_olho)
+
+# Se o jogador saiu antes do fim da leitura, libera a referência sem parar o menu.
+func _exit_tree() -> void:
+	if _carregando_casas:
+		_liberar_casas(get_tree())
+
+
+static func _liberar_casas(arvore: SceneTree) -> void:
+	while ResourceLoader.load_threaded_get_status(CASAS) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await arvore.process_frame
+	ResourceLoader.load_threaded_get(CASAS)

@@ -1778,3 +1778,7 @@ Saiu o "AVENTURA" (o dono achou feio). inicio.gd usa um TextureRect com 50% da l
 sem brisa e jardins, caixas que só fazem sombra escondidas, plantas pequenas escondidas (voltam ao abrir o menu), árvores até
 230 m, 3D a 60% da resolução, sem MSAA e 30 FPS (Engine.max_fps). _carregar devolve escala, MSAA e FPS antes de ir ao jogo.
 Medido no teste: 1606 -> 903 desenhos por quadro, 491 mil -> 375 mil triângulos, e sem a passada de sombras.
+
+16/12/2026 — Toque na capa do APK (Codex)
+aventura/inicio.gd aceita o primeiro toque mesmo durante a carga. Nesse caso abre o menu simples, também usado se as casas demorarem mais de oito segundos para carregar ou faltarem dados da vila. A capa pronta mantém o mergulho e usa o bairro leve. aventura/abertura.gd evita a transição preta se faltarem os dados do voo. A exportação ainda precisa incluir *.bin, *.json, *.txt.
+Teste em perfil isolado com teste/teste_inicio_abertura.gd, --headless --max-fps 120, no modo normal, com TOQUE_CEDO=1 e com TESTAR_VOO=1 ABERTURA_PASSO=0.13. Validar a instalação do APK no Android.

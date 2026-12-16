@@ -21,3 +21,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Sombras e Parede dos Nomes | project.godot, arinar.gd, prologo.gd e testes | feito |
 | Codex | Voo da abertura | abertura.gd, arinar.gd e teste da abertura | feito |
 | Claude | Capa nova da tela inicial (Arinar de longe + mergulho até a Guilda) | `aventura/inicio.gd`, `teste/teste_inicio_abertura.gd`, `teste/_foto_capa.gd` | feito |
+| Codex | Capa no APK | inicio.gd, abertura.gd e teste da capa | feito |

@@ -733,6 +733,11 @@ func _quadro_a() -> void:
 
 # ======================================================================== PARTE 2: ARINAR À NOITE
 func _carregar_vila() -> void:
+	# APK incompleto não pode deixar a transição presa na cortina preta.
+	if not FileAccess.file_exists("res://aventura/dados/arinar_terreno.bin") or not FileAccess.file_exists("res://aventura/dados/arinar_altura.bin"):
+		push_error("Faltam dados de Arinar no APK. Reexporte incluindo *.bin, *.json, *.txt.")
+		_terminar()
+		return
 	if parte_a:
 		parte_a.queue_free()
 		parte_a = null
