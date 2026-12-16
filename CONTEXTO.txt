@@ -1790,3 +1790,7 @@ Teste no Godot 4.8 sem tela com teste/validar_encaixes.gd (104 poses), teste_pro
 16/12/2026 — Visual do kit inicial (Codex)
 aventura/heroi.gd volta ao escudo original e exibe a espada com mais largura, a 1,19 m do punho à ponta. Ajustei o contraste dos materiais e a inclinação durante o ataque. Sem mudança de dano ou alcance da luta.
 Conferir em teste/validar_encaixes.gd (340 poses) e teste_luta, depois observar o combo e a corrida no celular.
+
+16/12/2026 — Zoom por pinça (Codex)
+Em aventura/controles.gd e camera.gd, abrir dois dedos na área livre da direita aproxima e fechar afasta. O analógico e os botões ficam independentes. Em guilda.gd, o quarto limita temporariamente a câmera sem apagar a distância escolhida. Em teclado_mouse.gd, = aproxima e - afasta no esquema padrão.
+Teste com teste/teste_pinca.gd, teste_prologo e teste_inicio_abertura. No celular, soltar um dedo durante a pinça e girar a câmera com o outro, depois descer do quarto.

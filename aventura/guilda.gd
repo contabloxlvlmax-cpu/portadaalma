@@ -830,7 +830,7 @@ func _process(delta: float) -> void:
 		# Aproxima aos poucos junto à parede do quarto, antes de girar contra a alvenaria.
 		var pos := heroi.global_position
 		var perto := smoothstep(2.2, 3.0, pos.y) * (1.0 - smoothstep(3.7, 5.3, pos.z))
-		camera.braco.spring_length = lerpf(camera.DIST, 2.15, perto)
+		camera.limite_ambiente = lerpf(maxf(camera.DIST, camera.braco.spring_length), 2.15, perto)
 		var c: Vector3 = camera.cam.global_position
 		var m := 0.3
 		if paredes.has("n"):
