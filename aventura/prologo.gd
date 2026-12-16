@@ -1339,6 +1339,31 @@ func _assento(p: Vector3, altura: float) -> void:
 		_madeira(p + Vector3(lado, altura / 2, 0), Vector3(0.16, altura, altura * 0.8))
 
 
+# Mesma prioridade da dica do painel. Os postes prontos já saíram de _pontos.
+func destino_festa():
+	if fase != "lanternas" or estado.missao_estado != 0 or _anoitecendo:
+		return null
+	if _montado != estado.missao_prog:
+		_preparar_praca()
+	var melhor = null
+	var distancia := INF
+	for chave in _pontos:
+		if chave & estado.POSTES:
+			var p: Vector3 = _pontos[chave][0]
+			var d := p.distance_squared_to(heroi.global_position)
+			if d < distancia:
+				distancia = d
+				melhor = p
+	if melhor != null:
+		return melhor
+	if is_instance_valid(_ave):
+		return _ave.global_position
+	for chave in [estado.CESTA, estado.MESA, estado.BANCO]:
+		if _pontos.has(chave):
+			return _pontos[chave][0]
+	return null
+
+
 func interagir_festa(h: Vector3) -> bool:
 	if fase != "lanternas" or estado.missao_estado != 0 or _anoitecendo:
 		return false

@@ -1808,3 +1808,6 @@ Testar teste/teste_prologo_lore.tscn com perfil isolado. No Android, observar a 
 Depois do rio e de Bóris, a porta inicia a conversa no salão da Guilda. O tremor respeita as opções. Explosões, vozes e sino antecedem a saída. O Carrasco invoca seis meteoros em duas ondas de cerca de dois segundos. Cada casa muda no impacto. A área de colisão continua igual.
 LORE.md e data/missoes.json registram a sequência. aventura/meteoros.gd usa o salão visual, o Carrasco e o novo modelos/meteoro.glb do Blender. arinar.gd, missoes.gd, prologo.gd e ruinas.gd coordenam a entrada, os impactos e a volta ao controle.
 Teste em perfil isolado com teste/teste_prologo_lore.tscn, também com RETOMAR_SINO=1 e SO_CHAMAS=1. Salvar no sino reinicia a conversa ao carregar. Um save em Chamas já abre com as casas destruídas. Conferir som, imagem e fluidez no Android.
+
+16/12/2026 — Guia da Noite das Lanternas
+Em estado.gd, arinar.gd e prologo.gd os preparativos ganharam destinos. O guia procura o poste livre mais próximo, depois a posição da galinha, cesta, mesa ou banco conforme o progresso. A captura continua manual. Teste em teste_prologo_lore.tscn passou no Godot 4.8 sem tela, incluindo caminhada e retomada. No celular toque no painel após falar com Carlota.
