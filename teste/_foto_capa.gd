@@ -18,6 +18,8 @@ func _process(_d: float) -> bool:
 		marca = agora
 	elif etapa == 1 and agora - marca > 30000:
 		_foto("capa")
+		printerr("DESENHOS ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			" TRIANGULOS ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 		if OS.get_environment("SO_CAPA") != "":
 			return true
 		c.tocar()

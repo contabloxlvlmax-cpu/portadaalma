@@ -37,6 +37,9 @@ var bloco_titulo: VBoxContainer
 var bloco_menu: VBoxContainer
 var toque: Label
 var cortina: ColorRect
+var _escala_antes := 1.0
+var _plantinhas: Array = []
+var _msaa_antes := Viewport.MSAA_DISABLED
 
 
 func _ready() -> void:
@@ -69,11 +72,40 @@ func _montar_vila() -> void:
 	vila.env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	vila.env.fog_density = 0.0017
 	vila.env.fog_sky_affect = 0.35
-	# tudo aparece de longe (no jogo, casas e árvores somem depois de ~100 m para ficar leve)
+	# 15/12: LEVE no celular (a 1ª versão travava muito): sem sombra do sol, sem brilho, sem pétalas/jardins,
+	# 3D em resolução menor (os textos continuam nítidos), 30 quadros por segundo, e de longe só as casas aparecem
+	# inteiras: as árvores ficam até 230 m e as plantas pequenas somem.
+	vila.sol.shadow_enabled = false
+	vila.env.glow_enabled = false
+	vila.env.ssao_enabled = false
+	if vila.brisa:
+		vila.brisa.queue_free()
+		vila.brisa = null
+	var jd := vila.get_node_or_null("Jardins")
+	if jd:
+		jd.queue_free()
 	for n in vila.find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D
-		if g.visibility_range_end > 0.0 and g.visibility_range_end < 400.0:
+		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			g.visible = false        # caixas que só fazem sombra (sem sol com sombra, ficariam brancas na tela)
+			continue
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if g is MultiMeshInstance3D:
+			# árvores grandes até 230 m; flores, pedrinhas e arbustos só perto
+			var aabb := g.get_aabb()
+			if aabb.size.y > 3.0:
+				g.visibility_range_end = 230.0
+			else:
+				g.visibility_range_end = 0.001
+				_plantinhas.append(g)
+		elif g.visibility_range_end > 0.0 and g.visibility_range_end < 400.0:
 			g.visibility_range_end = 0.0
+	var vp := get_viewport()
+	_escala_antes = vp.scaling_3d_scale
+	_msaa_antes = vp.msaa_3d
+	vp.scaling_3d_scale = 0.6
+	vp.msaa_3d = Viewport.MSAA_DISABLED
+	Engine.max_fps = 30
 	if vila.porta_guilda == Vector2.ZERO:
 		vila._achar_porta_guilda()
 	centro.y = vila.altura(centro.x, centro.z) + 4.0
@@ -127,6 +159,9 @@ func tocar() -> void:
 
 func _abrir_menu() -> void:
 	fase = "menu"
+	for g in _plantinhas:
+		if is_instance_valid(g):
+			(g as GeometryInstance3D).visibility_range_end = 60.0
 	bloco_menu.visible = true
 	bloco_menu.modulate.a = 0.0
 	create_tween().tween_property(bloco_menu, "modulate:a", 1.0, 0.6)
@@ -316,6 +351,10 @@ func _carregar(cena: String) -> void:
 	if _indo != "":
 		return
 	_indo = cena
+	# devolve a qualidade normal para o jogo
+	Engine.max_fps = 0
+	get_viewport().scaling_3d_scale = _escala_antes
+	get_viewport().msaa_3d = _msaa_antes
 	if musica:
 		create_tween().tween_property(musica, "volume_db", -40.0, 1.2)
 	var ui := CanvasLayer.new()

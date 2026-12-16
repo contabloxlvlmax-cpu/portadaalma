@@ -1774,3 +1774,7 @@ com --rendering-driver vulkan. No celular: conferir o tempo de abrir o app (a vi
 15/12/2026 — LOGO NOVO (Claude): o título em texto "SOULGATE / A V E N T U R A" virou imagem aventura/interface/logo_soulgate.png
 (ouro em degradê, contorno bronze, brilho quente, divisor com losango). Gerada por ferramentas/logo/logo.py (PIL + OpenCV, fonte Cinzel).
 Saiu o "AVENTURA" (o dono achou feio). inicio.gd usa um TextureRect com 50% da largura da tela.
+15/12/2026 — CAPA MAIS LEVE (Claude; o dono disse que travava muito no celular): na capa, sol sem sombra, sem glow/SSAO,
+sem brisa e jardins, caixas que só fazem sombra escondidas, plantas pequenas escondidas (voltam ao abrir o menu), árvores até
+230 m, 3D a 60% da resolução, sem MSAA e 30 FPS (Engine.max_fps). _carregar devolve escala, MSAA e FPS antes de ir ao jogo.
+Medido no teste: 1606 -> 903 desenhos por quadro, 491 mil -> 375 mil triângulos, e sem a passada de sombras.
