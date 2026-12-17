@@ -1834,3 +1834,7 @@ Teste de conversas no Godot 4.8 sem janela com perfil isolado passou pelos cinco
 17/12/2026 — Guia, distância e movimento
 Na Guilda e em Arinar, o cartão inicia ou cancela o guia. No PC com a câmera presa segure Alt e clique na missão. O HUD marca o destino em metros em linha reta. Ajustes em teclado_mouse e heroi liberam o movimento após toque emulado preso ou escalada interrompida e verificam o espaço de chegada com a cápsula.
 Teste teste_guia_pc.gd no Godot 4.8 sem janela simulou Alt, clique, caminhada, troca de objetivo, parede e escalada interrompida. Falta confirmar a parede do vídeo no Windows.
+
+17/12/2026 — Perseguição do Abissal e espadachins
+Em aventura/esqueleto.gd o chefe mantém a perseguição e a barra após entrar em combate, acelera além de 16 m e volta ao posto se o herói morrer ou entrar em cena. Os espadachins, inclusive reforços, passam de 185 para 250 de vida e de 48 para 62 de dano base, com corrida e cortes mais rápidos.
+Testes no Godot 4.8 sem janela passaram em teste_abissal.tscn e teste_estrada.tscn com ESQUELETOS=1. No celular, provoque o chefe, corra mais de 24 m e volte para aparar um espadachim.

@@ -8,7 +8,7 @@ var e_chefe := false
 var nome := "Esqueleto espadachim"
 var nivel := 3
 var tipo := "esqueleto"
-var vida_max := 185.0
+var vida_max := 250.0
 var vida := 0.0
 var raio_corpo := 0.36
 var t_mostrar := 0.0
@@ -162,7 +162,7 @@ func _armar() -> void:
 			preparo *= 0.86
 	else:
 		golpe = "corte" if (sequencia + posto) % 2 else "retorno"
-		preparo = 0.66
+		preparo = 0.58
 	sequencia += 1
 	atingiu = false
 	_mudar("ataque")
@@ -179,7 +179,7 @@ func _impacto(h: Node3D, v: Vector3) -> void:
 	v.y = 0
 	if v.length() > alcance or (not area and basis.z.dot(v.normalized()) < 0.28):
 		return
-	var resultado: String = h.receber_golpe(145.0 if area else (102.0 if e_chefe else 48.0), self, "derruba" if area else "")
+	var resultado: String = h.receber_golpe(145.0 if area else (102.0 if e_chefe else 62.0), self, "derruba" if area else "")
 	if resultado == "aparado":
 		_mudar("tonto")
 
@@ -192,7 +192,7 @@ func _physics_process(dt: float) -> void:
 	var perto := ativo and v.length() < 13.0
 	var hud = get_parent().get("hud") if e_chefe else null
 	if hud and hud.has_method("mostrar_chefe"):
-		if vivo() and ativo and v.length() < 17 and estado != "vigia":
+		if vivo() and ativo and estado not in ["vigia", "volta"]:
 			hud.mostrar_chefe(nome, fracao_vida())
 			barra = true
 		elif barra:
@@ -216,7 +216,9 @@ func _physics_process(dt: float) -> void:
 	var mover := Vector3.ZERO
 	if estado == "vigia" and perto:
 		_mudar("caça")
-	if estado in ["caça", "ataque", "grito", "magia", "espadas"] and (not ativo or v.length() > 24 or position.distance_to(origem) > 23):
+	# Depois de provocado, o Abissal continua a luta mesmo longe do posto.
+	var saiu_da_guarda := not e_chefe and estado != "vigia" and (v.length() > 24 or position.distance_to(origem) > 23)
+	if estado in ["caça", "ataque", "grito", "magia", "espadas"] and (not ativo or saiu_da_guarda):
 		if e_chefe:
 			abismo.cancelar()
 			magia.cancelar()
@@ -247,7 +249,10 @@ func _physics_process(dt: float) -> void:
 			elif e_chefe and v.length() > 5 and v.length() < 16 and recarga <= 0 and espera <= 0:
 				_mudar("magia")
 			elif v.length() > limite:
-				mover = basis.z * (2.35 if e_chefe else 3.1)
+				var velocidade := 3.65
+				if e_chefe:
+					velocidade = 4.8 if v.length() > 16 else 2.35
+				mover = basis.z * velocidade
 			elif espera <= 0:
 				_armar()
 		"espadas":
@@ -284,7 +289,7 @@ func _physics_process(dt: float) -> void:
 				atingiu = true
 				_impacto(h, v)
 			if estado == "ataque" and tempo > preparo + (1.18 if golpe == "abalo" else 0.43):
-				espera = 0.04 if golpe == "garra" else (0.48 if e_chefe else 0.68 + posto * 0.16)
+				espera = 0.04 if golpe == "garra" else (0.48 if e_chefe else 0.52 + posto * 0.12)
 				_mudar("caça")
 		"recuo", "tonto", "estocado":
 			if tempo > (0.4 if estado == "recuo" else 2.1):
