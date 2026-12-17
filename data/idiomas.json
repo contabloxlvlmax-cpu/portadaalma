@@ -2435,9 +2435,13 @@
   "Go downstairs and speak to Elder Mirtes",
   "Baja del entresuelo y habla con la Anciana Mirtes"
  ],
- "Dica: toque no quadro da missão (canto de cima) e o herói vai sozinho": [
-  "Tap the quest in the top corner to walk there automatically",
-  "Toca la misión en la esquina superior para ir automáticamente"
+ "Dica: siga o losango dourado no minimapa até o objetivo": [
+  "Tip: follow the gold diamond on the minimap to your objective",
+  "Consejo: sigue el rombo dorado del minimapa hasta el objetivo"
+ ],
+ "Caminhada automática": [
+  "Auto-walk",
+  "Caminar automáticamente"
  ],
  "Ler o quadro": [
   "Read the board",
