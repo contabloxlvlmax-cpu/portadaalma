@@ -2509,14 +2509,16 @@ func mostrar_interacao(texto: String, acao: Callable) -> void:
 		ic.size = Vector2(40, 40)
 		ic.modulate = OURO
 		_botao_inter.add_child(ic)
-		_botao_inter.pressed.connect(func():
-			if _acao_inter.is_valid():
-				esconder_interacao()
-				_acao_inter.call())
+		_botao_inter.pressed.connect(interagir)
+		_botao_inter.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		add_child(_botao_inter)
 	if _texto_inter != texto or not _botao_inter.visible:
 		_texto_inter = texto
-		_botao_inter.text = texto
+		var legenda := tr(texto)
+		if teclado and teclado.pc:
+			var tecla: String = teclado.nome_ligacao(teclado.mapa.get("interagir", []))
+			legenda = "[%s]  %s" % [tr(tecla), legenda]
+		_botao_inter.text = legenda
 		_botao_inter.visible = true
 		_botao_inter.pivot_offset = Vector2(170, 37)
 		_botao_inter.scale = Vector2(0.8, 0.8)
@@ -2530,12 +2532,14 @@ func esconder_interacao() -> void:
 	_texto_inter = ""
 
 
-func _unhandled_key_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_E and _botao_inter and _botao_inter.visible \
-			and not (dialogo and dialogo.ativo) and _acao_inter.is_valid():
-		esconder_interacao()
-		_acao_inter.call()
-		get_viewport().set_input_as_handled()
+func interagir() -> void:
+	if not _botao_inter or not _botao_inter.is_visible_in_tree() or not _acao_inter.is_valid():
+		return
+	if _indo or _quadro or (dialogo and dialogo.ativo) or (menu and menu.visible):
+		return
+	var executar := _acao_inter
+	esconder_interacao()
+	executar.call()
 
 
 # ---------------------------------------------------------------- inimigo morto: conta para a missão

@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 			if is_instance_valid(no) and no.visible and h.distance_to(no.global_position) < 2.0:
 				perto = c
 				break
-		if not perto.is_empty() and _pegar_de != perto:
+		if not perto.is_empty() and (_pegar_de != perto or hud._texto_inter == ""):
 			_pegar_de = perto
 			hud.mostrar_interacao(str(p.get("acao", "Pegar")), func(): _pegar(perto))
 		elif perto.is_empty() and not _pegar_de.is_empty():

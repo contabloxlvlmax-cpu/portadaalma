@@ -4,7 +4,7 @@ extends Node
 # No PC o mouse gira a câmera (o cursor some enquanto joga; Esc abre o menu e mostra o cursor).
 #   Padrão: WASD anda, mouse olha, clique esquerdo ataca, clique direito (segurar) escudo, Q apara,
 #           Shift rola, Espaço pula, Tab foca, roda do mouse troca de alvo, C câmera para trás,
-#           1/2 poções, M mapa, Esc menu.
+#           1/2 poções, E interage, M mapa, Esc menu.
 
 signal mudou
 
@@ -15,6 +15,7 @@ const ACOES := [
 	["tras", "Andar para trás", "segura"],
 	["esquerda", "Andar para a esquerda", "segura"],
 	["direita", "Andar para a direita", "segura"],
+	["interagir", "Interagir", "aperta"],
 	["atacar", "Atacar", "aperta"],
 	["defender", "Escudo (segurar)", "segura"],
 	["aparar", "Aparar", "aperta"],
@@ -39,7 +40,7 @@ const PADRAO := {
 	"alvo_esq": ["m", MOUSE_BUTTON_WHEEL_UP], "alvo_dir": ["m", MOUSE_BUTTON_WHEEL_DOWN],
 	"aproximar": ["k", KEY_EQUAL], "afastar": ["k", KEY_MINUS],
 	"camera": ["k", KEY_C], "pocao_vida": ["k", KEY_1], "pocao_mana": ["k", KEY_2],
-	"mapa": ["k", KEY_M], "menu": ["k", KEY_ESCAPE],
+	"interagir": ["k", KEY_E], "mapa": ["k", KEY_M], "menu": ["k", KEY_ESCAPE],
 }
 
 var hud: CanvasLayer
@@ -60,7 +61,7 @@ var _recapturar := false         # o menu soltou o mouse: ao fechar, prende de n
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	pc = OS.has_feature("pc")
+	pc = OS.has_feature("pc") or OS.get_name() in ["Windows", "Linux", "macOS"]
 	botoes_tela = not pc
 	_carregar()
 
@@ -166,6 +167,12 @@ func _carregar() -> void:
 		var m = cf.get_value("teclado", "mapa", {})
 		if m is Dictionary and not m.is_empty():
 			mapa = m
+			# Perfis antigos podem já usar E para outro comando.
+			if not mapa.has("interagir"):
+				for tecla in [KEY_E, KEY_F, KEY_R]:
+					if _acao_de(["k", tecla]) == "":
+						mapa["interagir"] = ["k", tecla]
+						break
 
 
 func _acao_de(l: Array) -> String:
@@ -180,7 +187,20 @@ func olhando_com_mouse() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
+func _em_interacao() -> bool:
+	return hud != null and (hud._quadro != null or (hud.dialogo != null and hud.dialogo.ativo))
+
+
 func _input(ev: InputEvent) -> void:
+	# Durante a conversa, deixe o cursor livre para escolher uma resposta.
+	if _em_interacao():
+		_soltar_mouse()
+		if ev is InputEventKey and ev.pressed and not ev.echo:
+			var tecla: int = ev.physical_keycode if ev.physical_keycode != KEY_NONE else ev.keycode
+			if _acao_de(["k", tecla]) == "interagir" and hud.dialogo and hud.dialogo.ativo:
+				get_viewport().set_input_as_handled()
+				hud.dialogo._avancar()
+		return
 	var l: Array = []
 	var apertado := false
 	if ev is InputEventKey:
@@ -274,6 +294,8 @@ func _evento(l: Array, apertado: bool) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	match acao:
+		"interagir":
+			hud.interagir()
 		"atacar", "pular", "rolar", "aparar":
 			c._apertar(acao)
 		"menu":
@@ -320,7 +342,8 @@ func _process(_delta: float) -> void:
 	# botões de toque: no PC ficam escondidos (opção na aba PC)
 	c.visible = botoes_tela
 	c.ignorar_mouse = olhando_com_mouse()
-	if _menu_aberto() or get_tree().paused:
+	if _menu_aberto() or get_tree().paused or _em_interacao():
+		_segurando.clear()
 		_soltar_mouse()
 		return
 	if capturando != "":

@@ -808,7 +808,7 @@ func _interacoes() -> void:
 		"quadro":
 			hud.mostrar_interacao("Ler o quadro", _ler_quadro)
 		"Anciã Mirtes":
-			hud.mostrar_interacao("Falar", _falar_mirtes)
+			hud.mostrar_interacao(tr("Falar com ") + tr("Anciã Mirtes") if hud.teclado.pc else "Falar", _falar_mirtes)
 		"":
 			hud.esconder_interacao()
 		_:
