@@ -497,7 +497,8 @@ func pular() -> void:
 
 
 func rolar(guardar := true) -> bool:
-	if em_cena:
+	# Toques durante o rolamento não vão para a fila do próximo movimento.
+	if em_cena or estado == "rolando":
 		return false
 	# rolar também cancela um golpe (para desviar no meio da luta) e a recuperação da aparada
 	# como no Dark Souls o golpe NÃO se cancela: só dá para rolar depois que a lâmina acertou
@@ -508,6 +509,8 @@ func rolar(guardar := true) -> bool:
 	if vigor <= 0.0:
 		_avisar("Sem fôlego")
 		return false
+	if _buffer == "rolar":
+		_buffer = ""
 	_gastar(CUSTO_ROLAR)
 	estado = "rolando"
 	t_estado = 0.0
@@ -520,7 +523,11 @@ func rolar(guardar := true) -> bool:
 	tocar_som("rolar", -6.0)
 	_soltar_poeira(AJ.POEIRA_ROLAR)
 	if tem_av:
-		_tocar_av("av_rolar", _dur("av_rolar") / (ROLAR_TEMPO + 0.15), 0.08)
+		# Outro giro pode começar antes de a pose de caminhada voltar.
+		anim_atual = ""
+		_tocar_av("av_rolar", _dur("av_rolar") / ROLAR_TEMPO, 0.06)
+		if anim and anim.current_animation == "av/av_rolar":
+			anim.seek(0.0, true)
 		return true
 	var tw := create_tween()
 	corpo.scale = Vector3.ONE * 0.8
