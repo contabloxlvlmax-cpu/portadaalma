@@ -17,6 +17,8 @@ var vidro: Array = []           # materiais de janela (acendem à noite)
 var luzes: Array = []           # OmniLight3D dos lampiões
 var brilhos: Array = []         # brilhinho em volta dos lampiões
 var fumacas: Array = []
+var alcance_luz := 55.0
+var _t_distancia := 0.0
 var _t_ceu := 0.0
 var _pulo := []                  # [hora de saída, quantas horas andar, tempo passado, duração] do botão dia/noite
 
@@ -128,7 +130,7 @@ func aplicar() -> void:
 		_acesa_ant = acesa
 		for l in luzes:
 			l.light_energy = acesa * 1.6
-			l.visible = acesa > 0.01
+		_t_distancia = 0.0
 		for g in brilhos:
 			g.visible = acesa > 0.01
 			g.transparency = 1.0 - acesa
@@ -137,9 +139,29 @@ func aplicar() -> void:
 	var fuma := hora > 5.5 and hora < 9.5 or hora > 16.5 or hora < 1.0
 	if fuma != _fuma_ant:
 		_fuma_ant = fuma
-		for f in fumacas:
-			f.emitting = fuma
+		_t_distancia = 0.0
+	_t_distancia -= get_process_delta_time()
+	if _t_distancia <= 0.0:
+		_t_distancia = 0.2
+		_filtrar_efeitos(acesa > 0.01, fuma)
 	hora_mudou.emit(hora)
+
+
+func _filtrar_efeitos(acesos: bool, fuma: bool) -> void:
+	if luzes.is_empty() and fumacas.is_empty():
+		return
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	# O brilho continua visível ao longe. Desliga a luz real após o fim da transição.
+	var limite := (alcance_luz + 2.0) * (alcance_luz + 2.0)
+	for l in luzes:
+		var perto: bool = acesos and (not cam or cam.global_position.distance_squared_to(l.global_position) < limite)
+		if l.visible != perto:
+			l.visible = perto
+	for f in fumacas:
+		# Não reativa chaminés escondidas pelas ruínas. Deixa a fumaça existente se dissipar.
+		var emitir: bool = fuma and f.visible and (not cam or cam.global_position.distance_squared_to(f.global_position) < 38.0 * 38.0)
+		if f.emitting != emitir:
+			f.emitting = emitir
 
 
 func texto_hora() -> String:
@@ -150,5 +172,6 @@ func texto_hora() -> String:
 
 # Cinemáticas e fotos podem congelar o relógio antes do próximo recálculo do céu.
 func atualizar_agora() -> void:
+	_t_distancia = 0.0
 	_t_ceu = 0.0
 	aplicar()
