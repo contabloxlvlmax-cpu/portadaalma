@@ -1834,3 +1834,11 @@ Teste de conversas no Godot 4.8 sem janela com perfil isolado passou pelos cinco
 17/12/2026 — Guia, distância e movimento
 Na Guilda e em Arinar, o cartão inicia ou cancela o guia. No PC com a câmera presa segure Alt e clique na missão. O HUD marca o destino em metros em linha reta. Ajustes em teclado_mouse e heroi liberam o movimento após toque emulado preso ou escalada interrompida e verificam o espaço de chegada com a cápsula.
 Teste teste_guia_pc.gd no Godot 4.8 sem janela simulou Alt, clique, caminhada, troca de objetivo, parede e escalada interrompida. Falta confirmar a parede do vídeo no Windows.
+
+17/12/2026 — Corrupção Pura
+O Abissal do portão e da Estrada e o Vorhal do Salão deixam um cristal na morte.
+Thalion pergunta o que é e o cristal entra no peito dele com partículas negras.
+É um efeito de história, sem alterar atributos, inventário ou save. A fuga do Carrasco continua igual.
+Arquivos em aventura/ (cristal_corrupcao.gd, esqueleto.gd e salao.gd), data/idiomas.json e teste/teste_estrada.gd.
+Para conferir, derrote o Abissal antes dos soldados e ande durante a fala. Só o chefe deixa o cristal.
+Na Estrada, o teste com ESQUELETOS=1 verifica a fala, o aviso e a remoção do efeito.

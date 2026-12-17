@@ -141,6 +141,9 @@ func receber_dano(valor: float, _de: Node3D, indice := -1) -> void:
 		Efeitos.faiscas(ponto_mira(), Color.ORANGE_RED, 18, 1.4)
 		if e_chefe:
 			_limpar()
+			if not invocado:
+				var cristal := preload("res://aventura/cristal_corrupcao.gd").new()
+				cristal.soltar(self, get_tree().get_first_node_in_group("heroi"), get_parent().get("hud"))
 		morreu.emit(self)
 		if invocado:
 			return

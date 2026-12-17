@@ -374,7 +374,10 @@ func _entrada_do_chefe() -> void:
 		hud.letreiro_grande("VORHAL, O CAVALEIRO UIVANTE", Color(0.95, 0.78, 0.5)))
 
 
-func _chefe_morreu(_c: Node3D) -> void:
+func _chefe_morreu(c: Node3D) -> void:
+	# Dá tempo para a queda de Vorhal e o letreiro de vitória.
+	var cristal := preload("res://aventura/cristal_corrupcao.gd").new()
+	cristal.soltar(c, heroi, hud, 3.8)
 	_ultimas_palavras()
 	var tw := create_tween()
 	tw.tween_interval(1.0)

@@ -35,3 +35,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Clareira e revisão de idiomas | inicio.gd e catálogo | em revisão |
 | Codex | Interação no PC | teclado, HUD e teste | feito |
 | Codex | Guia no PC e distância | teclado, HUD, Arinar e Guilda | feito |
+| Codex | Cristal de corrupção após os chefes | esqueleto.gd, salao.gd, cristal_corrupcao.gd, idiomas e teste | PR aberto |
