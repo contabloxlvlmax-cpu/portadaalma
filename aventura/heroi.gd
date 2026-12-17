@@ -41,6 +41,8 @@ var estado := "livre"            # livre, rolando, parkour
 var agachado := false
 var equilibrando := false
 var ultima_acao := ""            # para os testes e o aviso
+var _movimento_parkour: Tween
+var _inicio_parkour := Vector3.ZERO
 var t_estado := 0.0
 var empurrando := 0.0
 var pedir_pulo := false
@@ -738,7 +740,13 @@ func _physics_process(delta: float) -> void:
 	_rodar_buffer(delta)
 	_atualizar_rastro()
 	if estado == "parkour":
-		return
+		# Um movimento interrompido não pode desativar a física para sempre.
+		if _movimento_parkour and _movimento_parkour.is_running() and t_estado < 1.6:
+			return
+		if _movimento_parkour:
+			_movimento_parkour.kill()
+		global_position = _inicio_parkour
+		_fim_parkour()
 	if estado != "livre" and _lean.length() > 0.001:
 		_lean = _lean.lerp(Vector2.ZERO, clampf(delta * 12.0, 0.0, 1.0))
 		visual.rotation.x = _lean.x
@@ -937,6 +945,16 @@ func _tocar_av(nome: String, vel := 1.0, mistura := 0.15) -> void:
 
 
 # ---------------------------------------------------------------- parkour
+# A quina pode caber no raio central sem haver espaço para o corpo inteiro.
+func _cabe_no_destino(pes: Vector3) -> bool:
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = capsula
+	consulta.transform = Transform3D(Basis.IDENTITY, pes + forma.position)
+	consulta.exclude = [get_rid()]
+	consulta.collision_mask = collision_mask
+	return get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
 func _tentar_parkour(frente: Vector3, delta: float) -> bool:
 	var base := global_position
 	var r := _raio(base + Vector3.UP * 0.15, base + Vector3.UP * 0.15 + frente * 0.7)
@@ -984,10 +1002,10 @@ func _tentar_parkour(frente: Vector3, delta: float) -> bool:
 			# pula por cima: precisa de chão do outro lado
 			var la := ponto - n * 1.05
 			var chao := _raio(Vector3(la.x, topo + 0.3, la.z), Vector3(la.x, base.y - 3.0, la.z))
-			if not chao.is_empty() and chao.position.y < topo - 0.3:
+			if not chao.is_empty() and chao.position.y < topo - 0.3 and _cabe_no_destino(chao.position + Vector3.UP * 0.02):
 				_pular_por_cima(ponto, n, topo, chao.position, h)
 				return true
-		if sem_espaco:
+		if sem_espaco or not _cabe_no_destino(Vector3(ponto.x, topo + 0.02, ponto.z) - n * 0.45):
 			_avisar("Não tem espaço em cima")
 			return false
 		_subir(ponto, n, topo, h, "Subiu", 0.22 + h * 0.14)
@@ -997,7 +1015,7 @@ func _tentar_parkour(frente: Vector3, delta: float) -> bool:
 	if fino:
 		_avisar(tr("Estreito demais para subir (%s m)") % _m(h))
 		return false
-	if sem_espaco:
+	if sem_espaco or not _cabe_no_destino(Vector3(ponto.x, topo + 0.02, ponto.z) - n * 0.45):
 		_avisar(tr("Sem espaço em cima: só dá para se pendurar (%s m)") % _m(h))
 		return false
 	_subir(ponto, n, topo, h, "Escalou", 0.25 + h * 0.24)
@@ -1013,6 +1031,7 @@ func _subir(ponto: Vector3, n: Vector3, topo: float, h: float, nome: String, tem
 	var rente := ponto + n * (RAIO + 0.05)
 	var em_cima := ponto - n * 0.45
 	var tw := create_tween()
+	_movimento_parkour = tw
 	tw.tween_property(self, "global_position", Vector3(rente.x, topo + 0.05, rente.z), tempo).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if not tem_av:
 		tw.parallel().tween_property(corpo, "rotation:x", 0.35, tempo * 0.5)
@@ -1029,6 +1048,7 @@ func _pular_por_cima(ponto: Vector3, n: Vector3, topo: float, chao: Vector3, h: 
 		_tocar_av("av_salto_ini", 2.4, 0.06)
 	var sobre := ponto - n * 0.15
 	var tw := create_tween()
+	_movimento_parkour = tw
 	tw.tween_property(self, "global_position", Vector3(sobre.x, topo + 0.25, sobre.z), 0.18 + h * 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if not tem_av:
 		tw.parallel().tween_property(corpo, "rotation:z", 0.5, 0.18)
@@ -1039,6 +1059,8 @@ func _pular_por_cima(ponto: Vector3, n: Vector3, topo: float, chao: Vector3, h: 
 
 
 func _comecar_parkour(n: Vector3) -> void:
+	_inicio_parkour = global_position
+	t_estado = 0.0
 	estado = "parkour"
 	empurrando = 0.0
 	velocity = Vector3.ZERO
@@ -1049,6 +1071,9 @@ func _comecar_parkour(n: Vector3) -> void:
 
 
 func _fim_parkour() -> void:
+	_movimento_parkour = null
+	if estado != "parkour":
+		return
 	estado = "livre"
 	corpo.rotation = Vector3.ZERO
 

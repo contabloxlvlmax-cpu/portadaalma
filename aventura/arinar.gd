@@ -1762,6 +1762,7 @@ func _guia() -> void:
 			return
 		_mostrar_aviso("Você chegou!" if ok else "O caminho travou: mexa um pouco e toque de novo"))
 	hud.ao_tocar_missao = guiar_missao
+	hud.destino_missao = _destino_missao
 	if Engine.has_meta("guia_continuar"):
 		Engine.remove_meta("guia_continuar")
 		get_tree().create_timer(0.5).timeout.connect(guiar_missao)
@@ -1774,14 +1775,26 @@ func guiar_missao() -> void:
 		guia.parar()
 		_mostrar_aviso("Guia parado")
 		return
+	var alvo := _destino_missao()
+	if alvo.is_empty():
+		hud.abrir_menu("missao")
+	elif alvo.has("erro"):
+		_mostrar_aviso(alvo.erro)
+	elif guia.ir(alvo.para, alvo.nome, alvo.reto):
+		_mostrar_aviso(tr("Indo até: ") + tr(alvo.nome))
+	else:
+		_mostrar_aviso("Não achei um caminho daqui")
+
+
+func _destino_missao() -> Dictionary:
 	var obj: String = estado.objetivo()
 	var para := Vector3.ZERO
 	var reto = null
 	var nome := ""
+	var ponto = null
 	match obj:
 		"":
-			hud.abrir_menu("missao")
-			return
+			return {}
 		"guilda", "ferraria", "mirtes", "quadro":
 			if obj in ["mirtes", "quadro"]:
 				obj = "guilda"
@@ -1801,16 +1814,15 @@ func guiar_missao() -> void:
 			nome = obj.substr(4)
 			var no: Node3D = npcs.get(nome)
 			if no == null:
-				_mostrar_aviso(tr("%s não está por aqui") % nome)
-				return
+				return {"erro": tr("%s não está por aqui") % nome}
+			ponto = no.global_position
 			var frente := Vector3(sin(no.rotation.y), 0, cos(no.rotation.y))
 			para = no.global_position + frente * 1.6
 		_ when obj.begins_with("lugar:"):
 			nome = obj.substr(6)
 			var lp = _lugar_pos(nome)
 			if lp == null:
-				_mostrar_aviso(tr("Não sei onde fica: ") + nome)
-				return
+				return {"erro": tr("Não sei onde fica: ") + nome}
 			para = lp
 			if nome == "Pasto da Ribeira":
 				para = Vector3(PASTO.x - 8.0, 0.0, PASTO.y - 8.0)
@@ -1826,13 +1838,11 @@ func guiar_missao() -> void:
 				if str(mk[0]) == "Campo de treino":
 					para = Vector3(float(mk[1]), 0.0, float(mk[2]) - 12.0)
 			nome = "Campo de treino"
-	if guia.ir(para, nome, reto):
-		_mostrar_aviso(tr("Indo até: ") + tr(nome))
-	else:
-		_mostrar_aviso("Não achei um caminho daqui")
+	if ponto == null:
+		ponto = reto if reto != null else Vector3(para.x, altura(para.x, para.z), para.z)
+	return {"para": para, "nome": nome, "reto": reto, "ponto": ponto}
 
 
-# ---------------------------------------------------------------- missões: lugares, motor e conversas com os moradores
 func _lugar_pos(nome: String):
 	if prologo and nome in ["Preparativos da festa", "Banco da praça"]:
 		return prologo.destino_festa()

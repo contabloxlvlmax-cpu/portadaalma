@@ -562,6 +562,7 @@ func _guia() -> void:
 		if not saindo:
 			hud.mostrar_aviso("Você chegou!" if ok else "O caminho travou: mexa um pouco e toque de novo"))
 	hud.ao_tocar_missao = guiar_missao
+	hud.destino_missao = _destino_missao
 	if _prologo_precisa_acordar():
 		_prologo_acordar.call_deferred()
 		return
@@ -577,28 +578,31 @@ func guiar_missao() -> void:
 		guia.parar()
 		hud.mostrar_aviso("Guia parado")
 		return
-	var obj: String = estado.objetivo()
-	if obj == "":
+	var alvo := _destino_missao()
+	if alvo.is_empty():
 		hud.abrir_menu("missao")
-		return
-	var ok := false
-	if obj == "mirtes" or obj == "guilda":
-		# a missão é aqui dentro: vai até a Anciã Mirtes
-		ok = guia.ir(Vector3(MIRTES_POS.x + 0.6, 0.0, MIRTES_POS.y + 1.3), "Anciã Mirtes")
-		if ok:
-			hud.mostrar_aviso("Indo até: Anciã Mirtes")
-	elif obj == "quadro":
-		ok = guia.ir(Vector3(QUADRO_POS.x, 0.0, QUADRO_POS.y + 0.4), "Quadro de Missões")
-		if ok:
-			hud.mostrar_aviso("Indo até: Quadro de Missões")
+	elif guia.ir(alvo.para, alvo.nome, alvo.get("reto")):
+		hud.mostrar_aviso(alvo.aviso)
 	else:
-		# a missão é lá fora: vai até a porta (e continua na vila)
-		var porta: Array = info["porta"]
-		ok = guia.ir(Vector3(float(porta[0]), 0.0, float(porta[1]) - 1.4), "Saída", Vector3(float(porta[0]), 0.0, float(porta[1]) + 0.2))
-		if ok:
-			hud.mostrar_aviso("Indo para a vila")
-	if not ok:
 		hud.mostrar_aviso("Não achei um caminho daqui")
+
+
+func _destino_missao() -> Dictionary:
+	match estado.objetivo():
+		"":
+			return {}
+		"mirtes", "guilda":
+			return {"para": Vector3(MIRTES_POS.x + 0.6, 0.0, MIRTES_POS.y + 1.3),
+				"ponto": Vector3(MIRTES_POS.x, 0, MIRTES_POS.y),
+				"nome": "Anciã Mirtes", "aviso": "Indo até: Anciã Mirtes"}
+		"quadro":
+			return {"para": Vector3(QUADRO_POS.x, 0, QUADRO_POS.y + 0.4),
+				"ponto": Vector3(QUADRO_POS.x, 0, QUADRO_POS.y),
+				"nome": "Quadro de Missões", "aviso": "Indo até: Quadro de Missões"}
+	var porta: Array = info["porta"]
+	var ponto := Vector3(float(porta[0]), 0, float(porta[1]))
+	return {"para": ponto + Vector3.FORWARD * 1.4, "reto": ponto + Vector3.BACK * 0.2,
+		"ponto": ponto, "nome": "Saída", "aviso": "Indo para a vila"}
 
 
 # ================================================================ PRÓLOGO

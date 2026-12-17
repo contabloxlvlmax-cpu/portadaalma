@@ -1830,3 +1830,7 @@ Testes no Godot 4.8 sem janela com dados isolados passaram em teste_idiomas, tes
 16/12/2026 — Interação pelo teclado
 Em PC > Interagir, E é o padrão. Perfis antigos com E ocupado usam F ou R se disponíveis. O HUD mostra a tecla mapeada e usa a mesma ação do toque para conversa, quadro e coleta. O mouse fica livre no diálogo e no quadro. Ajustes em teclado_mouse, hud, dialogo, arinar, guilda, missoes e idiomas.
 Teste de conversas no Godot 4.8 sem janela com perfil isolado passou pelos cinco moradores da Guilda, coleta com E e remapeamento para F. Houve aviso de recursos ao fechar. Conferir a captura física do mouse na nova exportação para Windows.
+
+17/12/2026 — Guia, distância e movimento
+Na Guilda e em Arinar, o cartão inicia ou cancela o guia. No PC com a câmera presa segure Alt e clique na missão. O HUD marca o destino em metros em linha reta. Ajustes em teclado_mouse e heroi liberam o movimento após toque emulado preso ou escalada interrompida e verificam o espaço de chegada com a cápsula.
+Teste teste_guia_pc.gd no Godot 4.8 sem janela simulou Alt, clique, caminhada, troca de objetivo, parede e escalada interrompida. Falta confirmar a parede do vídeo no Windows.
