@@ -413,6 +413,76 @@ func _atualizar_textos() -> void:
 
 
 # ================================================================ quadro da missão
+var destino_missao: Callable
+var _sinal: Control
+var _metros: Label
+var _ponto_guia: Variant
+var _espera_guia := 0.0
+
+
+func sobre_missao(posicao: Vector2) -> bool:
+	return quadro_missao != null and quadro_missao.is_visible_in_tree() and quadro_missao.get_global_rect().has_point(posicao)
+
+
+func _exibir_destino(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if not destino_missao.is_valid() or not cam or heroi.em_cena or _indo or (menu and menu.visible) or not quadro_missao.is_visible_in_tree():
+		if _sinal:
+			_sinal.hide()
+		_espera_guia = 0.0
+		return
+	# Consulta o destino cinco vezes por segundo. Só a projeção acompanha cada quadro.
+	_espera_guia -= delta
+	if _espera_guia <= 0.0:
+		_espera_guia = 0.2
+		var alvo: Dictionary = destino_missao.call()
+		_ponto_guia = alvo.get("ponto")
+	if _ponto_guia == null:
+		if _sinal:
+			_sinal.hide()
+		return
+	if not _sinal:
+		_sinal = Control.new()
+		_sinal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_sinal)
+		_sinal.draw.connect(func():
+			var ouro := Color("ffcf68")
+			_sinal.draw_circle(Vector2.ZERO, 15, Color("21172cee"))
+			_sinal.draw_arc(Vector2.ZERO, 15, 0, TAU, 24, ouro, 2, true)
+			_sinal.draw_colored_polygon(PackedVector2Array([Vector2(11,0), Vector2(-8,-8), Vector2(-4,0), Vector2(-8,8)]), ouro))
+		_metros = _rotulo("", 19, Color("ffe2a1"), false, 5)
+		_metros.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_metros.size = Vector2(100, 28)
+		_sinal.add_child(_metros)
+	var alvo: Vector3 = _ponto_guia
+	var distancia := heroi.global_position.distance_to(alvo)
+	_sinal.visible = distancia > 2.2
+	if not _sinal.visible:
+		return
+	var centro := get_viewport().get_visible_rect().size * 0.5
+	var limite := centro - Vector2(66, 84)
+	var ponto := alvo + Vector3.UP * 2.6
+	var seta := Vector2.DOWN
+	var deslocamento: Vector2
+	if cam.is_position_behind(ponto):
+		var local := cam.to_local(ponto)
+		deslocamento = Vector2(local.x, maxf(local.z, 0.1)).normalized() * centro.length() * 2
+	else:
+		deslocamento = cam.unproject_position(ponto) - centro
+	var fator := maxf(absf(deslocamento.x) / limite.x, absf(deslocamento.y) / limite.y)
+	if fator > 1.0:
+		seta = deslocamento.normalized()
+		deslocamento /= fator
+	var pos := centro + deslocamento
+	if pos.y < 265 and (pos.x < 450 or pos.x > centro.x * 2 - 285):
+		pos.y = 265
+	_sinal.position = pos
+	_sinal.rotation = seta.angle()
+	_metros.rotation = -_sinal.rotation
+	_metros.position = Vector2(-50, -45).rotated(_metros.rotation)
+	_metros.text = "%d m" % roundi(distancia)
+
+
 func _quadro_missao() -> void:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
@@ -439,6 +509,10 @@ func _quadro_missao() -> void:
 	missao_t2.size = Vector2(305, 26)
 	missao_t2.clip_text = true
 	b.add_child(missao_t2)
+	if teclado.pc and teclado.mouse_camera:
+		var dica := _rotulo("Alt + clique para seguir a missão", 16, MARFIM, false, 4)
+		dica.position = Vector2(8, 72)
+		b.add_child(dica)
 
 
 # ================================================================ minimapa (canto de cima, direita)
@@ -2242,6 +2316,7 @@ func _process(_d: float) -> void:
 		_atualizar_alvo(_d)
 	if estado == null or barra_vida == null:
 		return
+	_exibir_destino(_d)
 	barra_vida.valor = estado.hp / maxf(1.0, float(estado.hp_max))
 	barra_vida.texto = "%d / %d" % [roundi(estado.hp), estado.hp_max]
 	barra_mana.valor = estado.mp / maxf(1.0, float(estado.mp_max))

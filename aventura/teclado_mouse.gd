@@ -56,6 +56,7 @@ var _segurando := {}              # ação -> apertada
 var _andava := false
 var _arrasto_foco := 0.0
 var pc := false
+var _cursor_livre := false
 var _recapturar := false         # o menu soltou o mouse: ao fechar, prende de novo
 
 
@@ -192,6 +193,13 @@ func _em_interacao() -> bool:
 
 
 func _input(ev: InputEvent) -> void:
+	if pc and ev is InputEventKey and ev.keycode == KEY_ALT and not ev.echo:
+		if not ev.pressed:
+			_cursor_livre = false
+		elif capturando == "" and _acao_de(["k", KEY_ALT]) == "":
+			_cursor_livre = true
+			_soltar_mouse()
+			return
 	# Durante a conversa, deixe o cursor livre para escolher uma resposta.
 	if _em_interacao():
 		_soltar_mouse()
@@ -225,6 +233,15 @@ func _input(ev: InputEvent) -> void:
 			_capturar(l)
 			get_viewport().set_input_as_handled()
 			return
+		# Deixa o cartão receber o clique antes de capturar o cursor.
+		if pc and (_cursor_livre or not olhando_com_mouse()) and not _menu_aberto() and not get_tree().paused:
+			if hud and hud.sobre_missao(b.position) and b.button_index == MOUSE_BUTTON_LEFT:
+				get_viewport().set_input_as_handled()
+				if apertado and not hud.heroi.em_cena and not hud._indo:
+					hud.quadro_missao.pressed.emit()
+				return
+			if _cursor_livre:
+				return
 		# no PC, clicar no jogo prende o mouse (para olhar em volta)
 		if pc and mouse_camera and apertado and not olhando_com_mouse() and not _menu_aberto() and not get_tree().paused:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -332,6 +349,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_soltar_mouse()
 		_recapturar = false
+		_cursor_livre = false
 		_segurando.clear()
 
 
@@ -341,20 +359,23 @@ func _process(_delta: float) -> void:
 	var c = hud.controles
 	# botões de toque: no PC ficam escondidos (opção na aba PC)
 	c.visible = botoes_tela
-	c.ignorar_mouse = olhando_com_mouse()
+	c.ignorar_mouse = olhando_com_mouse() or (pc and not botoes_tela)
 	if _menu_aberto() or get_tree().paused or _em_interacao():
 		_segurando.clear()
 		_soltar_mouse()
 		return
 	if capturando != "":
 		return
-	if _recapturar and pc and mouse_camera and not hud._indo:
+	if _recapturar and not _cursor_livre and pc and mouse_camera and not hud._indo:
 		_recapturar = false
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# andar com as teclas (as setas também andam)
 	var v := Vector2(
 		float(_segurando.get("direita", false) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(_segurando.get("esquerda", false) or Input.is_physical_key_pressed(KEY_LEFT)),
 		float(_segurando.get("frente", false) or Input.is_physical_key_pressed(KEY_UP)) - float(_segurando.get("tras", false) or Input.is_physical_key_pressed(KEY_DOWN)))
+	# Um toque emulado pelo mouse pode perder a soltura ao capturar a câmera.
+	if pc and c.joy_id != -1 and (not botoes_tela or v != Vector2.ZERO):
+		c.soltar_tudo()
 	if c.joy_id == -1 and c.joystick_livre():
 		if v != Vector2.ZERO:
 			c.heroi.entrada = v.limit_length(1.0)
