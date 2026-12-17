@@ -38,7 +38,7 @@ var fonte_texto: Font
 var _tw_aviso: Tween
 var _tw_letreiro: Tween
 var destinos: Array = []     # [[texto, cena, icone], ...] na aba Opções
-var ao_tocar_missao: Callable   # se a cena tiver guia: tocar no quadro da missão leva o herói até o objetivo
+var ao_tocar_missao: Callable   # ação opcional do guia de missão
 var marcas_mapa: Array = []  # [[texto, x, z], ...] nomes no mapa grande
 var barra_vida: Control
 var barra_mana: Control
@@ -427,6 +427,8 @@ func sobre_missao(posicao: Vector2) -> bool:
 func _exibir_destino(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if not destino_missao.is_valid() or not cam or heroi.em_cena or _indo or (menu and menu.visible) or not quadro_missao.is_visible_in_tree():
+		if minimapa:
+			minimapa.objetivo = null
 		if _sinal:
 			_sinal.hide()
 		_espera_guia = 0.0
@@ -437,6 +439,8 @@ func _exibir_destino(delta: float) -> void:
 		_espera_guia = 0.2
 		var alvo: Dictionary = destino_missao.call()
 		_ponto_guia = alvo.get("ponto")
+		if minimapa:
+			minimapa.objetivo = _ponto_guia
 	if _ponto_guia == null:
 		if _sinal:
 			_sinal.hide()
@@ -491,7 +495,11 @@ func _quadro_missao() -> void:
 	b.add_theme_stylebox_override("pressed", _estilo(Color(1.2, 1.1, 0.95), 10))
 	b.position = Vector2(14, 150)
 	b.size = Vector2(380, 70)
-	b.pressed.connect(func(): ao_tocar_missao.call() if ao_tocar_missao.is_valid() else abrir_menu("missao"))
+	b.pressed.connect(func():
+		if teclado.pc and ao_tocar_missao.is_valid():
+			ao_tocar_missao.call()
+		else:
+			abrir_menu("missao"))
 	add_child(b)
 	quadro_missao = b
 	var ic := _img("icone_missao")
@@ -525,6 +533,7 @@ class Minimapa extends Control:
 	var raio_mundo := 26.0      # metros mostrados do centro até a borda
 	var origem := -40.0
 	var tam := 200.0
+	var objetivo: Variant
 	var pontos: Array = []      # [Vector2 mundo, Color]
 
 	func _process(_d: float) -> void:
@@ -557,6 +566,15 @@ class Minimapa extends Control:
 			if rel2.length() < r - 6:
 				draw_circle(c + rel2, 5.0, Color(0.1, 0.02, 0.02))
 				draw_circle(c + rel2, 3.6, Color(0.95, 0.22, 0.18))
+		if objetivo != null:
+			# O losango para na borda quando o objetivo fica fora do mapa.
+			var rumo_obj := (Vector2(objetivo.x, objetivo.z) - hp).rotated(ang) * k
+			var pos := c + rumo_obj.limit_length(r - 11.0)
+			draw_set_transform(pos, PI / 4.0, Vector2.ONE)
+			draw_rect(Rect2(-7, -7, 14, 14), Color("35200f"))
+			draw_rect(Rect2(-5, -5, 10, 10), Color("ffda63"))
+			draw_rect(Rect2(-2, -2, 4, 4), Color("50321a"))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_texture_rect(aro, Rect2(Vector2.ZERO, size), false)
 		var rumo: float = heroi.rumo
 		draw_set_transform(c, -(rumo - ang) + PI, Vector2.ONE)
@@ -1620,6 +1638,12 @@ func _aba_missao() -> void:
 	lugar.add_child(im)
 	lugar.add_child(_rotulo(str(m.get("local", "")), 22, OURO, false, 0))
 	v.add_child(lugar)
+	if ao_tocar_missao.is_valid() and not teclado.pc:
+		var ir := _botao_texto("Caminhada automática", "icone_continuar", func():
+			fechar_menu()
+			ao_tocar_missao.call(), 54)
+		ir.name = "Caminhada"
+		lugar.add_child(ir)
 	var t := _rotulo(str(m.get("texto", "")), 24, MARFIM, false, 0)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.custom_minimum_size = Vector2(1000, 0)
@@ -2220,7 +2244,12 @@ func _criar_cortina() -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.visible = false
 	cortina.add_child(l)
-	_aquecer()
+	if lugar_id != "" and Engine.get_meta("porta_rapida", "") == lugar_id:
+		Engine.remove_meta("porta_rapida")
+		# Na porta basta revelar a visão de chegada, sem a volta completa da câmera.
+		create_tween().tween_property(cortina, "color:a", 0.0, 0.23)
+	else:
+		_aquecer()
 
 
 # 13/12: a cena nova só abre quando está rodando liso. Enquanto a cortina está fechada, a câmera dá uma volta
@@ -2237,6 +2266,8 @@ func _aquecer() -> void:
 	var giro := 0.0
 	while true:
 		await get_tree().process_frame
+		if not is_inside_tree() or _indo:
+			return
 		var agora := Time.get_ticks_msec()
 		var dt := agora - ultimo
 		ultimo = agora
@@ -2269,16 +2300,31 @@ func ir_para(cena: String) -> void:
 	controles.soltar_tudo()
 	controles.process_mode = Node.PROCESS_MODE_DISABLED
 	cortina.mouse_filter = Control.MOUSE_FILTER_STOP
+	var porta := ""
+	if lugar_id == "guilda" and cena == "res://aventura/arinar.tscn":
+		porta = "arinar"
+	elif lugar_id == "arinar" and cena == "res://aventura/guilda.tscn":
+		porta = "guilda"
+	var duracao := 0.18 if porta != "" else 0.35
 	var tw := create_tween()
-	tw.tween_property(cortina, "color:a", 1.0, 0.35)
+	tw.tween_property(cortina, "color:a", 1.0, duracao)
 	# a música do lugar some junto com a tela
 	for m in get_tree().get_nodes_in_group("musica_cena"):
-		tw.parallel().tween_property(m, "volume_db", -40.0, 0.35)
+		tw.parallel().tween_property(m, "volume_db", -40.0, duracao)
 	for a in get_tree().get_nodes_in_group("ambiente_cena"):
-		a.calar(0.35)
-	tw.tween_callback(func(): cortina.get_node("texto").visible = true)
-	tw.tween_interval(0.05)
-	tw.tween_callback(func(): get_tree().change_scene_to_file(cena))
+		a.calar(duracao)
+	if porta == "":
+		tw.tween_callback(func(): cortina.get_node("texto").visible = true)
+		tw.tween_interval(0.05)
+	tw.tween_callback(func():
+		if porta != "":
+			Engine.set_meta("porta_rapida", porta)
+		if get_tree().change_scene_to_file(cena) != OK:
+			Engine.remove_meta("porta_rapida")
+			_indo = false
+			controles.process_mode = Node.PROCESS_MODE_PAUSABLE
+			cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cortina.color.a = 0.0)
 
 
 # ================================================================ atualização

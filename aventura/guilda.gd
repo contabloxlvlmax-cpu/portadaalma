@@ -687,7 +687,7 @@ func _prologo_acordar() -> void:
 	estado.marcos["acordou"] = true
 	estado.salvar()
 	hud.faixa_grande("Atrasado de Novo", "Desça do mezanino e fale com a Anciã Mirtes", "")
-	get_tree().create_timer(3.6).timeout.connect(func(): hud.mostrar_aviso("Dica: toque no quadro da missão (canto de cima) e o herói vai sozinho"))
+	get_tree().create_timer(3.6).timeout.connect(func(): hud.mostrar_aviso("Dica: siga o losango dourado no minimapa até o objetivo"))
 
 
 # conversa com a Mirtes: depende de em que parte do prólogo o herói está

@@ -35,3 +35,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Clareira e revisão de idiomas | inicio.gd e catálogo | em revisão |
 | Codex | Interação no PC | teclado, HUD e teste | feito |
 | Codex | Guia no PC e distância | teclado, HUD, Arinar e Guilda | feito |
+| Codex | Controles e desempenho em Arinar | câmera, controles, herói, guia, iluminação e portas | PR aberto |

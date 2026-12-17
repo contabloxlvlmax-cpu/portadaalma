@@ -1834,3 +1834,9 @@ Teste de conversas no Godot 4.8 sem janela com perfil isolado passou pelos cinco
 17/12/2026 — Guia, distância e movimento
 Na Guilda e em Arinar, o cartão inicia ou cancela o guia. No PC com a câmera presa segure Alt e clique na missão. O HUD marca o destino em metros em linha reta. Ajustes em teclado_mouse e heroi liberam o movimento após toque emulado preso ou escalada interrompida e verificam o espaço de chegada com a cápsula.
 Teste teste_guia_pc.gd no Godot 4.8 sem janela simulou Alt, clique, caminhada, troca de objetivo, parede e escalada interrompida. Falta confirmar a parede do vídeo no Windows.
+
+17/12/2026 — Controles e desempenho em Arinar
+Em controles.gd e heroi.gd, o toque interrompido libera a câmera, o foco sem alvo não gira a visão e rolar não enfileira outro giro.
+No celular, tocar no cartão abre a missão e a caminhada fica em botão separado. O clique no PC continua e o minimapa ganha um losango. Ajustes em hud.gd, guilda.gd e data/idiomas.json.
+Entre a Guilda e Arinar, o HUD usa uma transição curta sem esperar a volta da câmera. A cena ainda é montada na passagem. Em arinar.gd e dia_noite.gd, luzes, fumaça e sombras têm alcance limitado.
+Testar com teste_pinca.gd e teste_controles_arinar.gd (perfil vazio). No Android, comparar dia e noite na mesma câmera, atravessar a porta nos dois sentidos e testar a pinça depois de trocar de aplicativo.
