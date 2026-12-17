@@ -63,7 +63,20 @@ func executar() -> void:
 	toque(3, 1150)
 	toque(3, 1150, false)
 	conferir(controles.cam_id == 5 and controles.pinca_id == -1, "Soltar segundo dedo")
+	# Perda da soltura seguida da reutilização do mesmo dedo.
+	toque(5, 1100)
+	var angulo: float = camera.yaw
+	mover(5, 1120)
+	conferir(controles.pinca_id == -1 and camera.yaw != angulo, "Giro após toque interrompido")
+	angulo = camera.yaw
+	controles._apertar("camera")
+	conferir(camera.yaw == angulo and h.foco == null, "Foco sem alvo mudou a câmera")
 	toque(6, 1200)
+	controles.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	conferir(controles.pinca_id == -1 and controles.cam_id == -1, "Perda de foco")
+	toque(0, 1200)
+	mover(0, 1240)
+	conferir(camera.yaw != angulo, "Giro após voltar ao jogo")
 	controles.soltar_tudo()
 	conferir(controles.pinca_id == -1 and controles.cam_id == -1 and controles.joy_id == -1, "Pausa")
 	camera.ajustar_zoom(3.0)
