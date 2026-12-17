@@ -89,6 +89,13 @@ var lotes_capim: Array[MultiMeshInstance3D] = []
 var _passo_anterior := Vector3.INF
 
 func ajustar_paisagem(n: int) -> void:
+	if ciclo:
+		ciclo.alcance_luz = [32.0, 22.0, 14.0][n]
+		for luz in ciclo.luzes:
+			luz.distance_fade_begin = ciclo.alcance_luz * 0.65
+			luz.distance_fade_length = ciclo.alcance_luz * 0.35
+	# Mantém o detalhe próximo e reduz o custo das sombras distantes.
+	sol.directional_shadow_max_distance = [32.0, 24.0, 18.0][n]
 	var on: bool = preload("res://aventura/graficos.gd").shaders()
 	if brisa:
 		brisa.qualidade(n if on else 2)
