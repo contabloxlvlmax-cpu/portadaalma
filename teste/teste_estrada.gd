@@ -131,7 +131,18 @@ func _testar_esqueletos() -> void:
 	for inimigo in grupo:
 		inimigo.receber_dano(5000, jogador, 2)
 		_checar(not inimigo.vivo(), "derrota", inimigo.nome)
-	await _esperar(3.0)
+	await _esperar(0.8)
+	var cristais := area.get_children().filter(func(n): return n.get_script() == preload("res://aventura/cristal_corrupcao.gd"))
+	_checar(cristais.size() == 1, "um cristal só do chefe", cristais.size())
+	if cristais.size() == 1:
+		var cristal = cristais[0]
+		_checar(cristal.legenda.is_visible_in_tree() and cristal.legenda.text == tr("Thalion: Ué, mas o que é isso?"), "fala do Thalion", cristal.legenda.text)
+		await _foto("cristal")
+		await _esperar(2.5)
+		_checar(cristal.absorvido and not cristal.visible and not jogador.em_cena, "absorção sem travar", cristal.absorvido)
+		_checar(cristal.legenda.is_visible_in_tree() and cristal.legenda.text == tr("Você absorveu a Corrupção Pura."), "aviso da absorção", cristal.legenda.text)
+		await _esperar(2.4)
+		_checar(not is_instance_valid(cristal), "cristal removido", area.name)
 
 func _testar_abissal(chefe, h, grupo: Array) -> void:
 	for inimigo in grupo:
