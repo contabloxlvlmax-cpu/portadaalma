@@ -3302,5 +3302,9 @@
  "Como conectar:\n1. Ligue o controle no modo de parear:\n   Xbox: segure o botão de parear (em cima)\n   PS4/PS5: segure Share/Create + o botão PS\n   8BitDo e outros: veja o manual (quase sempre Start + Y ou X)\n2. No Bluetooth do celular, toque em \"Parear novo dispositivo\"\n   e escolha o controle.\n3. Volte para o jogo: ele aparece aqui sozinho.": [
   "How to connect\n1. Put your controller in pairing mode.\n   Xbox: hold the pairing button on top.\n   PS4/PS5: hold Share/Create and PS.\n   For 8BitDo and others check the manual.\n2. In Bluetooth settings, tap Pair new device and select your controller.\n3. Return here to see it.",
   "Cómo conectar\n1. Pon el mando en modo de emparejamiento.\n   Xbox: mantén pulsado el botón superior de emparejamiento.\n   PS4/PS5: mantén Share/Create y PS.\n   Para 8BitDo y otros consulta el manual.\n2. En Bluetooth, pulsa Vincular nuevo dispositivo y elige el mando.\n3. Vuelve al juego para verlo."
+ ],
+ "Interagir": [
+  "Interact",
+  "Interactuar"
  ]
 }

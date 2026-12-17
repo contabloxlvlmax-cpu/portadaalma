@@ -1919,7 +1919,7 @@ func _conversas(h: Vector3) -> void:
 	if missoes.quer_falar(perto):
 		hud.mostrar_interacao(tr("Falar com ") + tr(curto), func(): missoes.conversar_com(perto))
 	else:
-		hud.mostrar_interacao("Falar", func():
+		hud.mostrar_interacao(tr("Falar com ") + tr(curto) if hud.teclado.pc else "Falar", func():
 			missoes.ocupado = true
 			missoes._encarar(npcs[perto])
 			if perto in LOJAS:

@@ -222,7 +222,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if not ativo:
 		return
 	var vai := false
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		vai = true
 	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_A and not _esperando_opcao:
 		vai = true
