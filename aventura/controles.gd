@@ -4,7 +4,7 @@ extends Control
 #   metade esquerda  -> joystick (aparece onde o dedo encosta; parado, fica no canto)
 #   metade direita   -> arrastar gira a câmera
 #   botões redondos  -> ATACAR (grande), PULAR, ROLAR, ESCUDO (segurar = defender), APARAR;
-#                       FOCAR (mira o inimigo; sem inimigo perto, volta a câmera) junto dos botões de luta; no alto: menu (só existe o Guerreiro, não troca de herói)
+#                       FOCAR (mira ou solta o inimigo) junto dos botões de luta; no alto: menu (só existe o Guerreiro, não troca de herói)
 #   focado num inimigo, arrastar o dedo para o lado troca de alvo
 # Os botões de habilidade (que virão depois) têm lugar reservado em volta do ATACAR (VAGAS_HABILIDADE).
 
@@ -97,6 +97,28 @@ func _botao_em(p: Vector2) -> String:
 	return ""
 
 
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_APPLICATION_FOCUS_OUT or aviso == NOTIFICATION_APPLICATION_PAUSED or aviso == NOTIFICATION_PAUSED:
+		soltar_tudo()
+
+
+func _soltar_dedo(id: int) -> void:
+	if id == joy_id:
+		joy_id = -1
+		heroi.entrada = Vector2.ZERO
+	elif id == cam_id:
+		# Continua o giro com o dedo que restou, sem saltar.
+		cam_id = pinca_id
+		cam_ultimo = pinca_ultimo
+		pinca_id = -1
+		_arrasto_foco = 0.0
+	elif id == pinca_id:
+		pinca_id = -1
+	if botao_id.get(id, "") == "defender":
+		heroi.defender(false)
+	botao_id.erase(id)
+
+
 func _input(ev: InputEvent) -> void:
 	if get_tree().paused:
 		return
@@ -105,6 +127,8 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		var t := ev as InputEventScreenTouch
 		if t.pressed and not t.canceled:
+			# O Android pode reutilizar o índice se a soltura anterior se perdeu.
+			_soltar_dedo(t.index)
 			var nome := _botao_em(t.position)
 			if nome != "":
 				botao_id[t.index] = nome
@@ -121,20 +145,7 @@ func _input(ev: InputEvent) -> void:
 				pinca_ultimo = t.position
 				_arrasto_foco = 0.0
 		else:
-			if t.index == joy_id:
-				joy_id = -1
-				heroi.entrada = Vector2.ZERO
-			elif t.index == cam_id:
-				# Continua o giro com o dedo que restou, sem saltar.
-				cam_id = pinca_id
-				cam_ultimo = pinca_ultimo
-				pinca_id = -1
-				_arrasto_foco = 0.0
-			elif t.index == pinca_id:
-				pinca_id = -1
-			if botao_id.get(t.index, "") == "defender":
-				heroi.defender(false)
-			botao_id.erase(t.index)
+			_soltar_dedo(t.index)
 		queue_redraw()
 	elif ev is InputEventScreenDrag:
 		var d := ev as InputEventScreenDrag
@@ -189,11 +200,7 @@ func _apertar(nome: String) -> void:
 		"rolar":
 			heroi.rolar()
 		"camera":
-			# foca no inimigo mais perto na frente; já focado, solta; sem inimigo, a câmera volta para trás
-			if heroi.foco != null:
-				heroi.focar()
-			elif not heroi.focar():
-				camera.atras_do_heroi()
+			heroi.focar()
 		"defender":
 			heroi.defender(true)
 		"aparar":
