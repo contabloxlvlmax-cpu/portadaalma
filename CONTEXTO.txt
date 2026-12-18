@@ -1834,3 +1834,22 @@ Teste de conversas no Godot 4.8 sem janela com perfil isolado passou pelos cinco
 17/12/2026 — Guia, distância e movimento
 Na Guilda e em Arinar, o cartão inicia ou cancela o guia. No PC com a câmera presa segure Alt e clique na missão. O HUD marca o destino em metros em linha reta. Ajustes em teclado_mouse e heroi liberam o movimento após toque emulado preso ou escalada interrompida e verificam o espaço de chegada com a cápsula.
 Teste teste_guia_pc.gd no Godot 4.8 sem janela simulou Alt, clique, caminhada, troca de objetivo, parede e escalada interrompida. Falta confirmar a parede do vídeo no Windows.
+
+17/12/2026 — OTIMIZAÇÃO DE EMERGÊNCIA (Claude; o jogo travava em celular mediano)
+Medido com teste/_perf.gd (CENA=res://... MISSAO=fim POS="x,z;x,z" OFF=sombra,grama,... FOTO=prefixo) no Vulkan
+(software, serve de comparação) e teste/_perf_cpu.gd (peso de cada script, sem tela). Na praça de Arinar:
+quadro 362 -> 271 ms e na saída leste 274 -> 164 ms; memória de vídeo 378 -> 245 MB (no celular ainda menos: mapa de sombra 2048).
+O que mudou:
+1) TEXTURAS 3D: os .import das texturas de aventura/modelos/*/tex, aventura/texturas, modelos/ (jpg/png) agora vão no git
+   (.gitignore com exceções) com "VRAM comprimida" + mipmaps. Antes o celular gerava cada uma sem compressão e sem mipmaps.
+   Máscaras e mapas (*_mascara, *_mapa) continuam sem compressão (o código lê os pixels da máscara).
+   Textura 3D NOVA: copie o .import de uma vizinha ou rode python3 ferramentas/comprimir_texturas.py (está descrito aqui: compress/mode=2,
+   mipmaps/generate=true, detect_3d/compress_to=0).
+2) graficos.gd: Médio (padrão) = 3D a 75%, sem MSAA, sombra do sol em 1 camada até 24 m, sem glow; Leve = 60%, sem sombra,
+   metade da grama, plantas sem sombra. ALCANCE [1, 0.8, 0.62] multiplica a distância de árvores/arbustos/flores.
+   Alto continua como era (100%, MSAA 2x, 2 camadas de sombra, glow).
+3) project.godot: mapa de sombra do sol 2048 no celular (era 4096).
+4) arinar.gd: grama some mais cedo no Médio/Leve; partículas (fumaça, fonte, fogo) a mais de 60 m param de ser calculadas.
+5) javali.gd e inimigo.gd: a mais de 85 m do herói ficam parados (sem física).
+teste_prologo.gd: os botões agora mostram a tecla ("[E] Falar com ..."): o teste aceita isso.
+Testes no Godot 4.8 (o do celular): teste_inicio_abertura, teste_estrada, teste_luta OK.

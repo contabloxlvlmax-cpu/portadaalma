@@ -2,6 +2,16 @@
 *.tmp
 __pycache__/
 *.import
+# 17/12/2026: texturas 3D vão com o .import (comprimidas para a placa de vídeo + mipmaps). Sem isso o celular
+# gerava cada uma sem compressão e sem mipmaps (memória de vídeo 378 MB, muito lento em celular mediano).
+!aventura/modelos/*/tex/*.import
+!aventura/texturas/*.import
+!modelos/herois/*.png.import
+!modelos/herois/*.jpg.import
+!modelos/moradores/*.png.import
+!modelos/moradores/*.jpg.import
+!modelos/*.jpg.import
+!modelos/*.png.import
 *.uid
 ferramentas/mundo/texturas/_*
 modelos/vitrine*

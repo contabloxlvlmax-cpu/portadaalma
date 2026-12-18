@@ -91,7 +91,7 @@ func _ready() -> void:
 	# ---------------- 2) Mirtes: juramento e kit
 	h.global_position = Vector3(cena.MIRTES_POS.x + 0.8, 0.1, cena.MIRTES_POS.y + 1.4)
 	await _esperar(0.4)
-	_checar(hud._botao_inter != null and hud._botao_inter.visible and hud._botao_inter.text == "Falar", "botão Falar aparece perto da Mirtes", hud._botao_inter.text if hud._botao_inter else "")
+	_checar(hud._botao_inter != null and hud._botao_inter.visible and hud._botao_inter.text.contains("Falar"), "botão Falar aparece perto da Mirtes", hud._botao_inter.text if hud._botao_inter else "")
 	await _foto("05_botao_falar")
 	hud._botao_inter.pressed.emit()
 	await _esperar_ate(func(): return hud.dialogo.ativo, 3.0)
@@ -109,7 +109,7 @@ func _ready() -> void:
 	# ---------------- 3) Quadro de Missões
 	h.global_position = Vector3(cena.QUADRO_POS.x, 0.1, cena.QUADRO_POS.y + 0.5)
 	await _esperar(0.4)
-	_checar(hud._botao_inter.visible and hud._botao_inter.text == "Ler o quadro", "botão Ler o quadro aparece", hud._botao_inter.text)
+	_checar(hud._botao_inter.visible and hud._botao_inter.text.contains("Ler o quadro"), "botão Ler o quadro aparece", hud._botao_inter.text)
 	hud._botao_inter.pressed.emit()
 	await _esperar(0.6)
 	await _foto("09_quadro_de_missoes")

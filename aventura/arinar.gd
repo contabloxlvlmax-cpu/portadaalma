@@ -93,12 +93,12 @@ func ajustar_paisagem(n: int) -> void:
 	if brisa:
 		brisa.qualidade(n if on else 2)
 	if grama_viva:
-		var fim: float = [48.0,42.0,32.0][n]
-		grama_viva.set_shader_parameter("sumir_inicio", [34.0,30.0,22.0][n])
+		var fim: float = [48.0,36.0,26.0][n]
+		grama_viva.set_shader_parameter("sumir_inicio", [34.0,25.0,17.0][n])
 		grama_viva.set_shader_parameter("sumir_fim", fim)
 		for lote in lotes_capim:
 			lote.visibility_range_end = fim + 3.0
-	env.glow_enabled = n != 2 and on
+	env.glow_enabled = n == 0 and on      # 17/12: brilho (glow) só no Alto: no celular são várias passadas de desfoque
 	sol.shadow_blur = 1.25 if n == 0 else 1.15
 	# shaders desligados: névoa e cor como eram antes da revisão de Arinar (14/12)
 	env.fog_depth_begin = 19.0 if on else 40.0
@@ -1112,6 +1112,11 @@ func _buffer(itens: Array, com_cor: bool) -> PackedFloat32Array:
 
 
 func _espalhar(mesh: Mesh, lista: Array, alcance: float, sombra := true) -> void:
+	# 17/12: distância de desenho conforme os gráficos (Médio 80%, Leve 62%); no Leve as plantas não fazem sombra
+	var gq: int = preload("res://aventura/graficos.gd").nivel()
+	alcance *= preload("res://aventura/graficos.gd").ALCANCE[gq]
+	if gq == 2:
+		sombra = false
 	# separa por pedaços do mapa: o celular só desenha os pedaços que aparecem na tela
 	var grupos := {}
 	for t in lista:
@@ -1196,8 +1201,8 @@ func _grama() -> void:
 	m.set_shader_parameter("ruido", ruido_tex)
 	# 13/12: a grama surgia a 18-27 m (via ela "brotando" perto do herói). Agora bem mais longe, conforme os gráficos.
 	var gq: int = preload("res://aventura/graficos.gd").nivel()
-	var g_ini: float = [34.0, 30.0, 22.0][gq]
-	var g_fim: float = [48.0, 42.0, 32.0][gq]
+	var g_ini: float = [34.0, 25.0, 17.0][gq]
+	var g_fim: float = [48.0, 36.0, 26.0][gq]
 	m.set_shader_parameter("sumir_inicio", g_ini)
 	m.set_shader_parameter("sumir_fim", g_fim)
 	mesh.surface_set_material(0, m)
@@ -1326,8 +1331,23 @@ func _instalar(mesh: Mesh, grupos: Dictionary, alcance: float, com_cor: bool, so
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = com_cor
 		mm.mesh = mesh
-		mm.instance_count = int(grupos[k][0])
-		mm.buffer = grupos[k][1]
+		var qtd := int(grupos[k][0])
+		var buf: PackedFloat32Array = grupos[k][1]
+		if preload("res://aventura/graficos.gd").nivel() == 2 and qtd > 8:
+			# 17/12: Leve = metade dos tufos (pula um sim, um não)
+			var tam := 16 if com_cor else 12
+			var novo := PackedFloat32Array()
+			novo.resize((qtd + 1) / 2 * tam)
+			var j := 0
+			for i in range(0, qtd, 2):
+				for c in tam:
+					novo[j * tam + c] = buf[i * tam + c]
+				j += 1
+			qtd = j
+			novo.resize(qtd * tam)
+			buf = novo
+		mm.instance_count = qtd
+		mm.buffer = buf
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		if not com_cor:
@@ -1606,7 +1626,38 @@ func _achar_porta_guilda() -> void:
 	add_child(placa)
 
 
+# 17/12: partículas longe do herói (fumaça das chaminés, fonte, fogos...) param de ser calculadas e somem.
+# CPUParticles roda no processador do celular todo quadro, mesmo longe e escondida na névoa.
+var _t_parts := 0.0
+var _lista_parts: Array = []
+var _n_parts := 0
+
+func _particulas_perto(delta: float) -> void:
+	_t_parts -= delta
+	if _t_parts > 0.0 or heroi == null:
+		return
+	_t_parts = 0.5
+	_n_parts -= 1
+	if _n_parts <= 0:
+		_n_parts = 10          # procura partículas novas a cada 5 s (as do prólogo nascem e somem)
+		_lista_parts = find_children("*", "CPUParticles3D", true, false)
+	var h := heroi.global_position
+	for p in _lista_parts:
+		if not is_instance_valid(p):
+			continue
+		var cp := p as CPUParticles3D
+		if cp.visibility_range_end == 0.0:
+			cp.visibility_range_end = 62.0
+		var perto := cp.global_position.distance_squared_to(h) < 3600.0     # 60 m
+		if heroi.is_ancestor_of(cp):
+			perto = true
+		var modo := Node.PROCESS_MODE_INHERIT if perto else Node.PROCESS_MODE_DISABLED
+		if cp.process_mode != modo:
+			cp.process_mode = modo
+
+
 func _process(delta: float) -> void:
+	_particulas_perto(delta)
 	if brisa and ciclo:
 		brisa.atualizar(ciclo.noite_fator())
 	if grama_viva and heroi and heroi.global_position.distance_squared_to(_passo_anterior) > 0.0025:

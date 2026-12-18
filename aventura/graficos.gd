@@ -1,12 +1,17 @@
 extends RefCounted
 # Soulgate Aventura — QUALIDADE GRÁFICA (Menu > Opções > "Gráficos"). Salvo em user://config.cfg [geral] graficos.
-#   0 Alto : 3D na resolução cheia da tela, sombras, MSAA 2x
-#   1 Médio: 3D a 80% da tela (padrão; alivia muito a placa do celular), sombras, MSAA 2x
-#   2 Leve : 3D a 67%, sem sombra do sol, sem MSAA
+#   0 Alto : 3D na resolução cheia da tela, sombras em 2 camadas, MSAA 2x, brilho (glow), plantas longe
+#   1 Médio: (padrão) 3D a 75%, sombra em 1 camada só perto do herói, sem MSAA, sem brilho, plantas mais perto
+#   2 Leve : 3D a 60%, sem sombra do sol, sem MSAA, sem brilho, plantas bem perto e menos grama
+# 17/12/2026 (otimização de emergência: o jogo estava travando em celular mediano): Médio e Leve ficaram bem mais leves.
 # Chamado pelo hud.gd ao abrir cada cena (Arinar, Guilda, Salão) e ao trocar no menu.
 
 const NOMES := ["Alto", "Médio", "Leve"]
-const ESCALA := [1.0, 0.8, 0.67]
+const ESCALA := [1.0, 0.75, 0.6]
+# quanto das distâncias de desenho de árvores, arbustos, flores e grama fica em cada nível
+const ALCANCE := [1.0, 0.8, 0.62]
+# sombra do sol: distância máxima (m) por nível (Leve não tem sombra)
+const SOMBRA_DIST := [32.0, 24.0, 0.0]
 
 
 static func nivel() -> int:
@@ -122,7 +127,7 @@ static func aplicar(arvore: SceneTree) -> void:
 	var vp := arvore.root
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = ESCALA[n]
-	vp.msaa_3d = Viewport.MSAA_DISABLED if n == 2 else Viewport.MSAA_2X
+	vp.msaa_3d = Viewport.MSAA_2X if n == 0 else Viewport.MSAA_DISABLED   # MSAA com folhas recortadas pesa muito no celular
 	var cena := arvore.current_scene
 	if cena == null:
 		return
@@ -130,4 +135,15 @@ static func aplicar(arvore: SceneTree) -> void:
 		cena.call("ajustar_paisagem", n)
 	_aplicar_shaders(cena)
 	for l in cena.find_children("*", "DirectionalLight3D", true, false):
-		(l as DirectionalLight3D).shadow_enabled = n < 2
+		var dl := l as DirectionalLight3D
+		if not dl.has_meta("modo_sombra0"):
+			dl.set_meta("modo_sombra0", dl.directional_shadow_mode)
+			dl.set_meta("dist_sombra0", dl.directional_shadow_max_distance)
+		dl.shadow_enabled = n < 2
+		if n == 1:
+			# Médio: uma camada só (a cena é desenhada 1x para a sombra em vez de 2x), perto do herói
+			dl.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			dl.directional_shadow_max_distance = minf(float(dl.get_meta("dist_sombra0")), SOMBRA_DIST[1])
+		else:
+			dl.directional_shadow_mode = dl.get_meta("modo_sombra0")
+			dl.directional_shadow_max_distance = dl.get_meta("dist_sombra0")

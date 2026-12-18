@@ -58,3 +58,6 @@ A história do jogo está em `LORE.md`. Leia antes de escrever falas, missões o
 
 ## Fotos de teste
 Tire fotos com `--rendering-driver vulkan` (igual ao celular). No `opengl3` o chão sai quase branco, mas é só no teste.
+
+## Texturas 3D (17/12/2026)
+Os `.import` das texturas 3D vão no git (VRAM comprimida + mipmaps). Textura 3D nova: copie o `.import` de uma textura vizinha (troque só os caminhos) ou use compress/mode=2, mipmaps/generate=true, detect_3d/compress_to=0. Sem isso o celular fica lento.

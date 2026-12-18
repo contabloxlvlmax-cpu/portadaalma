@@ -283,6 +283,9 @@ func _physics_process(delta: float) -> void:
 	if heroi == null or not is_instance_valid(heroi):
 		var hs := get_tree().get_nodes_in_group("heroi")
 		heroi = hs[0] if not hs.is_empty() else null
+	# 17/12: longe do herói (mais de 85 m, já sumido na névoa) fica parado: não gasta física no celular
+	if heroi != null and global_position.distance_squared_to(heroi.global_position) > 7225.0:
+		return
 	var quer := Vector3.ZERO
 	var d_heroi := 99.0
 	var para_heroi := Vector3.ZERO

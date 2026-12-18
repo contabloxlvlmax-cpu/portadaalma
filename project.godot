@@ -40,5 +40,7 @@ common/max_physics_steps_per_frame=3
 renderer/rendering_method="mobile"
 ; Filtro mais leve acima das sombras duras, sem aumentar o mapa de sombras.
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+; 17/12: mapa de sombra do sol menor no celular (4096 -> 2048: 4x menos memória e desenho)
+lights_and_shadows/directional_shadow/size.mobile=2048
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1

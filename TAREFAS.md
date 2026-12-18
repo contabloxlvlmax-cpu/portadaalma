@@ -35,3 +35,4 @@ Estados: `fazendo`, `PR aberto`, `feito`. Não pegue uma tarefa ou arquivos que 
 | Codex | Clareira e revisão de idiomas | inicio.gd e catálogo | em revisão |
 | Codex | Interação no PC | teclado, HUD e teste | feito |
 | Codex | Guia no PC e distância | teclado, HUD, Arinar e Guilda | feito |
+| Claude | Otimização de emergência (texturas comprimidas, gráficos Médio/Leve mais leves, partículas e inimigos longe) | `aventura/graficos.gd`, `aventura/arinar.gd`, `project.godot`, `.gitignore`, `.import` das texturas 3D | feito |
