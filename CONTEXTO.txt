@@ -1855,3 +1855,4 @@ teste_prologo.gd: os botões agora mostram a tecla ("[E] Falar com ..."): o test
 Testes no Godot 4.8 (o do celular): teste_inicio_abertura, teste_estrada, teste_luta OK.
 17/12/2026 — chão mais leve: shaders/terreno.gdshader só lê as texturas da calçada, do mosaico da praça e da rocha onde elas
 aparecem (if p > 0 / if rocha > 0 / if disco > 0). Mesmo visual; quadro 271 -> 254 ms (praça) no teste.
+17/12/2026 — limite de 60 quadros por segundo (project.godot run/max_fps=60; a capa usa 30 e volta para 60).

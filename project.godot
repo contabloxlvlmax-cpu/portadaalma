@@ -11,6 +11,8 @@ config/custom_user_dir_name="godot/app_userdata/Soulgate Aventura"
 run/main_scene="res://aventura/inicio.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
+; 17/12: no máximo 60 quadros (celular de 90/120 Hz esquentava e caía de velocidade)
+run/max_fps=60
 
 [autoload]
 Idiomas="*res://aventura/idiomas.gd"
