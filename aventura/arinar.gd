@@ -1656,8 +1656,41 @@ func _particulas_perto(delta: float) -> void:
 			cp.process_mode = modo
 
 
+# 18/12: parede invisível. O mapa tem montanhas até a borda e a borda é vazia: o herói não passa do pé das
+# montanhas (borda "quadrada arredondada", igual à do relevo). LIMITE_LIVRE = retângulos onde pode ir além
+# (estradas que levam a outro lugar, como a saída leste).
+var LIMITE_CENTRO := Vector2(50, 50)
+var LIMITE_RAIO := 145.0
+var LIMITE_LIVRE: Array = [Rect2(140, 68, 95, 34)]      # estrada do leste até a saída (x 222)
+
+func _dist_limite(x: float, z: float) -> float:
+	var ex := absf(x - LIMITE_CENTRO.x) / LIMITE_RAIO
+	var ez := absf(z - LIMITE_CENTRO.y) / LIMITE_RAIO
+	return pow(pow(ex, 6.0) + pow(ez, 6.0), 1.0 / 6.0) * LIMITE_RAIO
+
+func _parede_invisivel() -> void:
+	if heroi == null or cinema:
+		return
+	var p := heroi.global_position
+	var d := _dist_limite(p.x, p.z)
+	if d <= LIMITE_RAIO:
+		return
+	for r in LIMITE_LIVRE:
+		if (r as Rect2).has_point(Vector2(p.x, p.z)):
+			return
+	var k := LIMITE_RAIO / d
+	heroi.global_position.x = LIMITE_CENTRO.x + (p.x - LIMITE_CENTRO.x) * k
+	heroi.global_position.z = LIMITE_CENTRO.y + (p.z - LIMITE_CENTRO.y) * k
+	var fora := Vector3(p.x - LIMITE_CENTRO.x, 0, p.z - LIMITE_CENTRO.y).normalized()
+	var v: Vector3 = heroi.velocity
+	var sai := v.dot(fora)
+	if sai > 0.0:
+		heroi.velocity = v - fora * sai
+
+
 func _process(delta: float) -> void:
 	_particulas_perto(delta)
+	_parede_invisivel()
 	if brisa and ciclo:
 		brisa.atualizar(ciclo.noite_fator())
 	if grama_viva and heroi and heroi.global_position.distance_squared_to(_passo_anterior) > 0.0025:

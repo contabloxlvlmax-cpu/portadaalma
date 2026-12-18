@@ -27,6 +27,9 @@ func _init() -> void:
 	GRAMA_CENTRO = Vector2(40, 50)
 	GRAMA_RAIO = 105.0
 	GRAMA_PASSO = 0.78
+	LIMITE_CENTRO = Vector2(40, 50)
+	LIMITE_RAIO = 140.0
+	LIMITE_LIVRE = [Rect2(-140, 40, 40, 24)]     # estrada de volta para Arinar (sai em x -104)
 
 
 # ---------------------------------------------------------------- construções (sem fachadas nem estilos da vila)

@@ -1856,3 +1856,9 @@ Testes no Godot 4.8 (o do celular): teste_inicio_abertura, teste_estrada, teste_
 17/12/2026 — chão mais leve: shaders/terreno.gdshader só lê as texturas da calçada, do mosaico da praça e da rocha onde elas
 aparecem (if p > 0 / if rocha > 0 / if disco > 0). Mesmo visual; quadro 271 -> 254 ms (praça) no teste.
 17/12/2026 — limite de 60 quadros por segundo (project.godot run/max_fps=60; a capa usa 30 e volta para 60).
+
+18/12/2026 — PAREDE INVISÍVEL NA BORDA DO MAPA (Claude; o jogador chegava no fim do mapa e via o vazio)
+arinar.gd: _parede_invisivel() todo quadro: o herói não passa de LIMITE_RAIO (borda quadrada arredondada, igual à do relevo)
+em volta de LIMITE_CENTRO; LIMITE_LIVRE = retângulos onde pode passar (saídas para outras áreas).
+Arinar: centro (50,50), raio 145, livre a estrada do leste (x 140..235, z 68..102). Estrada do Leste: centro (40,50), raio 140,
+livre a volta para Arinar (x -140..-100). Teste: teste/teste_parede.gd (CENA=res://...).
